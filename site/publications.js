@@ -31,7 +31,7 @@ window.PUBLICATIONS = [
     year: 2021,
     doi: "10.5540/tcam.2021.022.04.00515",
     url: "https://tema.sbmac.org.br/tema/article/view/1505",
-    image: "site/images/article-2.svg",
+    image: "site/images/article-2.gif",
     type: "article",
   },
   {
