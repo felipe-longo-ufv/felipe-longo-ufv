@@ -450,7 +450,9 @@ p {
   overflow: hidden;
 }
 .publication-image img {
+  display: block;
   width: 100%;
+  height: auto; /* sem isso, o atributo height="400" anula a proporção 16:10 */
   aspect-ratio: 16/10;
   object-fit: contain;
   background: #1d2229;
