@@ -556,7 +556,11 @@
         a.textContent = h.textContent;
         document.getElementById("lesson-toc").append(a);
       });
-      if (!headings.length) document.getElementById("lesson-toc").hidden = true;
+      if (!headings.length) {
+        // sem subtítulos: esconde o índice e deixa o texto ocupar toda a largura
+        document.getElementById("lesson-toc").hidden = true;
+        document.querySelector(".lesson-layout").classList.add("no-toc");
+      }
       if (window.MathJax?.typesetPromise) {
         MathJax.typesetPromise().catch(() => {});
       } else if (

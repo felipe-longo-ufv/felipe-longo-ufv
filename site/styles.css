@@ -631,6 +631,9 @@ p {
   grid-template-columns: 210px minmax(0, 1fr);
   gap: 45px;
 }
+.lesson-layout.no-toc {
+  grid-template-columns: minmax(0, 1fr);
+}
 .lesson-toc {
   align-self: start;
   position: sticky;
