@@ -1,6 +1,17 @@
 // Edite esta lista para atualizar os artigos. Use image para sua própria imagem.
 window.PUBLICATIONS = [
   {
+    id: "5",
+    title: "Analysis of Solutions of Fuzzy Differential Equations under the Generalized Derivative",
+    authors: "Felipe Longo; Beatriz Laiate; Marta C. Gadotti; João F. da C. A. Meyer",
+    venue: "Soft Computing",
+    year: 2026,
+    doi: "10.1007/s00500-026-11183-4",
+    url: "https://www.researchsquare.com/article/rs-5195079/v1",
+    image: "site/images/article-5.svg",
+    type: "article",
+  },
+  {
     id: "1",
     title: "Characterization results of generalized differentiabilities of fuzzy functions",
     authors: "Felipe Longo; Beatriz Laiate; Marta C. Gadotti; João F. da C. A. Meyer",
