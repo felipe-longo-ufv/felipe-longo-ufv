@@ -8,7 +8,7 @@ window.PUBLICATIONS = [
     year: 2026,
     doi: "10.1007/s00500-026-11183-4",
     url: "https://link.springer.com/article/10.1007/s00500-026-11183-4",
-    image: "site/images/article-5.svg",
+    image: "site/images/article-5.gif",
     type: "article",
   },
   {
@@ -43,7 +43,7 @@ window.PUBLICATIONS = [
     year: 2023,
     doi: "10.1007/978-3-031-46778-3_16",
     url: "https://link.springer.com/chapter/10.1007/978-3-031-46778-3_16",
-    image: "site/images/article-3.svg",
+    image: "site/images/article-3.gif",
     type: "chapter",
   },
   {
