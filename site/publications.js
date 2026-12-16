@@ -8,7 +8,7 @@ window.PUBLICATIONS = [
     year: 2024,
     doi: "10.1016/j.fss.2024.109038",
     url: "https://www.sciencedirect.com/science/article/abs/pii/S0165011424001842",
-    image: "site/images/article-1.svg",
+    image: "site/images/article-1.gif",
     type: "article",
   },
   {
