@@ -12,7 +12,7 @@ window.MATERIALS = [
       pt: "Equações Diferenciais Aplicadas, Djairo G. de Figueiredo e Aloísio F. Neves",
       en: "Applied Differential Equations, Djairo G. de Figueiredo and Aloísio F. Neves",
     },
-    url: "https://loja.sbm.org.br/equacoes-diferenciais-aplicadas.html",
+    url: "https://impa.br/en_US/?p=1999",
     category: "edo",
   },
   {
@@ -20,7 +20,7 @@ window.MATERIALS = [
       pt: "Equações Diferenciais Ordinárias: Teoria Qualitativa, Luis Barreira e Claudia Valls",
       en: "Ordinary Differential Equations: Qualitative Theory, Luis Barreira and Claudia Valls",
     },
-    url: "https://link.springer.com/search?query=Ordinary+Differential+Equations+Barreira+Valls",
+    url: "https://bookstore.ams.org/GSM/137",
     category: "edo",
   },
   {
@@ -28,32 +28,16 @@ window.MATERIALS = [
       pt: "Equações Diferenciais com Aplicações, Rodney C. Bassanezi e Wilson C. Ferreira Jr.",
       en: "Differential Equations with Applications, Rodney C. Bassanezi and Wilson C. Ferreira Jr.",
     },
-    url: "https://www.researchgate.net/profile/Rodney-Bassanezi/publication/258030060_Equacoes_Diferenciais_com_Aplicacoes/links/0c960526a84babd222000000/Equacoes-Diferenciais-com-Aplicacoes.pdf",
+    url: "https://www.researchgate.net/publication/258030060_Equacoes_Diferenciais_com_Aplicacoes",
     category: "edo",
   },
   {
     title: {
-      pt: "Modelo malthusiano com delay - código Matlab®",
-      en: "Malthusian model with delay — MATLAB code",
+      pt: "Equações Diferenciais com Retardamento - Soluções computacionais",
+      en: "Delay differential equations - computational solutions",
     },
     url: "pagcod.html",
     category: "edr",
-  },
-  {
-    title: {
-      pt: "Modelo malthusiano fuzzy na calculadora gráfica Desmos ®",
-      en: "Fuzzy Malthusian model in Desmos",
-    },
-    url: "grafdesmos.html",
-    category: "fuzzy",
-  },
-  {
-    title: {
-      pt: "Evento em homenagem ao Professor Joni (João Meyer)",
-      en: "Tribute to Professor Joni (João Meyer)",
-    },
-    url: "https://drive.google.com/drive/folders/11nUtEOOR_OE19w2E446CmtKQeETT_GHP?usp=drive_link",
-    category: "fotos",
   },
   {
     title: {

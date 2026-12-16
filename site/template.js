@@ -326,6 +326,7 @@
             <select id="filter" aria-label="${e(t.studyTitle)}">
               <option value="all">${e(t.all)}</option>
               ${Object.entries(t.studyCategories)
+                .filter(([k]) => MATERIALS.some((m) => m.category === k))
                 .map(([k, v]) => `<option value="${k}">${e(v)}</option>`)
                 .join("")}
             </select>
