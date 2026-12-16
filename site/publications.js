@@ -54,7 +54,7 @@ window.PUBLICATIONS = [
     year: 2021,
     doi: "10.1007/978-3-030-82099-2_22",
     url: "https://link.springer.com/chapter/10.1007/978-3-030-82099-2_22",
-    image: "site/images/article-4.svg",
+    image: "site/images/article-4.gif",
     type: "chapter",
   },
 ];
