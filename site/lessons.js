@@ -1954,34 +1954,75 @@ title(<span class="string">'Runge-Kutta de ordem 4'</span>)
           método passo-a-passo (quando possível) fazendo uso do
           <a href="https://www.mathworks.com/products/symbolic.html"> pacote de matemática simbólica</a
           >. A vantagem do método é obter a solução analítica, sendo mais preciso do que aproximações
-          numéricas.
+          numéricas. A versão em Python usa a biblioteca <a href="https://www.sympy.org/">SymPy</a>.
         </p>
-        <p>O programa abaixo resolve a equação diferencial</p>
+        <p>Os programas abaixo, em Python e em MATLAB, resolvem a equação diferencial</p>
         <p>\\[{dx \\over dt}(t) = \\lambda x(t-\\tau)\\;.\\]</p>
-        <pre class="codeinput">
-  <span class="comment">% código por: Felipe Longo (ime.unicamp.br/~ra211683/ - longo@ime.unicamp.br)</span>
-  lambda=1; tau=1;
+        <div class="code-pair">
+          <figure class="code-panel">
+            <figcaption>Python</figcaption>
+            <pre
+          class="codeinput"
+        ><span class="comment"># Código: Felipe Longo (felipe-longo-ufv.github.io - felipe.longo@ufv.br)</span>
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+<span class="keyword">import</span> sympy <span class="keyword">as</span> sp
+<span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt
 
-  phi=@(t) 1;
-  ti=-tau:0.001:0;
-  
-  z=zeros(size(ti));
-  z(:)=phi(ti(:));
-  plot(ti,z,<span class="string">'LineWidth'</span>,2); hold <span class="string">on</span>;
+lam = 1
+tau = 1
+t, s = sp.symbols(<span class="string">'t s'</span>)
 
-  syms <span class="string">t</span>
-  x(t) = phi(0) + lambda*int(phi(t-tau),0,t);
-  <span class="comment">%y = matlabFunction(x); %transforma simbolic function em handle function</span>
-  ti=0:0.001:tau;
-  plot(ti,x(ti),<span class="string">'LineWidth'</span>,2); hold <span class="string">on</span>;
+<span class="keyword">def</span> avalia(expr, ti):
+    <span class="comment"># converte a expressão simbólica em valores numéricos</span>
+    <span class="keyword">return</span> sp.lambdify(t, expr, <span class="string">'numpy'</span>)(ti) * np.ones_like(ti)
 
-  <span class="keyword">for</span> i=1:5
-    x(t) = x(i*tau) + lambda*int(x(t-tau),i*tau,t);
-    ti=i*tau:0.001:(i+1)*tau;
-    plot(ti,x(ti),<span class="string">'LineWidth'</span>,2); hold <span class="string">on</span>;
-  <span class="keyword">end</span>
-  grid
-          </pre>
+phi = sp.Integer(1)   <span class="comment"># x(t) = phi(t) para -tau &lt;= t &lt;= 0</span>
+ti = np.linspace(-tau, 0, 1001)
+plt.plot(ti, avalia(phi, ti), linewidth=2)
+
+<span class="comment"># método passo a passo: em [0, tau], x(t - tau) = phi(t - tau)</span>
+integral = sp.integrate(phi.subs(t, s - tau), (s, 0, t))
+x = phi.subs(t, 0) + lam * integral
+ti = np.linspace(0, tau, 1001)
+plt.plot(ti, avalia(x, ti), linewidth=2)
+
+<span class="keyword">for</span> i <span class="keyword">in</span> range(1, 6):
+    integral = sp.integrate(x.subs(t, s - tau), (s, i*tau, t))
+    x = x.subs(t, i*tau) + lam * integral
+    ti = np.linspace(i*tau, (i + 1)*tau, 1001)
+    plt.plot(ti, avalia(x, ti), linewidth=2)
+
+plt.grid(<span class="keyword">True</span>)
+plt.show()</pre>
+          </figure>
+          <figure class="code-panel">
+            <figcaption>MATLAB</figcaption>
+            <pre
+          class="codeinput"
+        ><span class="comment">% Código: Felipe Longo (felipe-longo-ufv.github.io - felipe.longo@ufv.br)</span>
+lambda=1; tau=1;
+
+phi=@(t) 1;
+ti=-tau:0.001:0;
+
+z=zeros(size(ti));
+z(:)=phi(ti(:));
+plot(ti,z,<span class="string">'LineWidth'</span>,2); hold on;
+
+syms t
+x(t) = phi(0) + lambda*int(phi(t-tau),0,t);
+<span class="comment">%y = matlabFunction(x); %transforma simbolic function em handle function</span>
+ti=0:0.001:tau;
+plot(ti,x(ti),<span class="string">'LineWidth'</span>,2); hold on;
+
+<span class="keyword">for</span> i=1:5
+  x(t) = x(i*tau) + lambda*int(x(t-tau),i*tau,t);
+  ti=i*tau:0.001:(i+1)*tau;
+  plot(ti,x(ti),<span class="string">'LineWidth'</span>,2); hold on;
+<span class="keyword">end</span>
+grid</pre>
+          </figure>
+        </div>
       </div>
     </section>
   `,
