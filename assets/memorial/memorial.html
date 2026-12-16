@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Memorial Circunstanciado · Felipe Longo</title>
+    <meta
+      name="description"
+      content="Memorial circunstanciado de Felipe Longo: formação, pesquisa, docência e produção acadêmica."
+    />
+    <link rel="icon" href="../../site/images/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a101c;
+        --bg-2: #0f1827;
+        --card: #121d2f;
+        --line: #24324a;
+        --text: #f3f6fb;
+        --soft: #d4dceb;
+        --blue: #7fb2ff;
+        --blue-deep: #2f6fd6;
+        --gold: #e9bd6f;
+        --serif: "Fraunces", Georgia, "Times New Roman", serif;
+        --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        overflow: hidden;
+      }
+
+      /* palco 16:9 que se ajusta à janela */
+      #stage {
+        position: absolute;
+        width: 1600px;
+        height: 900px;
+        left: 50%;
+        top: 50%;
+        transform-origin: center center;
+      }
+      .slide {
+        position: absolute;
+        inset: 0;
+        padding: 96px 120px 110px;
+        display: none;
+        flex-direction: column;
+        background:
+          radial-gradient(1100px 600px at 92% -10%, rgba(47, 111, 214, 0.22), transparent 60%),
+          radial-gradient(800px 500px at -10% 110%, rgba(233, 189, 111, 0.07), transparent 60%),
+          var(--bg);
+        overflow: hidden;
+      }
+      .slide.on {
+        display: flex;
+        animation: entra 0.45s ease both;
+      }
+      @keyframes entra {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* tipografia */
+      .kicker {
+        font-size: 22px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--blue);
+        font-weight: 500;
+        margin-bottom: 22px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+      h2 {
+        font-size: 68px;
+        line-height: 1.08;
+        margin-bottom: 44px;
+      }
+      h3 {
+        font-size: 34px;
+        line-height: 1.2;
+        margin-bottom: 12px;
+      }
+      p,
+      li {
+        font-size: 30px;
+        line-height: 1.45;
+        color: var(--soft);
+      }
+      em {
+        font-style: italic;
+        color: var(--text);
+      }
+      strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .gold {
+        color: var(--gold);
+      }
+      .blue {
+        color: var(--blue);
+      }
+
+      /* rodapé de cada slide */
+      .foot {
+        position: absolute;
+        left: 120px;
+        right: 120px;
+        bottom: 44px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 20px;
+        letter-spacing: 0.08em;
+        color: #9fb0cc;
+        border-top: 1px solid var(--line);
+        padding-top: 18px;
+      }
+
+      /* capa */
+      .capa {
+        justify-content: center;
+      }
+      .capa .kicker {
+        margin-bottom: 30px;
+      }
+      .capa h1 {
+        font-size: 132px;
+        line-height: 0.98;
+        margin-bottom: 46px;
+      }
+      .capa .rule {
+        width: 160px;
+        height: 4px;
+        background: linear-gradient(90deg, var(--blue), var(--gold));
+        margin-bottom: 46px;
+      }
+      .capa .name {
+        font-family: var(--serif);
+        font-size: 52px;
+        color: var(--text);
+        margin-bottom: 14px;
+      }
+      .capa .role {
+        font-size: 30px;
+      }
+      .capa .mono {
+        position: absolute;
+        right: 120px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: var(--serif);
+        font-size: 460px;
+        line-height: 1;
+        color: transparent;
+        -webkit-text-stroke: 2px rgba(127, 178, 255, 0.18);
+        user-select: none;
+      }
+
+      /* divisória de parte */
+      .parte {
+        justify-content: center;
+      }
+      .parte .num {
+        font-family: var(--serif);
+        font-size: 200px;
+        line-height: 1;
+        color: var(--blue);
+        opacity: 0.9;
+        margin-bottom: 18px;
+      }
+      .parte h2 {
+        font-size: 96px;
+        margin-bottom: 26px;
+      }
+      .parte p {
+        font-size: 34px;
+        max-width: 1100px;
+      }
+
+      /* linha do tempo */
+      .timeline {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 28px;
+        margin-top: 40px;
+      }
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 15px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--blue-deep), var(--gold));
+      }
+      .tl {
+        position: relative;
+        padding-top: 58px;
+      }
+      .tl::before {
+        content: "";
+        position: absolute;
+        top: 4px;
+        left: 0;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--bg);
+        border: 3px solid var(--blue);
+      }
+      .tl.now::before {
+        background: var(--gold);
+        border-color: var(--gold);
+        box-shadow: 0 0 0 8px rgba(233, 189, 111, 0.16);
+      }
+      .tl .yr {
+        font-family: var(--serif);
+        font-size: 40px;
+        color: var(--text);
+        margin-bottom: 10px;
+      }
+      .tl.now .yr {
+        color: var(--gold);
+      }
+      .tl p {
+        font-size: 26px;
+        line-height: 1.35;
+      }
+      .tl p strong {
+        display: block;
+        font-size: 28px;
+        margin-bottom: 4px;
+      }
+
+      /* duas colunas: período + conteúdo */
+      .split {
+        display: grid;
+        grid-template-columns: 330px 1fr;
+        gap: 70px;
+        flex: 1;
+      }
+      .side {
+        border-right: 1px solid var(--line);
+        padding-right: 40px;
+      }
+      .side .yrs {
+        font-family: var(--serif);
+        font-size: 58px;
+        color: var(--gold);
+        line-height: 1.05;
+        margin-bottom: 18px;
+      }
+      .side p {
+        font-size: 25px;
+        line-height: 1.45;
+      }
+      .side p + p {
+        margin-top: 14px;
+      }
+
+      ul.list {
+        list-style: none;
+      }
+      ul.list li {
+        position: relative;
+        padding-left: 36px;
+        margin-bottom: 20px;
+      }
+      ul.list li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.62em;
+        width: 14px;
+        height: 2px;
+        background: var(--blue);
+      }
+      ul.list.tight li {
+        margin-bottom: 12px;
+        font-size: 27px;
+      }
+
+      /* cartões */
+      .cards {
+        display: grid;
+        gap: 26px;
+      }
+      .cards.c2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .cards.c3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .card {
+        background: linear-gradient(180deg, var(--card), var(--bg-2));
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 30px 34px;
+      }
+      .card .tag {
+        font-size: 19px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--blue);
+        margin-bottom: 14px;
+      }
+      .card .tag .gold {
+        letter-spacing: 0.06em;
+      }
+      .card h3 {
+        font-size: 30px;
+      }
+      .card p {
+        font-size: 24px;
+        line-height: 1.4;
+      }
+      .card.award {
+        border-color: rgba(233, 189, 111, 0.55);
+        background: linear-gradient(180deg, rgba(233, 189, 111, 0.12), var(--bg-2));
+      }
+      .card.award .tag {
+        color: var(--gold);
+      }
+
+      /* linhas de pesquisa */
+      .lines {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 22px 40px;
+      }
+      .line {
+        display: flex;
+        gap: 22px;
+        align-items: baseline;
+        padding: 22px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .line .n {
+        font-family: var(--serif);
+        font-size: 30px;
+        color: var(--blue);
+        min-width: 44px;
+      }
+      .line p {
+        font-size: 30px;
+        color: var(--text);
+      }
+
+      /* citação de síntese */
+      .quote {
+        font-family: var(--serif);
+        font-size: 50px;
+        line-height: 1.3;
+        color: var(--text);
+        max-width: 1250px;
+        margin-top: 24px;
+      }
+      .quote::before {
+        content: "“";
+        display: block;
+        font-size: 150px;
+        line-height: 0.6;
+        color: var(--gold);
+        margin-bottom: 20px;
+      }
+
+      /* encerramento */
+      .fim {
+        justify-content: center;
+      }
+      .fim h2 {
+        font-size: 110px;
+        margin-bottom: 50px;
+      }
+      .contacts {
+        display: grid;
+        grid-template-columns: repeat(2, max-content);
+        gap: 18px 80px;
+      }
+      .contacts a,
+      .contacts span {
+        font-size: 30px;
+        color: var(--soft);
+        text-decoration: none;
+      }
+      .contacts a:hover {
+        color: var(--blue);
+      }
+      .contacts b {
+        display: block;
+        font-weight: 500;
+        font-size: 19px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--blue);
+        margin-bottom: 4px;
+      }
+
+      /* controles */
+      #bar {
+        position: fixed;
+        left: 0;
+        bottom: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--blue-deep), var(--gold));
+        transition: width 0.35s ease;
+        z-index: 5;
+      }
+      #nav {
+        position: fixed;
+        right: 18px;
+        bottom: 16px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        z-index: 6;
+        opacity: 0.35;
+        transition: opacity 0.2s;
+      }
+      #nav:hover,
+      #nav:focus-within {
+        opacity: 1;
+      }
+      #nav button {
+        background: rgba(18, 29, 47, 0.9);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font: 500 15px var(--sans);
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      #nav button:hover {
+        border-color: var(--blue);
+      }
+      #count {
+        font-size: 14px;
+        color: #9fb0cc;
+        min-width: 56px;
+        text-align: center;
+      }
+
+      /* impressão: um slide por página */
+      @media print {
+        @page {
+          size: 1600px 900px;
+          margin: 0;
+        }
+        html,
+        body {
+          overflow: visible;
+          height: auto;
+        }
+        #stage {
+          position: static;
+          transform: none !important;
+          width: 1600px;
+          height: auto;
+        }
+        .slide {
+          position: relative;
+          display: flex !important;
+          width: 1600px;
+          height: 900px;
+          break-after: page;
+          animation: none !important;
+        }
+        #bar,
+        #nav {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <!-- 1 · capa -->
+      <section class="slide capa" data-titulo="Capa">
+        <div class="mono" aria-hidden="true">FL</div>
+        <p class="kicker">Memorial Circunstanciado</p>
+        <h1>Trajetória<br />acadêmica</h1>
+        <div class="rule"></div>
+        <p class="name">Felipe Longo</p>
+        <p class="role">Professor Assistente · Ciência de Dados e Inteligência Artificial</p>
+        <p class="role">Instituto de Ciências Exatas e Tecnológicas · UFV, Rio Paranaíba</p>
+      </section>
+
+      <!-- 2 · panorama -->
+      <section class="slide" data-titulo="Panorama">
+        <p class="kicker">Panorama</p>
+        <h2>Uma trajetória em equações diferenciais</h2>
+        <div class="timeline">
+          <div class="tl">
+            <p class="yr">2014</p>
+            <p><strong>Bacharelado</strong>Matemática<br />UNESP · Rio Claro</p>
+          </div>
+          <div class="tl">
+            <p class="yr">2018</p>
+            <p><strong>Mestrado</strong>Matemática Aplicada<br />IMECC · Unicamp</p>
+          </div>
+          <div class="tl">
+            <p class="yr">2020</p>
+            <p><strong>Doutorado</strong>Matemática Aplicada<br />IMECC · Unicamp</p>
+          </div>
+          <div class="tl">
+            <p class="yr">2025</p>
+            <p><strong>Pós-doutorado</strong>Cálculo fuzzy<br />IMECC · Unicamp</p>
+          </div>
+          <div class="tl now">
+            <p class="yr">Hoje</p>
+            <p><strong>Professor Assistente</strong>Ciência de Dados e IA<br />IEP · UFV</p>
+          </div>
+        </div>
+        <p style="margin-top: 70px; max-width: 1250px">
+          Um fio condutor atravessa todas as etapas: <strong>equações diferenciais</strong> e
+          <strong>modelagem matemática</strong>, primeiro com retardamento, depois sob incerteza,
+          com a <strong>teoria fuzzy</strong>.
+        </p>
+      </section>
+
+      <!-- 3 · parte 1 -->
+      <section class="slide parte" data-titulo="Formação">
+        <p class="num">01</p>
+        <h2>Formação</h2>
+        <p>Da graduação ao pós-doutorado</p>
+      </section>
+
+      <!-- 4 · graduação -->
+      <section class="slide" data-titulo="Graduação">
+        <p class="kicker">Formação · Graduação</p>
+        <h2>Bacharelado em Matemática</h2>
+        <div class="split">
+          <div class="side">
+            <p class="yrs">2014<br />– 2017</p>
+            <p>Instituto de Geociências e Ciências Exatas</p>
+            <p>UNESP, Rio Claro</p>
+          </div>
+          <div>
+            <p style="margin-bottom: 18px">
+              Três iniciações científicas, orientadas pela Prof.ª Dr.ª Marta Cilene Gadotti:
+            </p>
+            <ul class="list tight">
+              <li><em>Teoria Qualitativa de Equações Diferenciais Ordinárias e Aplicações</em></li>
+              <li><em>Introdução às Equações Diferenciais Impulsivas</em></li>
+              <li><em>Equações Diferenciais com Retardamento e Aplicações</em></li>
+            </ul>
+            <p style="margin-top: 26px">
+              Monitor de Análise I, voluntário do PET e membro do Centro Acadêmico (CAMAT) em
+              duas gestões. Participação na SEMAT, no SiM (ICMC) e no Congresso Gafevol (2017).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 · mestrado -->
+      <section class="slide" data-titulo="Mestrado">
+        <p class="kicker">Formação · Mestrado</p>
+        <h2>Mestrado em Matemática Aplicada</h2>
+        <div class="split">
+          <div class="side">
+            <p class="yrs">2018<br />– 2020</p>
+            <p>IMECC · Unicamp</p>
+            <p>Orientação: Prof. Dr. João F. C. A. Meyer</p>
+            <p>Bolsa CNPq</p>
+          </div>
+          <div>
+            <p style="margin-bottom: 26px">
+              Dissertação: <em>Equações Diferenciais com Retardamento Aplicadas à Respiração Humana</em>
+            </p>
+            <ul class="list">
+              <li>Teoria de estabilidade e métodos numéricos para equações com retardamento</li>
+              <li>Modelo da respiração humana aplicado à respiração de Cheyne-Stokes e à altitude</li>
+              <li>Apresentado no 3º Encontro de Biomatemática (2020)</li>
+              <li>Coeficiente de rendimento 3,75 (escala de 0 a 4)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 · doutorado -->
+      <section class="slide" data-titulo="Doutorado">
+        <p class="kicker">Formação · Doutorado</p>
+        <h2>Doutorado em Matemática Aplicada</h2>
+        <div class="split">
+          <div class="side">
+            <p class="yrs">2020<br />– 2024</p>
+            <p>IMECC · Unicamp</p>
+            <p>Orientação: Prof. Dr. João F. C. A. Meyer</p>
+            <p>Bolsa CNPq</p>
+          </div>
+          <div>
+            <p style="margin-bottom: 26px">
+              Tese:
+              <em>Fuzzy generalized derivatives and applications on fuzzy delay differential equations</em>
+            </p>
+            <ul class="list">
+              <li>
+                Das disciplinas de Teoria de Conjuntos e Lógica Fuzzy nasceu o interesse pelo cálculo
+                fuzzy e pelas equações diferenciais fuzzy
+              </li>
+              <li>
+                Resultados de cálculo fuzzy via derivadas generalizadas de Hukuhara, com aplicações a
+                equações com retardamento
+              </li>
+              <li>Docência: Análise II (UNESP, Rio Claro) e monitoria de Cálculo Numérico (PED)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 · pós-doutorado e atual -->
+      <section class="slide" data-titulo="Pós-doutorado e atuação atual">
+        <p class="kicker">Formação · Pós-doutorado e atuação atual</p>
+        <h2>Da pesquisa à sala de aula</h2>
+        <div class="cards c2" style="flex: 1">
+          <div class="card">
+            <p class="tag">Pós-doutorado · <span class="gold">2025</span></p>
+            <h3>IMECC · Unicamp</h3>
+            <p>Supervisão: Prof. Dr. Estevão Esmi</p>
+            <p style="margin-top: 16px">
+              Cálculo e álgebra de números fuzzy: operações que dão a certas classes de números fuzzy
+              a estrutura de corpo, em conexão com números complexos generalizados. Aplicações em
+              modelos epidemiológicos e fisiológicos.
+            </p>
+            <p style="margin-top: 16px">
+              Aulas de Geometria Analítica e Vetores, Complementos de Matemática Elementar e Cálculo
+              Numérico.
+            </p>
+          </div>
+          <div class="card award">
+            <p class="tag">Atuação atual</p>
+            <h3>Professor Assistente · UFV</h3>
+            <p>
+              Curso de Ciência de Dados e Inteligência Artificial, Instituto de Ciências Exatas e
+              Tecnológicas (IEP), campus Rio Paranaíba.
+            </p>
+            <p style="margin-top: 16px">
+              Disciplina CDP 132, Programação e Estrutura de Dados I, com apresentações e códigos em
+              Python.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 · parte 2 -->
+      <section class="slide parte" data-titulo="Pesquisa">
+        <p class="num">02</p>
+        <h2>Pesquisa</h2>
+        <p>Linhas de pesquisa, publicações e colaborações</p>
+      </section>
+
+      <!-- 9 · linhas -->
+      <section class="slide" data-titulo="Linhas de pesquisa">
+        <p class="kicker">Pesquisa · Linhas</p>
+        <h2>Áreas de interesse</h2>
+        <div class="lines">
+          <div class="line"><span class="n">01</span><p>Equações diferenciais ordinárias</p></div>
+          <div class="line"><span class="n">02</span><p>Equações diferenciais com retardamento</p></div>
+          <div class="line"><span class="n">03</span><p>Equações diferenciais impulsivas</p></div>
+          <div class="line"><span class="n">04</span><p>Cálculo e equações diferenciais fuzzy</p></div>
+          <div class="line"><span class="n">05</span><p>Modelos em biomatemática</p></div>
+          <div class="line"><span class="n">06</span><p>Epidemiologia matemática</p></div>
+        </div>
+      </section>
+
+      <!-- 10 · publicações -->
+      <section class="slide" data-titulo="Publicações">
+        <p class="kicker">Pesquisa · Publicações</p>
+        <h2>Produção bibliográfica</h2>
+        <div class="cards c2">
+          <div class="card">
+            <p class="tag">Artigo · <span class="gold">2024</span></p>
+            <h3>Characterization results of generalized differentiabilities of fuzzy functions</h3>
+            <p><em>Fuzzy Sets and Systems</em> · Longo, Laiate, Gadotti, Meyer</p>
+          </div>
+          <div class="card">
+            <p class="tag">Artigo · <span class="gold">2021</span></p>
+            <h3>Different Approaches to the Modelling of COVID-19</h3>
+            <p><em>TEMA</em> · Meyer, Lima, Espitia, Longo, Laiate, Gois, Kunz</p>
+          </div>
+          <div class="card award">
+            <p class="tag">Capítulo · NAFIPS · <span class="gold">2023</span></p>
+            <h3>Numerical Solutions of Fuzzy Population Models: A Case Study for Chagas’ Disease</h3>
+            <p>Laiate, Longo, Alves, Meyer · <strong class="gold">Best Student Paper Award</strong></p>
+          </div>
+          <div class="card">
+            <p class="tag">Capítulo · NAFIPS · <span class="gold">2021</span></p>
+            <h3>A-Cross Product for Autocorrelated Fuzzy Processes: The Hutchinson Equation</h3>
+            <p>Anais da NAFIPS Annual Conference</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11 · outros trabalhos -->
+      <section class="slide" data-titulo="Outros trabalhos">
+        <p class="kicker">Pesquisa · Outros trabalhos</p>
+        <h2>Trabalhos aprovados e apresentados</h2>
+        <ul class="list">
+          <li>
+            <em>Analysis of Solutions of Fuzzy Differential Equations under Generalized Derivative</em>
+            · aprovado para publicação
+          </li>
+          <li>
+            <em>Diferentes enfoques para modelamiento matemático de COVID-19</em> · capítulo em
+            <em>Modelación Matemática IV</em> (2021)
+          </li>
+          <li>
+            <em>Estabilidade de Equações Diferenciais gH-Fuzzy com retardamento</em> · pôster, XVII
+            EncPos IMECC (2023)
+          </li>
+          <li>
+            <em>Equações Diferenciais g-Fuzzy: Investigação de soluções não gH-diferenciáveis</em> ·
+            pôster, XLII CNMAC (2023)
+          </li>
+          <li>
+            <em>Fuzzificação Paramétrica no Modelo SIR-Hamacher via Ajuste de Controle e População
+              Efetiva</em>
+            · Congresso Brasileiro de Sistemas Fuzzy
+          </li>
+        </ul>
+      </section>
+
+      <!-- 12 · colaborações -->
+      <section class="slide" data-titulo="Colaborações">
+        <p class="kicker">Pesquisa · Colaborações</p>
+        <h2>Projetos em grupo</h2>
+        <div class="cards c3" style="flex: 1">
+          <div class="card">
+            <p class="tag">Desde <span class="gold">2020</span></p>
+            <h3>Doenças infecciosas e COVID-19</h3>
+            <p>
+              Grupo coordenado pelo Prof. Dr. João Meyer, com estudantes de várias regiões do país.
+              Modelos compartimentais com hospitalizações e medidas de mitigação; duas publicações.
+            </p>
+          </div>
+          <div class="card award">
+            <p class="tag">NAFIPS · <span class="gold">2023</span></p>
+            <h3>Doença de Chagas sob a ótica fuzzy</h3>
+            <p>
+              Parte da tese de José Ronaldo Alves. Soluções numéricas de modelos populacionais
+              fuzzy, premiado com o Best Student Paper Award.
+            </p>
+          </div>
+          <div class="card">
+            <p class="tag">Pós-doutorado</p>
+            <h3>Epidemiologia e números fuzzy</h3>
+            <p>
+              Com o Prof. Estevão Esmi: cálculo em espaços de Banach de números fuzzy. Com a Prof.ª
+              Michele Martins Lopes e Fernando A. F. Gomes: modelos epidemiológicos fuzzy.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13 · parte 3 -->
+      <section class="slide parte" data-titulo="Docência e reconhecimento">
+        <p class="num">03</p>
+        <h2>Docência e reconhecimento</h2>
+        <p>Disciplinas ministradas, bolsas e prêmios</p>
+      </section>
+
+      <!-- 14 · docência -->
+      <section class="slide" data-titulo="Docência">
+        <p class="kicker">Docência</p>
+        <h2>Experiência em sala de aula</h2>
+        <div class="cards c3">
+          <div class="card">
+            <p class="tag">UFV</p>
+            <h3>Programação e Estrutura de Dados I</h3>
+            <p>CDP 132 · Ciência de Dados e IA</p>
+          </div>
+          <div class="card">
+            <p class="tag">Unicamp · pós-doc</p>
+            <h3>Cálculo Numérico</h3>
+            <p>Também monitor da disciplina duas vezes, pelo PED</p>
+          </div>
+          <div class="card">
+            <p class="tag">Unicamp · pós-doc</p>
+            <h3>Geometria Analítica e Vetores</h3>
+            <p>Departamento de Matemática Aplicada</p>
+          </div>
+          <div class="card">
+            <p class="tag">Unicamp · pós-doc</p>
+            <h3>Complementos de Matemática Elementar</h3>
+            <p>Departamento de Matemática Aplicada</p>
+          </div>
+          <div class="card">
+            <p class="tag">UNESP · Rio Claro</p>
+            <h3>Análise II</h3>
+            <p>Ministrada como bolsista durante o doutorado</p>
+          </div>
+          <div class="card">
+            <p class="tag">UNESP · graduação</p>
+            <h3>Análise I</h3>
+            <p>Monitoria</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15 · bolsas e prêmios -->
+      <section class="slide" data-titulo="Bolsas e prêmios">
+        <p class="kicker">Reconhecimento</p>
+        <h2>Bolsas, prêmios e eventos</h2>
+        <div class="split" style="grid-template-columns: 1fr 1fr; gap: 60px">
+          <div>
+            <div class="card award" style="margin-bottom: 26px">
+              <p class="tag">Prêmio · <span class="gold">2023</span></p>
+              <h3>Best Student Paper Award</h3>
+              <p>North American Fuzzy Information Processing Society (NAFIPS)</p>
+            </div>
+            <div class="card">
+              <p class="tag">Bolsas CNPq</p>
+              <p>Mestrado · 2018 – 2020</p>
+              <p>Doutorado · 2020 – 2024</p>
+            </div>
+          </div>
+          <div>
+            <h3 style="margin-bottom: 20px">Participação em eventos</h3>
+            <ul class="list tight">
+              <li>XIV ENAMA (2021)</li>
+              <li>VI Congresso Brasileiro de Sistemas Fuzzy (2021)</li>
+              <li>50 years of Functional Differential Equations, ICMC (2021)</li>
+              <li>XII Congresso Latino-Americano de Biologia Matemática (2022)</li>
+              <li>NAFIPS Annual Conference (2021 e 2023)</li>
+              <li>XLII CNMAC (2023)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16 · síntese -->
+      <section class="slide" data-titulo="Síntese">
+        <p class="kicker">Síntese</p>
+        <p class="quote">
+          Modelar fenômenos reais com equações diferenciais, tratando com rigor o retardamento e a
+          incerteza, e levar essa experiência à formação de novos estudantes.
+        </p>
+        <div class="cards c3" style="margin-top: 60px">
+          <div class="card">
+            <p class="tag">Modelagem</p>
+            <p>Simulações numéricas, dinâmica populacional, epidemiologia e fisiologia</p>
+          </div>
+          <div class="card">
+            <p class="tag">Teoria</p>
+            <p>Cálculo fuzzy, existência, unicidade e estabilidade de soluções</p>
+          </div>
+          <div class="card">
+            <p class="tag">Ensino</p>
+            <p>Matemática, computação e ciência de dados na graduação</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 17 · encerramento -->
+      <section class="slide fim" data-titulo="Contato">
+        <p class="kicker">Felipe Longo</p>
+        <h2>Obrigado.</h2>
+        <div class="contacts">
+          <a href="mailto:felipe.longo@ufv.br"><b>E-mail</b>felipe.longo@ufv.br</a>
+          <a href="https://felipe-longo-ufv.github.io/" target="_blank" rel="noopener"
+            ><b>Site</b>felipe-longo-ufv.github.io</a
+          >
+          <a href="http://lattes.cnpq.br/0196557314832415" target="_blank" rel="noopener"
+            ><b>Lattes</b>lattes.cnpq.br/0196557314832415</a
+          >
+          <a href="https://orcid.org/0000-0002-2868-3937" target="_blank" rel="noopener"
+            ><b>ORCID</b>0000-0002-2868-3937</a
+          >
+        </div>
+      </section>
+    </div>
+
+    <div id="bar"></div>
+    <div id="nav" aria-label="Navegação da apresentação">
+      <button id="prev" type="button" aria-label="Slide anterior">←</button>
+      <span id="count" aria-live="polite"></span>
+      <button id="next" type="button" aria-label="Próximo slide">→</button>
+      <button id="full" type="button" aria-label="Tela cheia">Tela cheia</button>
+    </div>
+
+    <script>
+      const slides = [...document.querySelectorAll(".slide")];
+      const total = slides.length;
+      const stage = document.getElementById("stage");
+      let atual = 0;
+
+      // rodapé com seção e número em cada slide (exceto capa, divisórias e encerramento)
+      slides.forEach((s, i) => {
+        if (s.matches(".capa, .parte, .fim")) return;
+        const f = document.createElement("div");
+        f.className = "foot";
+        f.innerHTML = `<span>Memorial Circunstanciado · Felipe Longo</span><span>${i + 1} / ${total}</span>`;
+        s.append(f);
+      });
+
+      function ajusta() {
+        const k = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+        stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+      }
+
+      function ir(i) {
+        atual = Math.max(0, Math.min(total - 1, i));
+        slides.forEach((s, j) => s.classList.toggle("on", j === atual));
+        document.getElementById("count").textContent = `${atual + 1} / ${total}`;
+        document.getElementById("bar").style.width = `${((atual + 1) / total) * 100}%`;
+        document.title = `${slides[atual].dataset.titulo} · Memorial · Felipe Longo`;
+        history.replaceState(null, "", `#${atual + 1}`);
+      }
+
+      function telaCheia() {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen?.();
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) {
+          e.preventDefault();
+          ir(atual + 1);
+        } else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) {
+          e.preventDefault();
+          ir(atual - 1);
+        } else if (e.key === "Home") ir(0);
+        else if (e.key === "End") ir(total - 1);
+        else if (e.key === "f" || e.key === "F") telaCheia();
+      });
+
+      document.getElementById("prev").onclick = () => ir(atual - 1);
+      document.getElementById("next").onclick = () => ir(atual + 1);
+      document.getElementById("full").onclick = telaCheia;
+
+      // toque: deslizar para os lados
+      let x0 = null;
+      document.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+      document.addEventListener("touchend", (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        if (Math.abs(dx) > 50) ir(atual + (dx < 0 ? 1 : -1));
+        x0 = null;
+      });
+
+      window.addEventListener("resize", ajusta);
+      ajusta();
+      ir((parseInt(location.hash.slice(1), 10) || 1) - 1);
+    </script>
+  </body>
+</html>

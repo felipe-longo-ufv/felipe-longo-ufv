@@ -11,7 +11,7 @@ window.SITE = {
     { label: "LinkedIn", url: "https://www.linkedin.com/in/felipe-longo-ab955515b/" },
     {
       label: { pt: "Memorial Circunstanciado", en: "Academic portfolio" },
-      url: "https://www.canva.com/design/DAHBfukyKA4/5VgFTYmMsL2KREMt8_EPXg/view",
+      url: "assets/memorial/memorial.html",
     },
   ],
   network: [
