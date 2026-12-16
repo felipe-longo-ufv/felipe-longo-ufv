@@ -1,0 +1,1980 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CDP 132 - Aula 03 - Algoritmos de busca</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #07090c;
+        --surface: #0d1117;
+        --hair: rgba(255, 255, 255, 0.11);
+        --tcyan: #00f5fd;
+        --tyellow: #ffcc00;
+        --tgreen: #97ff00;
+        --torange: #ff8200;
+        --tred: #ff3131;
+        --twater: #00efb5;
+        --tgray: #ffffff;
+        --ttext: #ffffff;
+        --kw: #2bd1d8;
+        --cyanline: rgba(0, 245, 253, 0.38);
+        --sans: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+        --mono:
+          "IBM Plex Mono", "JetBrains Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono",
+          monospace;
+        --r: 10px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+      }
+      body {
+        font-family: var(--sans);
+        color: var(--ttext);
+        -webkit-font-smoothing: antialiased;
+      }
+      #stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1024px;
+        height: 768px;
+        background: var(--ink);
+        transform-origin: center center;
+        overflow: hidden;
+      }
+      .slide {
+        display: none;
+        position: absolute;
+        inset: 0;
+        padding: 30px 52px 58px 52px;
+        --bc: var(--tcyan);
+        isolation: isolate;
+        overflow: hidden;
+      }
+      /* fundo: grade de pontos que some para baixo e brilho da cor do bloco no canto */
+      .slide::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.13) 1.3px, transparent 1.6px) 0
+          0/34px 34px;
+        -webkit-mask-image: linear-gradient(
+          160deg,
+          #000 0%,
+          rgba(0, 0, 0, 0.55) 38%,
+          transparent 78%
+        );
+        mask-image: linear-gradient(160deg, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 78%);
+      }
+      .slide::after {
+        content: "";
+        position: absolute;
+        right: -220px;
+        top: -260px;
+        width: 760px;
+        height: 760px;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(
+          circle,
+          color-mix(in srgb, var(--bc) 24%, transparent) 0%,
+          color-mix(in srgb, var(--bc) 8%, transparent) 42%,
+          transparent 68%
+        );
+      }
+      .slide.on {
+        display: block;
+      }
+      .b-cyan {
+        --bc: var(--tcyan);
+      }
+      .b-orange {
+        --bc: var(--torange);
+      }
+      .b-green {
+        --bc: var(--tgreen);
+      }
+      .b-yellow {
+        --bc: var(--tyellow);
+      }
+      .b-water {
+        --bc: var(--twater);
+      }
+      h1.t {
+        margin: 0;
+        font-size: 46px;
+        line-height: 1.12;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: -0.015em;
+        padding-bottom: 14px;
+        position: relative;
+      }
+      h1.t::before {
+        content: ">>>";
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 0.72em;
+        color: var(--bc);
+        margin-right: 0.5em;
+        letter-spacing: -0.04em;
+      }
+      h1.t::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          var(--bc) 0,
+          var(--bc) 96px,
+          var(--hair) 96px,
+          transparent 100%
+        );
+      }
+      p.lead {
+        margin: 16px 0 26px 0;
+        font-size: 30px;
+        line-height: 1.3;
+        color: #fff;
+      }
+      code,
+      .m {
+        font-family: var(--mono);
+      }
+      em {
+        color: var(--torange);
+        font-style: normal;
+      }
+
+      /* rodapé: bloco atual e progresso */
+      .foot {
+        position: absolute;
+        left: 52px;
+        right: 52px;
+        bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 22px;
+        color: #fff;
+      }
+      .prog {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 4px;
+        background: var(--bc);
+      }
+
+      /* listas */
+      ul.it {
+        list-style: none;
+        margin: 6px 0 0 0;
+        padding: 0;
+      }
+      ul.it li {
+        position: relative;
+        padding-left: 38px;
+        margin: 0 0 30px 0;
+        font-size: 34px;
+        line-height: 1.28;
+      }
+      ul.it li::before {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 0.5em;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--torange);
+      }
+      ul.it.g li {
+        font-size: 40px;
+        margin-bottom: 32px;
+      }
+      ul.it.g li::before {
+        top: 0.52em;
+        width: 14px;
+        height: 14px;
+      }
+      ul.it code {
+        font-size: 0.84em;
+        color: #ffd84a;
+        background: rgba(255, 204, 0, 0.1);
+        border-radius: 7px;
+        padding: 1px 9px;
+      }
+
+      /* capa e divisores */
+      .capa,
+      .div {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100%;
+        padding-bottom: 20px;
+        position: relative;
+      }
+      .pr {
+        font-family: var(--mono);
+        color: var(--bc);
+        font-size: 34px;
+        margin-bottom: 26px;
+      }
+      .capa .l1 {
+        font-size: 34px;
+        color: var(--ttext);
+        margin-bottom: 4px;
+      }
+      .capa .l2 {
+        font-size: 30px;
+        color: var(--tgray);
+        margin-bottom: 54px;
+      }
+      .capa .tt {
+        font-size: 72px;
+        font-weight: 700;
+        color: var(--tyellow);
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+        margin-bottom: 26px;
+        position: relative;
+      }
+      .bar {
+        width: 120px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--bc);
+        margin-bottom: 26px;
+      }
+      .capa .st {
+        font-size: 32px;
+        color: var(--ttext);
+        max-width: 760px;
+        line-height: 1.3;
+      }
+      .capa .dica {
+        position: absolute;
+        left: 0;
+        bottom: 6px;
+        font-size: 24px;
+        color: var(--tgray);
+      }
+      .capa .ghost {
+        position: absolute;
+        right: -30px;
+        top: 6%;
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 330px;
+        line-height: 1;
+        letter-spacing: -0.06em;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--bc);
+        opacity: 0.3;
+      }
+      .div .tt {
+        font-size: 68px;
+        font-weight: 700;
+        color: var(--tyellow);
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+        margin-bottom: 22px;
+        max-width: 700px;
+        position: relative;
+      }
+      .div .st {
+        font-size: 34px;
+        color: #fff;
+        position: relative;
+      }
+      .div .big {
+        position: absolute;
+        right: -8px;
+        top: 50%;
+        transform: translateY(-54%);
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 430px;
+        line-height: 1;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--bc);
+        opacity: 0.34;
+      }
+      .capa::before,
+      .div::before {
+        content: "";
+        position: absolute;
+        left: -52px;
+        top: 50%;
+        width: 6px;
+        height: 46%;
+        transform: translateY(-50%);
+        background: var(--bc);
+      }
+
+      /* linhas de lista com marcador de cor (roteiro / próximos passos) */
+      .rl {
+        border-left: 6px solid var(--c);
+        padding: 4px 0 5px 24px;
+        margin: 0 0 22px 0;
+      }
+      .rl .a {
+        font-size: 32px;
+        font-weight: 600;
+        color: var(--c);
+        line-height: 1.2;
+      }
+      .rl .b {
+        font-size: 27px;
+        color: var(--ttext);
+        line-height: 1.3;
+        margin-top: 6px;
+      }
+      .c-cyan {
+        --c: var(--tcyan);
+      }
+      .c-orange {
+        --c: var(--torange);
+      }
+      .c-green {
+        --c: var(--tgreen);
+      }
+      .c-yellow {
+        --c: var(--tyellow);
+      }
+      .c-water {
+        --c: var(--twater);
+      }
+
+      /* diagrama */
+      .dg {
+        position: relative;
+        height: 470px;
+        margin-top: 6px;
+      }
+      .dg svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .bx {
+        position: absolute;
+        border: 2px solid var(--c);
+        border-radius: var(--r);
+        background: var(--surface);
+        padding: 14px 20px;
+        text-align: center;
+      }
+      .bx .a {
+        font-size: 38px;
+        font-weight: 600;
+        color: var(--c);
+      }
+      .bx .b {
+        font-size: 34px;
+        font-family: var(--mono);
+        color: var(--tyellow);
+        line-height: 1.35;
+      }
+      .bx .s {
+        font-size: 31px;
+        color: var(--ttext);
+        margin-top: 4px;
+      }
+      .legenda {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 6px;
+        text-align: center;
+        font-size: 34px;
+        color: var(--tgray);
+      }
+
+      /* tabela */
+      table.tb {
+        border-collapse: collapse;
+        margin-top: 4px;
+        width: 100%;
+      }
+      table.tb td {
+        font-family: var(--mono);
+        font-size: 31px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--hair);
+      }
+      table.tb td:first-child {
+        color: var(--ttext);
+        width: 46%;
+      }
+      table.tb td:last-child {
+        color: var(--tyellow);
+      }
+      table.tb td.sep {
+        color: var(--tcyan);
+        width: 6%;
+        text-align: center;
+      }
+
+      /* células de código no estilo notebook */
+      .cell {
+        margin: 0 0 14px 0;
+      }
+      .win {
+        background: var(--surface);
+        border: 1px solid var(--hair);
+        border-radius: var(--r);
+        overflow: hidden;
+      }
+      .win:focus-within {
+        border-color: var(--cyanline);
+      }
+      .wh {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 5px 12px 5px 16px;
+        border-bottom: 1px solid var(--hair);
+      }
+      .wh .lb {
+        font-size: 22px;
+        color: var(--tgray);
+        margin-right: auto;
+      }
+      .wh .hint {
+        font-size: 22px;
+        margin-right: 14px;
+        color: var(--tgray);
+      }
+      .wh button {
+        font-family: var(--sans);
+        font-size: 22px;
+        border-radius: 999px;
+        padding: 4px 18px;
+        cursor: pointer;
+        line-height: 1.3;
+      }
+      .wh .reset {
+        background: transparent;
+        border: 1px solid var(--hair);
+        color: var(--tgray);
+      }
+      .wh .reset:hover {
+        color: var(--ttext);
+        border-color: var(--tgray);
+      }
+      .wh .run {
+        background: var(--tcyan);
+        border: 1px solid var(--tcyan);
+        color: #021014;
+        font-weight: 600;
+      }
+      .wh .run:hover {
+        filter: brightness(1.12);
+      }
+      .wh button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .ed {
+        position: relative;
+      }
+      .ed pre,
+      .ed textarea {
+        margin: 0;
+        padding: 5px 16px;
+        font-family: var(--mono);
+        font-size: var(--fs, 24px);
+        line-height: calc(var(--fs, 24px) * 1.24);
+        tab-size: 4;
+        white-space: pre;
+        border: 0;
+        letter-spacing: 0;
+      }
+      .ed pre {
+        pointer-events: none;
+        color: var(--ttext);
+        overflow: hidden;
+      }
+      .ed textarea {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        color: transparent;
+        caret-color: #fff;
+        resize: none;
+        outline: none;
+        overflow: hidden;
+      }
+      .ed textarea::selection {
+        background: rgba(0, 245, 253, 0.35);
+        color: transparent;
+      }
+      .k {
+        color: var(--kw);
+      }
+      .s1 {
+        color: var(--tcyan);
+      }
+      .b1 {
+        color: var(--tyellow);
+      }
+      .hstr {
+        color: var(--torange);
+      }
+      .cm {
+        color: #fff;
+        font-style: normal;
+      }
+      .out {
+        display: none;
+        position: relative;
+        margin: 6px 0 0 0;
+        padding: 7px 16px 8px 18px;
+        background: var(--surface);
+        border: 0;
+        border-left: 4px solid var(--tgreen);
+        border-radius: 0 var(--r) var(--r) 0;
+        font-family: var(--mono);
+        font-size: min(var(--fs, 24px), 25px);
+        line-height: 1.28;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--tgreen);
+        max-height: 260px;
+        overflow: auto;
+      }
+      .out.on {
+        display: block;
+      }
+      .out.erro {
+        border-left-color: var(--tred);
+      }
+      .out::before {
+        content: "saída";
+        position: absolute;
+        right: 12px;
+        top: 3px;
+        font-family: var(--sans);
+        font-size: 22px;
+        color: #fff;
+      }
+      .out .e {
+        color: #ff5a5a;
+        display: block;
+      }
+      .out .w {
+        color: var(--tgray);
+      }
+
+      /* código só leitura e terminal */
+      .ro {
+        background: var(--surface);
+        border: 1px solid var(--hair);
+        border-radius: var(--r);
+        padding: 8px 16px;
+        margin: 0 0 10px 0;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 28px;
+        white-space: pre;
+      }
+      .term {
+        background: var(--surface);
+        border-left: 4px solid var(--tgreen);
+        border-radius: 0 var(--r) var(--r) 0;
+        padding: 6px 16px;
+        margin: 0 0 8px 0;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 29px;
+        white-space: pre;
+        color: var(--tgreen);
+      }
+      .term .p {
+        color: var(--tcyan);
+      }
+      .row2 {
+        display: flex;
+        gap: 16px;
+      }
+      .row2 > div {
+        flex: 1;
+      }
+
+      #status {
+        position: fixed;
+        right: 10px;
+        top: 8px;
+        font: 500 20px var(--sans);
+        color: #fff;
+        z-index: 9;
+        background: rgba(0, 0, 0, 0.65);
+        padding: 3px 11px;
+        border-radius: 999px;
+        cursor: default;
+        user-select: none;
+      }
+      #status.ok {
+        color: var(--tgreen);
+      }
+      #status.err {
+        color: var(--tred);
+      }
+      #status.run {
+        color: var(--tyellow);
+        cursor: pointer;
+      }
+      #status.hide {
+        opacity: 0;
+        transition: opacity 1.5s;
+      }
+
+      /* figuras: memória contígua e passos de inserção/remoção */
+      .mem {
+        display: grid;
+        grid-template-columns: 270px 210px 130px;
+        margin: 10px auto 0 auto;
+        width: max-content;
+      }
+      .mem .mh {
+        font-size: 26px;
+        color: #fff;
+        padding: 0 10px 16px 10px;
+      }
+      .mem .ad {
+        font: 500 30px var(--mono);
+        color: var(--tyellow);
+        height: 62px;
+        display: flex;
+        align-items: center;
+        padding-left: 10px;
+      }
+      .mem .cl {
+        height: 62px;
+        margin-top: -2px;
+        border: 2px solid var(--bc);
+        background: var(--surface);
+      }
+      .mem .ix {
+        font: 500 30px var(--mono);
+        height: 62px;
+        display: flex;
+        align-items: center;
+        padding-left: 46px;
+        color: var(--ttext);
+      }
+      .mem .hl {
+        background: color-mix(in srgb, var(--bc) 30%, transparent);
+      }
+      .nota {
+        font-size: 26px;
+        color: #fff;
+        text-align: center;
+        margin-top: 30px;
+      }
+      .stp {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .stp .col {
+        width: 128px;
+      }
+      .stp .lb2 {
+        font-size: 24px;
+        color: #fff;
+        text-align: center;
+        margin-top: 22px;
+        min-height: 56px;
+        line-height: 1.15;
+      }
+      .stp .sx {
+        height: 56px;
+        margin-top: -2px;
+        border: 2px solid #2a3140;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 30px var(--mono);
+        color: var(--ttext);
+      }
+      .stp .sx.n {
+        color: var(--tgreen);
+        border-color: var(--tgreen);
+      }
+      .stp .sx.v {
+        color: #fff;
+      }
+      .stp .ar {
+        font: 500 34px var(--mono);
+        color: var(--tgray);
+        align-self: center;
+        margin-top: -50px;
+      }
+      ul.it:not(.g) li {
+        margin-bottom: 22px;
+      }
+      p.lead + .cell {
+        margin-top: -20px;
+      }
+      ul.it.g li {
+        margin-bottom: 26px;
+      }
+      .hz {
+        display: flex;
+        justify-content: center;
+        gap: 0;
+        margin: 30px 0 0 0;
+      }
+      .hw {
+        text-align: center;
+      }
+      .hc {
+        min-width: 96px;
+        height: 68px;
+        margin-left: -2px;
+        border: 2px solid #2a3140;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 30px var(--mono);
+        color: #fff;
+        padding: 0 12px;
+      }
+      .hc.n {
+        border-color: var(--tgreen);
+        color: var(--tgreen);
+      }
+      .hi {
+        font: 500 26px var(--mono);
+        color: #fff;
+        margin-top: 12px;
+      }
+      .cap {
+        font-size: 28px;
+        color: #fff;
+        text-align: center;
+        margin-top: 26px;
+      }
+      svg.fig {
+        display: block;
+        margin: 10px auto 0 auto;
+        width: 100%;
+        max-height: 430px;
+      }
+      svg.fig .nd circle {
+        fill: #0e1116;
+        stroke: var(--bc);
+        stroke-width: 3.5;
+      }
+      svg.fig .nd text {
+        fill: #fff;
+        font: 500 28px var(--mono);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      svg.fig line {
+        stroke: #fff;
+        stroke-width: 3;
+        opacity: 0.65;
+      }
+      svg.fig .rt {
+        fill: #fff;
+        font: 500 26px var(--sans);
+        text-anchor: middle;
+      }
+      .fx {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-top: 12px;
+      }
+      .fx .rt3 {
+        font-size: 28px;
+        width: 250px;
+        flex: none;
+      }
+      .fx .hz {
+        margin: 0;
+        justify-content: flex-start;
+      }
+      .fx .hc {
+        min-width: 62px;
+        height: 54px;
+        font-size: 28px;
+      }
+      .fx .hi {
+        display: none;
+      }
+      .fy .hz {
+        margin: 34px 0 0 0;
+        justify-content: center;
+      }
+      .fy .hc {
+        min-width: 70px;
+        height: 60px;
+        font-size: 28px;
+      }
+      .out {
+        max-height: 330px;
+      }
+      svg.ll {
+        display: block;
+        margin: 12px auto 0 auto;
+        width: 100%;
+      }
+      svg.ll rect {
+        fill: #0e1116;
+        stroke: var(--bc);
+        stroke-width: 3;
+      }
+      svg.ll rect.v {
+        fill: rgba(151, 255, 0, 0.16);
+        stroke: var(--tgreen);
+      }
+      svg.ll text {
+        fill: #fff;
+        font: 500 26px var(--mono);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      svg.ll .lk {
+        fill: var(--torange);
+        stroke: none;
+      }
+      svg.ll path,
+      svg.ll line {
+        stroke: #fff;
+        stroke-width: 3;
+        fill: none;
+      }
+      svg.ll .tg {
+        fill: var(--tyellow);
+        font: 500 26px var(--sans);
+      }
+      table.tb th {
+        font: 600 28px var(--sans);
+        color: #fff;
+        text-align: left;
+        padding: 8px 14px;
+        border-bottom: 3px solid var(--bc);
+      }
+      table.tb.sm td {
+        font-size: 25px;
+        padding: 5px 12px;
+      }
+      table.tb.sm td:first-child {
+        width: 36%;
+      }
+      table.tb.sm td:nth-child(2) {
+        color: var(--ttext);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="status">● Python: carregando…</div>
+    <div id="stage">
+      <section class="slide b-cyan" data-n="1">
+        <div class="capa">
+          <div class="ghost">&gt;&gt;&gt;</div>
+          <div class="pr">&gt;&gt;&gt; # CDP 132</div>
+          <div class="l1">Programação e Estrutura de Dados I</div>
+          <div class="l2">Aula 3 · em Python</div>
+          <div class="tt">Algoritmos<br />de busca</div>
+          <div class="bar"></div>
+          <div class="st">Busca do mínimo, busca sequencial e busca binária</div>
+          <div class="dica">Setas avançam. R executa o código. S abre as notas. F tela cheia.</div>
+        </div>
+      </section>
+      <section class="slide b-cyan" data-n="2">
+        <h1 class="t">Roteiro</h1>
+        <p class="lead">Para cada algoritmo, três passos: construir, implementar e analisar.</p>
+        <div class="rl c-cyan">
+          <div class="a">Busca do mínimo</div>
+          <div class="b">percorrer a lista guardando o menor</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">Busca sequencial</div>
+          <div class="b">procurar um alvo, item por item</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Busca binária</div>
+          <div class="b">procurar em lista ordenada, pela metade</div>
+        </div>
+        <div class="foot"><span>Abertura</span><span>2 / 24</span></div>
+        <div class="prog" style="width: 8.3%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="3">
+        <div class="div">
+          <div class="big">1</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 1</div>
+          <div class="tt">Busca do mínimo</div>
+          <div class="bar"></div>
+          <div class="st">A ideia do laço que guarda o melhor até agora</div>
+        </div>
+      </section>
+      <section class="slide b-cyan" data-n="4">
+        <h1 class="t">Busca do mínimo</h1>
+        <p class="lead">A função min do Python devolve o menor item da lista.</p>
+        <ul class="it g">
+          <li>Guarde o <b>índice</b> do menor item visto até agora</li>
+          <li>Percorra o resto da lista</li>
+          <li>Se achar um item menor, atualize o índice</li>
+          <li>No fim, devolva o índice</li>
+        </ul>
+        <div class="foot"><span>Busca do mínimo</span><span>4 / 24</span></div>
+        <div class="prog" style="width: 16.7%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="5">
+        <h1 class="t">Índice do mínimo</h1>
+        <p class="lead">Um laço, sem laços aninhados.</p>
+        <div class="cell" data-grupo="bs" data-def="1" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="8" wrap="off">
+def indice_do_minimo(lista):
+    menor = 0
+    atual = 1
+    while atual &lt; len(lista):
+        if lista[atual] &lt; lista[menor]:
+            menor = atual
+        atual += 1
+    return menor</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Busca do mínimo</span><span>5 / 24</span></div>
+        <div class="prog" style="width: 20.8%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="6">
+        <h1 class="t">Testando o mínimo</h1>
+        <p class="lead">A função devolve o índice, não o valor.</p>
+        <div class="cell" data-grupo="bs" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+lista = [7, 3, 9, 1, 8]
+posicao = indice_do_minimo(lista)
+print(posicao, lista[posicao])
+print(min(lista))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Busca do mínimo</span><span>6 / 24</span></div>
+        <div class="prog" style="width: 25%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="7">
+        <h1 class="t">Complexidade da busca do mínimo</h1>
+        <p class="lead">Contamos o trabalho para uma lista de tamanho n.</p>
+        <ul class="it g">
+          <li><code>n = len(lista)</code></li>
+          <li>O laço roda <b>n − 1</b> vezes</li>
+          <li>Não há laços aninhados</li>
+          <li>Complexidade: <i>O</i>(n)</li>
+        </ul>
+        <div class="foot"><span>Busca do mínimo</span><span>7 / 24</span></div>
+        <div class="prog" style="width: 29.2%"></div>
+      </section>
+      <section class="slide b-orange" data-n="8">
+        <div class="div">
+          <div class="big">2</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 2</div>
+          <div class="tt">Busca sequencial</div>
+          <div class="bar"></div>
+          <div class="st">Procurar um alvo em uma lista qualquer</div>
+        </div>
+      </section>
+      <section class="slide b-orange" data-n="9">
+        <h1 class="t">Busca sequencial ou linear</h1>
+        <p class="lead">É o que o operador <code>in</code> faz por trás das cenas.</p>
+        <ul class="it g">
+          <li>Procura o <b>alvo</b> em uma lista com itens em qualquer ordem</li>
+          <li>Compara o alvo com <code>lista[0]</code>, <code>lista[1]</code>, ...</li>
+          <li>Achou: devolve a posição</li>
+          <li>Chegou ao fim: devolve <code>-1</code></li>
+        </ul>
+        <div class="foot"><span>Busca sequencial</span><span>9 / 24</span></div>
+        <div class="prog" style="width: 37.5%"></div>
+      </section>
+      <section class="slide b-orange" data-n="10">
+        <h1 class="t">Busca sequencial</h1>
+        <p class="lead">Devolve a posição do alvo, ou -1.</p>
+        <div class="cell" data-grupo="bs" data-def="1" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="7" wrap="off">
+def busca_sequencial(alvo, lista):
+    posicao = 0
+    while posicao &lt; len(lista):
+        if alvo == lista[posicao]:
+            return posicao
+        posicao += 1
+    return -1</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Busca sequencial</span><span>10 / 24</span></div>
+        <div class="prog" style="width: 41.7%"></div>
+      </section>
+      <section class="slide b-orange" data-n="11">
+        <h1 class="t">Testando a busca sequencial</h1>
+        <p class="lead">Alvo presente, alvo ausente e o operador in.</p>
+        <div class="cell" data-grupo="bs" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+lista = [7, 3, 9, 1, 8]
+print(busca_sequencial(9, lista))
+print(busca_sequencial(5, lista))
+print(9 in lista, 5 in lista)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Busca sequencial</span><span>11 / 24</span></div>
+        <div class="prog" style="width: 45.8%"></div>
+      </section>
+      <section class="slide b-orange" data-n="12">
+        <h1 class="t">Melhor, pior e caso médio</h1>
+        <p class="lead">O desempenho depende da posição do alvo.</p>
+        <ul class="it g">
+          <li><b>Melhor caso</b>: alvo na primeira posição, <i>O</i>(1)</li>
+          <li><b>Pior caso</b>: alvo no fim ou ausente, <i>O</i>(n)</li>
+          <li><b>Caso médio</b>: em média (n + 1) / 2 comparações, <i>O</i>(n)</li>
+          <li>Vale mais pensar no pior e no médio do que no melhor</li>
+        </ul>
+        <div class="foot"><span>Busca sequencial</span><span>12 / 24</span></div>
+        <div class="prog" style="width: 50%"></div>
+      </section>
+      <section class="slide b-orange" data-n="13">
+        <h1 class="t">Contando comparações</h1>
+        <p class="lead">Quantas comparações para cada posição do alvo?</p>
+        <div class="cell" data-grupo="bs" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="13" wrap="off">
+def comparacoes(alvo, lista):
+    contador = 0
+    for item in lista:
+        contador += 1
+        if item == alvo:
+            break
+    return contador
+
+lista = list(range(10))
+todas = [comparacoes(x, lista) for x in lista]
+print(todas)
+print(sum(todas) / len(todas))
+print(comparacoes(99, lista))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Busca sequencial</span><span>13 / 24</span></div>
+        <div class="prog" style="width: 54.2%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="14">
+        <div class="div">
+          <div class="big">3</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 3</div>
+          <div class="tt">Busca binária</div>
+          <div class="bar"></div>
+          <div class="st">Procurar em uma lista ordenada</div>
+        </div>
+      </section>
+      <section class="slide b-yellow" data-n="15">
+        <h1 class="t">Lista ordenada</h1>
+        <p class="lead">Pense numa lista telefônica ou num dicionário.</p>
+        <ul class="it g">
+          <li>Você não lê página por página</li>
+          <li>Abre no meio e vê se a palavra vem antes ou depois</li>
+          <li>Descarta a metade que não serve e repete</li>
+        </ul>
+        <div class="foot"><span>Busca binária</span><span>15 / 24</span></div>
+        <div class="prog" style="width: 62.5%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="16">
+        <h1 class="t">Busca binária: o algoritmo</h1>
+        <p class="lead">Em uma lista ordenada.</p>
+        <ul class="it">
+          <li>Compare o alvo com o item do <b>meio</b></li>
+          <li>Se for igual, devolva a posição</li>
+          <li>Se o alvo for <b>menor</b>, continue na metade da esquerda</li>
+          <li>Se for <b>maior</b>, continue na metade da direita</li>
+          <li>Repita até achar ou a faixa esvaziar</li>
+        </ul>
+        <div class="foot"><span>Busca binária</span><span>16 / 24</span></div>
+        <div class="prog" style="width: 66.7%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="17">
+        <h1 class="t">Buscando o 10 em 1 a 9</h1>
+        <p class="lead">Destaque em verde: o item do meio, comparado com 10.</p>
+        <div style="margin-top: 10px">
+          <div class="fx">
+            <div class="rt3">Passo 1: meio = 5</div>
+            <div class="hz">
+              <div class="hw">
+                <div class="hc">1</div>
+                <div class="hi">0</div>
+              </div>
+              <div class="hw">
+                <div class="hc">2</div>
+                <div class="hi">1</div>
+              </div>
+              <div class="hw">
+                <div class="hc">3</div>
+                <div class="hi">2</div>
+              </div>
+              <div class="hw">
+                <div class="hc">4</div>
+                <div class="hi">3</div>
+              </div>
+              <div class="hw">
+                <div class="hc n">5</div>
+                <div class="hi">4</div>
+              </div>
+              <div class="hw">
+                <div class="hc">6</div>
+                <div class="hi">5</div>
+              </div>
+              <div class="hw">
+                <div class="hc">7</div>
+                <div class="hi">6</div>
+              </div>
+              <div class="hw">
+                <div class="hc">8</div>
+                <div class="hi">7</div>
+              </div>
+              <div class="hw">
+                <div class="hc">9</div>
+                <div class="hi">8</div>
+              </div>
+            </div>
+          </div>
+          <div class="fx">
+            <div class="rt3">Passo 2: meio = 7</div>
+            <div class="hz">
+              <div class="hw">
+                <div class="hc">6</div>
+                <div class="hi">0</div>
+              </div>
+              <div class="hw">
+                <div class="hc n">7</div>
+                <div class="hi">1</div>
+              </div>
+              <div class="hw">
+                <div class="hc">8</div>
+                <div class="hi">2</div>
+              </div>
+              <div class="hw">
+                <div class="hc">9</div>
+                <div class="hi">3</div>
+              </div>
+            </div>
+          </div>
+          <div class="fx">
+            <div class="rt3">Passo 3: meio = 8</div>
+            <div class="hz">
+              <div class="hw">
+                <div class="hc n">8</div>
+                <div class="hi">0</div>
+              </div>
+              <div class="hw">
+                <div class="hc">9</div>
+                <div class="hi">1</div>
+              </div>
+            </div>
+          </div>
+          <div class="fx">
+            <div class="rt3">Passo 4: meio = 9</div>
+            <div class="hz">
+              <div class="hw">
+                <div class="hc n">9</div>
+                <div class="hi">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="foot"><span>Busca binária</span><span>17 / 24</span></div>
+        <div class="prog" style="width: 70.8%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="18">
+        <h1 class="t">Busca binária</h1>
+        <p class="lead">Duas pontas, esquerda e direita, que se aproximam.</p>
+        <div class="cell" data-grupo="bs" data-def="1" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="12" wrap="off">
+def busca_binaria(alvo, lista_ordenada):
+    esquerda = 0
+    direita = len(lista_ordenada) - 1
+    while esquerda &lt;= direita:
+        meio = (esquerda + direita) // 2
+        if alvo == lista_ordenada[meio]:
+            return meio
+        elif alvo &lt; lista_ordenada[meio]:
+            direita = meio - 1
+        else:
+            esquerda = meio + 1
+    return -1</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Busca binária</span><span>18 / 24</span></div>
+        <div class="prog" style="width: 75%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="19">
+        <h1 class="t">Testando a busca binária</h1>
+        <p class="lead">A lista precisa estar ordenada.</p>
+        <div class="cell" data-grupo="bs" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+lista = [1, 3, 5, 7, 9, 11]
+print(busca_binaria(7, lista))
+print(busca_binaria(1, lista))
+print(busca_binaria(10, lista))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Busca binária</span><span>19 / 24</span></div>
+        <div class="prog" style="width: 79.2%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="20">
+        <h1 class="t">Contando as repetições do laço</h1>
+        <p class="lead">Colunas: n, passos da sequencial e da binária (item ausente).</p>
+        <div class="cell" data-grupo="bs" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="12" wrap="off">
+def passos_binaria(alvo, lista):
+    esquerda, direita, passos = 0, len(lista) - 1, 0
+    while esquerda &lt;= direita:
+        passos += 1
+        meio = (esquerda + direita) // 2
+        if alvo &lt; lista[meio]:
+            direita = meio - 1
+        else:
+            esquerda = meio + 1
+    return passos
+for n in (9, 1000, 1_000_000):
+    print(n, n, passos_binaria(n, list(range(n))))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Busca binária</span><span>20 / 24</span></div>
+        <div class="prog" style="width: 83.3%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="21">
+        <h1 class="t">Complexidade da busca binária</h1>
+        <p class="lead">Um único laço, sem laços aninhados.</p>
+        <ul class="it g">
+          <li>Pior caso: o item <b>não está</b> na lista</li>
+          <li>O laço repete enquanto dá para dividir a lista por 2</li>
+          <li>
+            <code>n // 2<sup>k</sup> = 1</code> &nbsp;⟹&nbsp; <code>k = log<sub>2</sub> n</code>
+          </li>
+          <li>Complexidade: <i>O</i>(log n)</li>
+        </ul>
+        <div class="foot"><span>Busca binária</span><span>21 / 24</span></div>
+        <div class="prog" style="width: 87.5%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="22">
+        <h1 class="t">O preço da binária</h1>
+        <p class="lead">A lista precisa estar ordenada.</p>
+        <ul class="it g">
+          <li>Se ela já está ordenada, a busca binária vence</li>
+          <li>Se não está, ordenar custa mais do que uma busca sequencial</li>
+          <li>Nas próximas aulas veremos algoritmos de ordenação</li>
+        </ul>
+        <div class="foot"><span>Busca binária</span><span>22 / 24</span></div>
+        <div class="prog" style="width: 91.7%"></div>
+      </section>
+      <section class="slide b-green" data-n="23">
+        <h1 class="t">O que vimos</h1>
+        <p class="lead">Três buscas, três complexidades.</p>
+        <div class="rl c-cyan">
+          <div class="a">Mínimo</div>
+          <div class="b">percorre tudo uma vez: O(n)</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">Sequencial</div>
+          <div class="b">lista qualquer: O(n), melhor caso O(1)</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Binária</div>
+          <div class="b">lista ordenada: O(log n)</div>
+        </div>
+        <div class="foot"><span>Fechamento</span><span>23 / 24</span></div>
+        <div class="prog" style="width: 95.8%"></div>
+      </section>
+      <section class="slide b-green" data-n="24">
+        <div class="div">
+          <div class="pr">&gt;&gt;&gt; # fim</div>
+          <div class="tt">Dúvidas?</div>
+          <div class="st">Obrigado pela turma!</div>
+        </div>
+      </section>
+    </div>
+    <script>
+      const BASE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
+      const HELPER = `import sys, io, ast, json, traceback, linecache
+
+_ns = {}
+_n = [0]
+
+def limpar(grupo=None):
+    if grupo is None:
+        _ns.clear()
+    else:
+        _ns.pop(grupo, None)
+
+def rodar(codigo, grupo):
+    ns = _ns.setdefault(grupo, {"__name__": "__main__"})
+    _n[0] += 1
+    nome = f"<celula {_n[0]}>"
+    linecache.cache[nome] = (len(codigo), None, codigo.splitlines(True), nome)
+    buf = io.StringIO()
+    velho = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    erro = ""
+    try:
+        arvore = ast.parse(codigo, nome)
+        ultimo = None
+        if arvore.body and isinstance(arvore.body[-1], ast.Expr):
+            ultimo = ast.Expression(arvore.body.pop().value)
+        exec(compile(arvore, nome, "exec"), ns)
+        if ultimo is not None:
+            v = eval(compile(ultimo, nome, "eval"), ns)
+            if v is not None:
+                print(repr(v))
+    except BaseException as e:
+        tb = e.__traceback__.tb_next
+        if tb is None:
+            erro = "".join(traceback.format_exception_only(type(e), e))
+        else:
+            erro = "".join(traceback.format_exception(type(e), e, tb))
+    finally:
+        sys.stdout, sys.stderr = velho
+    linhas = [l for l in erro.split("\\n") if not (l.strip() and set(l.strip()) <= set("~^"))]
+    erro = "\\n".join(linhas)
+    return json.dumps({"saida": buf.getvalue(), "erro": erro.rstrip("\\n")})
+`;
+      const NOTAS = [
+        {
+          titulo: "Capa",
+          bloco: "Abertura",
+          min: 5,
+          fala: "Hoje estudamos três algoritmos de busca. Para cada um: construir o algoritmo, escrever a função em Python e analisar a complexidade.",
+          pergunta: "",
+        },
+        {
+          titulo: "Roteiro",
+          bloco: "Abertura",
+          min: 5,
+          fala: "Todas as funções abaixo são executáveis. Vale testar com outras listas.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 1",
+          bloco: "Busca do mínimo",
+          min: 10,
+          fala: "Começamos com uma busca simples, que já mostra como analisar a complexidade.",
+          pergunta: "",
+        },
+        {
+          titulo: "Busca do mínimo",
+          bloco: "Busca do mínimo",
+          min: 10,
+          fala: "Vamos devolver o índice do menor, não o valor, porque o índice permite depois trocar o item de lugar. Isso será útil na ordenação.",
+          pergunta: "",
+        },
+        {
+          titulo: "Índice do mínimo",
+          bloco: "Busca do mínimo",
+          min: 10,
+          fala: "menor é o índice do menor item até agora. atual percorre a lista a partir da posição 1.",
+          pergunta: "",
+        },
+        {
+          titulo: "Testando o mínimo",
+          bloco: "Busca do mínimo",
+          min: 10,
+          fala: "O menor valor é 1, que está na posição 3. O resultado coincide com o min do Python.",
+          pergunta: "",
+        },
+        {
+          titulo: "Complexidade da busca do mínimo",
+          bloco: "Busca do mínimo",
+          min: 10,
+          fala: "Cada item, exceto o primeiro, é comparado uma vez. Ordem linear.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 2",
+          bloco: "Busca sequencial",
+          min: 20,
+          fala: "Agora procuramos um item específico, o alvo, numa lista sem ordem alguma.",
+          pergunta: "",
+        },
+        {
+          titulo: "Busca sequencial ou linear",
+          bloco: "Busca sequencial",
+          min: 20,
+          fala: "O in é implementado como o método __contains__ da lista. A busca sequencial é a ideia por trás dele.",
+          pergunta: "",
+        },
+        {
+          titulo: "Busca sequencial",
+          bloco: "Busca sequencial",
+          min: 20,
+          fala: "O return dentro do laço interrompe a função assim que o alvo é encontrado.",
+          pergunta: "",
+        },
+        {
+          titulo: "Testando a busca sequencial",
+          bloco: "Busca sequencial",
+          min: 20,
+          fala: "O 9 está na posição 2. O 5 não existe, então volta -1. O operador in só responde se existe ou não.",
+          pergunta: "",
+        },
+        {
+          titulo: "Melhor, pior e caso médio",
+          bloco: "Busca sequencial",
+          min: 20,
+          fala: "O melhor caso é raro e otimista. Os casos que realmente importam para planejar são o pior e o médio.",
+          pergunta: "",
+        },
+        {
+          titulo: "Contando comparações",
+          bloco: "Busca sequencial",
+          min: 20,
+          fala: "Achar o primeiro custa 1 comparação, o último custa 10. A média é 5,5, igual a n mais 1 sobre 2. Um item ausente custa n comparações.",
+          pergunta: "Por que o caso médio também é linear, se a média é metade de n?",
+        },
+        {
+          titulo: "Parte 3",
+          bloco: "Busca binária",
+          min: 25,
+          fala: "Se a lista está ordenada, dá para descartar metade dos itens a cada comparação.",
+          pergunta: "",
+        },
+        {
+          titulo: "Lista ordenada",
+          bloco: "Busca binária",
+          min: 25,
+          fala: "É a mesma ideia do jogo de adivinhar um número de 1 a 100: sempre perguntando se é maior ou menor que o do meio.",
+          pergunta: "",
+        },
+        {
+          titulo: "Busca binária: o algoritmo",
+          bloco: "Busca binária",
+          min: 25,
+          fala: "Cada comparação elimina metade dos itens restantes.",
+          pergunta: "",
+        },
+        {
+          titulo: "Buscando o 10 em 1 a 9",
+          bloco: "Busca binária",
+          min: 25,
+          fala: "Em cada passo o alvo, 10, é maior que o item do meio, então ficamos com a metade da direita. Depois de 4 comparações, a faixa se esgota e concluímos que o 10 não está na lista. A busca sequencial faria 9.",
+          pergunta: "",
+        },
+        {
+          titulo: "Busca binária",
+          bloco: "Busca binária",
+          min: 25,
+          fala: "esquerda e direita delimitam a faixa onde o alvo ainda pode estar. Se o alvo é menor que o meio, a nova direita é meio menos 1. Se é maior, a nova esquerda é meio mais 1.",
+          pergunta: "",
+        },
+        {
+          titulo: "Testando a busca binária",
+          bloco: "Busca binária",
+          min: 25,
+          fala: "O 7 está na posição 3, o 1 na 0 e o 10 não existe. Teste com uma lista fora de ordem para ver o algoritmo falhar.",
+          pergunta: "O que acontece se a lista não estiver ordenada?",
+        },
+        {
+          titulo: "Contando as repetições do laço",
+          bloco: "Busca binária",
+          min: 25,
+          fala: "Para n igual a 9, a binária faz 4 passos. Para um milhão, são só 20. Procurando um item ausente, a sequencial precisaria de um milhão.",
+          pergunta: "",
+        },
+        {
+          titulo: "Complexidade da busca binária",
+          bloco: "Busca binária",
+          min: 25,
+          fala: "O número de repetições é o número de vezes que dá para dividir n por 2 até restar um item. Isso é o logaritmo de n na base 2.",
+          pergunta: "",
+        },
+        {
+          titulo: "O preço da binária",
+          bloco: "Busca binária",
+          min: 25,
+          fala: "Ordenar vale a pena quando fazemos muitas buscas na mesma lista. Para uma busca só, a sequencial basta.",
+          pergunta: "",
+        },
+        {
+          titulo: "O que vimos",
+          bloco: "Fechamento",
+          min: 5,
+          fala: "Na próxima aula vamos ordenar listas, o que abre caminho para a busca binária.",
+          pergunta: "",
+        },
+        { titulo: "Fim", bloco: "Fechamento", min: 5, fala: "Dúvidas?", pergunta: "" },
+      ];
+
+      /* ---------- escala 4:3 ---------- */
+      const stage = document.getElementById("stage");
+      function ajusta() {
+        const s = Math.min(innerWidth / 1024, innerHeight / 768);
+        stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+      }
+      addEventListener("resize", ajusta);
+      ajusta();
+
+      /* ---------- destaque de sintaxe ---------- */
+      const KW = new Set(
+        "False None True and as assert break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(
+          " ",
+        ),
+      );
+      const BI = new Set(
+        "print len range type isinstance issubclass super sorted min max sum list dict set tuple str int float repr iter next bool getattr hasattr id enumerate zip map filter abs round open input".split(
+          " ",
+        ),
+      );
+      const RE =
+        /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[fF]?"(?:\\.|[^"\\\n])*"|[fF]?'(?:\\.|[^'\\\n])*')|([A-Za-z_]\w*)|([\s\S])/g;
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function hl(src) {
+        let out = "",
+          m;
+        RE.lastIndex = 0;
+        while ((m = RE.exec(src))) {
+          if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+          else if (m[2]) out += `<span class="hstr">${esc(m[2])}</span>`;
+          else if (m[3]) {
+            const w = m[3];
+            if (KW.has(w)) out += `<span class="k">${w}</span>`;
+            else if (w === "self" || w === "cls") out += `<span class="s1">${w}</span>`;
+            else if (/^__\w+__$/.test(w) || BI.has(w)) out += `<span class="b1">${w}</span>`;
+            else out += esc(w);
+          } else out += esc(m[4]);
+        }
+        return out + "\n";
+      }
+      function ajustaAltura(ed) {
+        const pre = ed.querySelector("pre");
+        ed.querySelector("textarea").style.height = pre.offsetHeight + "px";
+      }
+      document.querySelectorAll(".ro").forEach((el) => {
+        el.innerHTML = hl(el.textContent).replace(/\n$/, "");
+      });
+
+      /* ---------- worker com Pyodide ---------- */
+      const st = document.getElementById("status");
+      let modo = "worker",
+        py = null,
+        worker = null,
+        pronto = false,
+        esperaPronto = [],
+        pend = new Map(),
+        nid = 0,
+        fila = Promise.resolve();
+      let ran = new Set(),
+        ocupado = 0,
+        hideT = null;
+      function status(cls, txt) {
+        st.className = cls;
+        st.textContent = txt;
+        clearTimeout(hideT);
+        if (cls === "ok")
+          hideT = setTimeout(() => {
+            if (st.className === "ok") st.classList.add("hide");
+          }, 3500);
+      }
+      function novoWorker() {
+        pronto = false;
+        status("", "● Python: carregando…");
+        const src = `import {loadPyodide} from ${JSON.stringify(BASE + "pyodide.mjs")};
+const BASE=${JSON.stringify(BASE)};const HELPER=${JSON.stringify(HELPER)};
+const ready=(async()=>{const py=await loadPyodide({indexURL:BASE});py.runPython(HELPER);postMessage({t:"pronto",v:py.version});return py;})();
+ready.catch(e=>postMessage({t:"falha",m:String(e)}));
+onmessage=async(e)=>{const m=e.data;const py=await ready;
+ if(m.t==="rodar"){let r;try{r=py.globals.get("rodar")(m.codigo,m.grupo);}catch(err){r=JSON.stringify({saida:"",erro:String(err)});}postMessage({t:"res",id:m.id,r});}};`;
+        worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })), {
+          type: "module",
+        });
+        const w = worker;
+        w.onmessage = (e) => {
+          const m = e.data;
+          if (m.t === "pronto") {
+            pronto = true;
+            status("ok", "● Python " + m.v + " pronto");
+            esperaPronto.splice(0).forEach((f) => f());
+          } else if (m.t === "falha") {
+            status("err", "● Python não carregou (internet?)");
+          } else if (m.t === "res") {
+            const p = pend.get(m.id);
+            if (p) {
+              pend.delete(m.id);
+              p(JSON.parse(m.r));
+            }
+          }
+        };
+        w.onerror = () => {
+          if (!pronto && modo === "worker") {
+            w.terminate();
+            modo = "main";
+            iniciaMain();
+          } else status("err", "● Python não carregou (internet?)");
+        };
+      }
+      async function iniciaMain() {
+        status("", "● Python: carregando…");
+        try {
+          const m = await import(BASE + "pyodide.mjs");
+          py = await m.loadPyodide({ indexURL: BASE });
+          py.runPython(HELPER);
+          pronto = true;
+          status("ok", "● Python " + py.version + " pronto");
+          esperaPronto.splice(0).forEach((f) => f());
+        } catch (e) {
+          status("err", "● Python não carregou (internet?)");
+        }
+      }
+      async function rodaMain(codigo, grupo) {
+        await new Promise((r) => setTimeout(r, 30));
+        try {
+          return JSON.parse(py.globals.get("rodar")(codigo, grupo));
+        } catch (e) {
+          return { saida: "", erro: String(e) };
+        }
+      }
+      function aguardaPronto() {
+        return pronto ? Promise.resolve() : new Promise((r) => esperaPronto.push(r));
+      }
+      function reiniciar() {
+        if (modo === "main") return;
+        if (worker) worker.terminate();
+        pend.forEach((p) => p({ saida: "", erro: "(execução interrompida)" }));
+        pend.clear();
+        ran.clear();
+        ocupado = 0;
+        fila = Promise.resolve();
+        novoWorker();
+      }
+      st.addEventListener("click", () => {
+        if (modo === "worker" && st.classList.contains("run")) reiniciar();
+      });
+
+      function mostra(cell, res) {
+        const out = cell.querySelector(".out");
+        out.textContent = "";
+        if (res.saida) {
+          const s = document.createElement("span");
+          s.textContent = res.saida.replace(/\n$/, "");
+          out.appendChild(s);
+        }
+        if (res.erro) {
+          const e = document.createElement("span");
+          e.className = "e";
+          e.textContent = res.erro;
+          out.appendChild(e);
+        }
+        if (!res.saida && !res.erro) {
+          const e = document.createElement("span");
+          e.className = "w";
+          e.textContent = "(sem saída)";
+          out.appendChild(e);
+        }
+        out.classList.toggle("erro", !!res.erro);
+        out.classList.add("on");
+      }
+      async function rodaUma(cell) {
+        const btn = cell.querySelector(".run");
+        btn.disabled = true;
+        garanteWorker();
+        await aguardaPronto();
+        const codigo = cell.querySelector("textarea").value;
+        const id = ++nid;
+        ocupado++;
+        status("run", modo === "worker" ? "● executando… (clique para parar)" : "● executando…");
+        const res =
+          modo === "main"
+            ? await rodaMain(codigo, cell.dataset.grupo)
+            : await new Promise((r) => {
+                pend.set(id, r);
+                worker.postMessage({ t: "rodar", id, codigo, grupo: cell.dataset.grupo });
+              });
+        ocupado = Math.max(0, ocupado - 1);
+        if (!ocupado) status("ok", "● Python pronto");
+        mostra(cell, res);
+        ran.add(cell);
+        btn.disabled = false;
+      }
+      function executar(cell) {
+        fila = fila.then(async () => {
+          const todas = [...document.querySelectorAll(`.cell[data-grupo="${cell.dataset.grupo}"]`)];
+          const i = todas.indexOf(cell);
+          for (const c of todas.slice(0, i)) if (c.dataset.def && !ran.has(c)) await rodaUma(c);
+          await rodaUma(cell);
+        });
+        return fila;
+      }
+      document.querySelectorAll(".cell").forEach((cell) => {
+        const ta = cell.querySelector("textarea"),
+          pre = cell.querySelector("pre"),
+          ed = cell.querySelector(".ed");
+        cell.dataset.orig = ta.value;
+        const atual = () => {
+          pre.innerHTML = hl(ta.value);
+          ajustaAltura(ed);
+        };
+        ta.addEventListener("input", atual);
+        ta.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.shiftKey) && e.key === "Enter") {
+            e.preventDefault();
+            executar(cell);
+            return;
+          }
+          if (e.key === "Escape") {
+            ta.blur();
+            return;
+          }
+          if (e.key === "Tab") {
+            e.preventDefault();
+            document.execCommand("insertText", false, "    ");
+            return;
+          }
+          if (e.key === "Enter") {
+            const v = ta.value,
+              p = ta.selectionStart;
+            const ini = v.lastIndexOf("\n", p - 1) + 1;
+            const lin = v.slice(ini, p);
+            let ind = (lin.match(/^ */) || [""])[0];
+            if (/:\s*$/.test(lin)) ind += "    ";
+            e.preventDefault();
+            document.execCommand("insertText", false, "\n" + ind);
+          }
+        });
+        cell.querySelector(".run").addEventListener("click", () => executar(cell));
+        cell.querySelector(".reset").addEventListener("click", () => {
+          ta.value = cell.dataset.orig;
+          atual();
+          cell.querySelector(".out").classList.remove("on");
+        });
+        atual();
+      });
+      window.addEventListener("load", () =>
+        document.querySelectorAll(".cell .ed").forEach(ajustaAltura),
+      );
+      if (document.fonts && document.fonts.ready)
+        document.fonts.ready.then(() =>
+          document.querySelectorAll(".cell .ed").forEach(ajustaAltura),
+        );
+
+      /* ---------- navegação ---------- */
+      const slides = [...document.querySelectorAll(".slide")];
+      let cur = 0;
+      function ir(n) {
+        cur = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach((s, i) => s.classList.toggle("on", i === cur));
+        document.querySelectorAll(".slide.on .cell .ed").forEach(ajustaAltura);
+        try {
+          history.replaceState(null, "", "#" + (cur + 1));
+        } catch (e) {}
+        atualizaNotas();
+      }
+      function proximo() {
+        ir(cur + 1);
+      }
+      function anterior() {
+        ir(cur - 1);
+      }
+      function executarSlide() {
+        const cs = [...slides[cur].querySelectorAll(".cell")];
+        (async () => {
+          for (const c of cs) await executar(c);
+        })();
+      }
+      addEventListener("keydown", (e) => {
+        const t = e.target;
+        if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT")) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        switch (e.key) {
+          case "ArrowRight":
+          case "PageDown":
+          case " ":
+          case "Enter":
+            e.preventDefault();
+            proximo();
+            break;
+          case "ArrowLeft":
+          case "PageUp":
+          case "Backspace":
+            e.preventDefault();
+            anterior();
+            break;
+          case "Home":
+            ir(0);
+            break;
+          case "End":
+            ir(slides.length - 1);
+            break;
+          case "r":
+          case "R":
+            executarSlide();
+            break;
+          case "s":
+          case "S":
+            abrirNotas();
+            break;
+          case "f":
+          case "F":
+            if (document.fullscreenElement) document.exitFullscreen();
+            else
+              document.documentElement.requestFullscreen &&
+                document.documentElement.requestFullscreen();
+            break;
+        }
+      });
+
+      /* ---------- janela de notas do apresentador ---------- */
+      let nw = null,
+        t0 = 0,
+        timer = null;
+      function abrirNotas() {
+        nw = window.open("", "notas_aula", "width=900,height=720");
+        if (!nw) {
+          return;
+        }
+        nw.document.open();
+        nw.document.write(`<!doctype html><meta charset="utf-8"><title>Notas do apresentador</title>
+<style>body{margin:0;background:#111;color:#eee;font:22px/1.45 "Segoe UI",Arial,sans-serif;padding:22px 28px}
+h2{margin:0 0 6px;color:#00F5FD;font-size:30px}.m{color:#8A8F98;font-size:18px;margin-bottom:14px}
+.f{font-size:26px;margin:14px 0}.p{color:#FFCC00;font-size:24px;margin:10px 0}.n{color:#8A8F98;margin-top:22px;font-size:20px}
+.t{position:fixed;right:24px;top:16px;font:600 28px monospace;color:#97FF00}</style>
+<div class="t" id="t">00:00</div><div id="r"></div>`);
+        nw.document.close();
+        t0 = Date.now();
+        clearInterval(timer);
+        timer = setInterval(() => {
+          if (!nw || nw.closed) {
+            clearInterval(timer);
+            return;
+          }
+          const s = Math.floor((Date.now() - t0) / 1000);
+          nw.document.getElementById("t").textContent =
+            String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+        }, 1000);
+        atualizaNotas();
+      }
+      function atualizaNotas() {
+        if (!nw || nw.closed) return;
+        const d = NOTAS[cur],
+          prox = NOTAS[cur + 1];
+        const h = (x) => esc(x || "");
+        nw.document.getElementById("r").innerHTML =
+          `<div class="m">Slide ${cur + 1} / ${NOTAS.length} · Bloco: ${h(d.bloco)} (previsto ${d.min} min)</div>
+    <h2>${h(d.titulo)}</h2>
+    <div class="f">${h(d.fala)}</div>
+    ${d.pergunta ? `<div class="p">❓ ${h(d.pergunta)}</div>` : ""}
+    <div class="n">Próximo: ${prox ? h(prox.titulo) : "—"}</div>`;
+      }
+
+      /* ---------- início ---------- */
+      // Dentro de outra página (iframe), o Python só carrega na primeira execução.
+      let iniciado = false;
+      function garanteWorker() {
+        if (!iniciado) {
+          iniciado = true;
+          novoWorker();
+        }
+      }
+      if (window.self === window.top) garanteWorker();
+      else status("", "● Python: carrega ao executar");
+      const h0 = parseInt((location.hash || "").slice(1), 10);
+      ir(isNaN(h0) ? 0 : h0 - 1);
+    </script>
+  </body>
+</html>

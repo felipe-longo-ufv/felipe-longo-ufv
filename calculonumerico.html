@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Cálculo Numérico — Felipe Longo, Matemática Aplicada, IMECC / UNICAMP."
+    />
+    <meta name="theme-color" content="#121519" />
+    <title>Cálculo Numérico · Felipe Longo</title>
+    <link rel="icon" type="image/svg+xml" href="site/images/favicon.svg" />
+    <link rel="stylesheet" href="site/styles.css" />
+    <script defer src="site/content.js"></script>
+    <script defer src="site/publications.js"></script>
+    <script defer src="site/materials.js"></script>
+    <script defer src="site/lessons.js"></script>
+    <script defer src="site/template.js"></script>
+  </head>
+  <body data-page="calculonumerico">
+    <a id="skip" class="skip" href="#main">Pular para o conteúdo</a>
+    <header id="header" class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="index.html?lang=pt"
+          ><span class="monogram" aria-hidden="true">FL</span>Felipe Longo</a
+        >
+        <nav id="main-nav" class="main-nav" aria-label="Navegação principal">
+          <a href="index.html?lang=pt">Início</a><a href="sobre.html?lang=pt">Sobre</a
+          ><a href="pesquisa.html?lang=pt">Pesquisa</a
+          ><a href="ensino.html?lang=pt" aria-current="page">Ensino</a
+          ><a href="estudo.html?lang=pt">Materiais</a><a href="contato.html?lang=pt">Contato</a>
+        </nav>
+        <button
+          id="language-toggle"
+          class="language-button"
+          type="button"
+          aria-label="Switch to English"
+        >
+          <strong>PT</strong> / EN</button
+        ><button
+          id="menu-toggle"
+          class="menu-button"
+          type="button"
+          aria-controls="main-nav"
+          aria-expanded="false"
+          aria-label="Abrir menu"
+        >
+          ☰
+        </button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="page-intro">
+        <div class="wrap">
+          <span class="eyebrow">Felipe Longo / IMECC · UNICAMP</span>
+          <h1>Cálculo Numérico</h1>
+          <p>
+            Zeros de funções, sistemas lineares e não lineares, interpolação, quadrados mínimos,
+            integração numérica e problemas de valor inicial.
+          </p>
+        </div>
+      </div>
+      <div class="wrap">
+        <a class="text-link" href="ensino.html?lang=pt">← Voltar para Ensino</a>
+        <p class="notice">
+          Os materiais didáticos, códigos e documentos estão disponíveis no idioma original.
+        </p>
+        <div class="lesson-layout">
+          <aside id="lesson-toc" class="lesson-toc">
+            <strong>Nesta página</strong><a href="#lesson-heading-0">Introdução ao curso</a
+            ><a href="#lesson-heading-1">Zeros de Funções</a
+            ><a href="#lesson-heading-2">Sistemas Lineares - Métodos Diretos</a
+            ><a href="#lesson-heading-3">Sistemas Lineares - Métodos Iterativos</a
+            ><a href="#lesson-heading-4">Sistemas não-Lineares</a
+            ><a href="#lesson-heading-5">Interpolação Polinomial</a
+            ><a href="#lesson-heading-6">Método dos Quadrados Mínimos</a
+            ><a href="#lesson-heading-7">Integração Numérica:</a
+            ><a href="#lesson-heading-8"> Problemas de Valor Inicial </a
+            ><a href="#lesson-heading-9">Arquivos</a>
+          </aside>
+          <div class="lesson-body" lang="pt-BR">
+            <section class="lesson-section" id="topic-0">
+              <div class="container">
+                <h4 id="lesson-heading-0">Introdução ao curso</h4>
+
+                <p>
+                  <a
+                    href="https://www.canva.com/design/DAHCcpxISgo/SYuVqo0gBmoobuQX7JkKOg/view?utm_content=DAHCcpxISgo&amp;utm_campaign=designshare&amp;utm_medium=link2&amp;utm_source=uniquelinks&amp;utlId=h46f77082d2"
+                  >
+                    Slide Aula 1 - Introdução e Representação em plonto flutuante</a
+                  >
+                </p>
+              </div>
+            </section>
+            <section class="lesson-section" id="topic-1">
+              <div class="container">
+                <h4 id="lesson-heading-1">Zeros de Funções</h4>
+                <p>
+                  Método da Bissecção:<br />
+                  Os traços verdes foram adicionados para destacar o intervalo de cada iteração.
+                </p>
+                <div>
+                  <iframe
+                    src="https://www.desmos.com/calculator/vradxu3xam?embed"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+                <br />
+                <pre class="codeinput">
+ a=1; b=2;
+ f=@(x) e^x-2*x-1;
+ fa=f(a); fb=f(b);
+ delta=0.1; eps=0.1;
+ <span class="keyword">while</span> b-a&gt; delta &amp; abs(f(m)) &gt; eps
+   m=(a+b)/2;
+   fm=f(m);
+   <span class="keyword">if</span> sign(fa)*sign(fm)&lt;0
+     b=m;
+     fb=fm;
+   <span class="keyword">else</span>
+     a=m;
+     fa=fm;
+   <span class="keyword">end</span>
+ <span class="keyword">end</span>
+ <span class="keyword">if</span> abs(f(m)) &lt;= eps 
+   x=m;
+ <span class="keyword">else</span> 
+   x=(a+b)/2;
+ <span class="keyword">end</span>   </pre>
+                <br />
+
+                <br />
+                <p>Método da Posição Falsa:<br /></p>
+                <div>
+                  <iframe
+                    src="https://www.desmos.com/calculator/gcfzbkwqmd?embed"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+                <br />
+                <pre class="codeinput">
+ a=1; b=2;
+ f=@(x) e^x-2*x-1;
+ fa=f(a); fb=f(b);
+ delta=0.1; eps=0.1;
+ m=a;
+ fm=f(m);
+ <span class="keyword">while</span> b-a&gt; delta &amp; abs(fm) &gt; eps
+   d=(fb-fa)/(b-a);
+   m=b-fb/d;
+   <span class="keyword">if</span> sign(fa)*sign(fm)&lt;0
+     b=m;
+     fb=fm;
+   <span class="keyword">else</span>
+     a=m;
+     fa=fm;
+   <span class="keyword">end</span>
+ <span class="keyword">end</span>
+ <span class="keyword">if</span> abs(f(m)) &lt;= eps 
+   x=m;
+ <span class="keyword">else</span> 
+   x=(a*f(b)-b*f(a))/(f(b)-f(a));
+ <span class="keyword">end</span>   </pre>
+                <br />
+
+                <br /><br />
+                <p>Método do Ponto Fixo:</p>
+                Observe que as funções de iteração em vermelho e em laranja levam a raízes
+                distintas.
+                <br />
+                <div>
+                  <iframe
+                    src="https://www.desmos.com/calculator/2ef615576b?embed"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+                <br />
+                <pre class="codeinput">
+ x0=1;
+ phi=@(x) (exp(x)-1)/2; <span class="comment">%f=@(x) exp(x)-2x-1</span>
+ kmax=100;
+ delta=1.e-1;
+ E=delta+1;
+ <span class="keyword">while</span> k&lt;=kmax &amp; E&gt;delta
+   k=k+1;
+   xx=phi(x);
+   E=abs(x-xx); <span class="comment">%ou E=abs(f(xx))</span>
+   x=xx;
+ <span class="keyword">end</span> </pre>
+                <br />
+
+                <br /><br />
+                <a
+                  href="https://www.desmos.com/calculator/fx23dmijif"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Método de Newton:</a
+                ><br />
+                <div>
+                  <iframe
+                    src="https://www.desmos.com/calculator/fx23dmijif?embed"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+
+                <br /><br />
+                <a
+                  href="https://www.desmos.com/calculator/8rrbkzbw2o"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Método da Secante:</a
+                ><br />
+                <div>
+                  <iframe
+                    src="https://www.desmos.com/calculator/8rrbkzbw2o?embed"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+              </div>
+            </section>
+            <section class="lesson-section" id="topic-2">
+              <div class="container">
+                <h4 id="lesson-heading-2">Sistemas Lineares - Métodos Diretos</h4>
+                <h5>Sistema Triangular Inferior (substituição direta/progressiva)</h5>
+                <pre class="codeinput">
+  <span class="keyword">function</span> X=subdireta(A,b)
+    n=length(A);
+    x(1)=b(1)/A(1,1)
+    <span class="keyword">for</span> i=2:n
+      s=0;
+      <span class="keyword">for</span> j=1:i-1
+        s=s+A(i,j)*x(j);
+      <span class="keyword">end</span>
+      x(i)=(b(i)-s)/A(i,i);    
+    <span class="keyword">end</span>
+    X=x;
+  <span class="keyword">end</span>      </pre>
+                <br /><br />
+
+                <h5>Sistema Triangular Superior (substituição regressiva)</h5>
+                <pre class="codeinput">
+  <span class="keyword">function</span> X=subreg(A,b)
+    x(n)=b(n)/A(n,n)
+    <span class="keyword">for</span> i=n-1:-1:1
+      s=0;
+      <span class="keyword">for</span> j=i+1:n
+        s=s+A(i,j)*x(j);
+      <span class="keyword">end</span>
+      x(i)=(b(i)-s)/A(i,i);    
+    <span class="keyword">end</span>
+    X=x;
+  <span class="keyword">end</span>      </pre>
+                <br /><br />
+
+                <h5>Eliminação de Gauss</h5>
+                <pre class="codeinput">
+  <span class="keyword">function</span> [U c]=Gauss(A,b)
+    n=length(A);
+    <span class="keyword">for</span> j=1:n-1
+      <span class="keyword">for</span> i=j+1:n
+        m(i,j)=A(i,j)/A(j,j);
+        b(i)=b(i)-m(i,j)*b(j);
+        <span class="keyword">for</span> k=1:n
+          A(i,k)=A(i,k)-m(i,j)*A(j,k);
+        <span class="keyword">end</span>
+      <span class="keyword">end</span>
+    <span class="keyword">end</span>
+    U=A;
+    c=b;
+  <span class="keyword">end</span>      </pre>
+                <br /><br />
+
+                <h5>Eliminação de Gauss com pivoteamento Parcial</h5>
+                <pre class="codeinput">
+  <span class="keyword">function</span> [U c]=GaussP(A,b)
+    n=length(A);
+    <span class="keyword">for</span> j=1:n-1
+      w=abs(A(j,j))
+      <span class="keyword">for</span> i=j:n
+        <span class="keyword">if</span> abs(A(i,j))&gt;w
+          w=abs(A(i,j));
+          r=i;
+        <span class="keyword">end</span>
+      <span class="keyword">end</span>
+      v=A(j,:);
+      A(j,:)=A(r,:);
+      A(r,:)=v;
+      <span class="keyword">for</span> i=j+1:n
+        m(i,j)=A(i,j)/A(j,j);
+        b(i)=b(i)-m(i,j)*b(j);
+        <span class="keyword">for</span> k=1:n
+          A(i,k)=A(i,k)-m(i,j)*A(j,k);
+        <span class="keyword">end</span>
+      <span class="keyword">end</span>
+    <span class="keyword">end</span>
+    U=A;
+    c=b;
+  <span class="keyword">end</span>      </pre>
+
+                <br /><br />
+                <h4 id="lesson-heading-3">Sistemas Lineares - Métodos Iterativos</h4>
+
+                <a
+                  href="https://www.desmos.com/calculator/eyovkdqhan?embed"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Métodos de Jacobi (preto) e Gauss-Seidel (vermelho):</a
+                ><br />
+                <div>
+                  <iframe
+                    src="https://www.desmos.com/calculator/eyovkdqhan?embed"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+                <br /><br />
+
+                <h5>Método de Jacobi</h5>
+                <pre class="codeinput">
+  <span class="keyword">function</span> X=jacobi(A,b,x,kmax,tol)
+  k=0;
+  dr=tol+1;
+    <span class="keyword">while</span> k&lt;=kmax &amp;&amp; dr&gt;tol
+      k=k+1;
+      <span class="keyword">for</span> i=1:n
+        s=0;
+        <span class="keyword">for</span> j=1:n
+	  s=s+A(i,j)*x(j);
+        <span class="keyword">end</span>
+        s=s-A(i,i)*x(i);
+        xx(i)=(b(i)-s)/A(i,i);
+      <span class="keyword">end</span>
+      dr=norm(xx-x,inf); <span class="comment">% maximo dos módulos das diferenças das componentes de xx e x</span>
+      x=xx;
+    <span class="keyword">end</span>
+  X=x;
+  <span class="keyword">end</span>      </pre>
+                <br /><br />
+
+                <h5>Método de Jacobi (versão matricial)</h5>
+                <pre class="codeinput">
+  <span class="keyword">function</span> X=Jacobi(A,b,x,kmax,tol)
+  k=0;
+  dr=tol+1;
+  D=diag(A); <span class="comment">% matriz diagonal dos elementos da diagonal principal de A</span>
+  Di=inv(D); <span class="comment">% inversa de D</span>
+  Ad=A-D;
+    <span class="keyword">while</span> k&lt;=kmax &amp;&amp; dr&gt;tol
+      k=k+1;
+      xx=Di*(b-Ad*x);
+      dr=norm(xx-x,inf);
+      x=xx;
+    <span class="keyword">end</span>
+  X=x;
+  <span class="keyword">end</span>       </pre>
+                <br /><br />
+
+                <h5>Método de Gauss-Seidel</h5>
+                <pre class="codeinput">
+  <span class="keyword">function</span> X=gseidel(A,b,x,kmax,tol)
+  k=0;
+  dr=tol+1;
+  <span class="keyword">while</span> k&lt;=kmax &amp;&amp; dr&gt;tol
+    k=k+1;
+    s=0;
+    <span class="keyword">for</span> j=2:n
+      s=s+A(1,j)*x(j);
+    <span class="keyword">end</span>
+    xx(1)=(b(1)-s)/A(1,1);
+    <span class="keyword">for</span> i=2:n
+      s=0;
+      <span class="keyword">for</span> j=1:i-1
+	s=s+A(i,j)*xx(j);
+      <span class="keyword">end</span>
+      <span class="keyword">if</span> i&lt;=n-1
+       <span class="keyword">for</span> j=i+1:n
+	s=s+A(i,j)*x(j);
+       <span class="keyword">end</span>
+      <span class="keyword">end</span>
+      xx(i)=(b(i)-s)/A(i,i);
+    <span class="keyword">end</span>
+    dr=norm(xx-x,inf); <span class="comment">% maximo dos módulos das diferenças das componentes de xx e x</span>
+    x=xx;
+  <span class="keyword">end</span> 
+  X=x;
+  <span class="keyword">end</span>      </pre>
+                <br /><br />
+
+                <h5>Método de Gauss-Seidel (versão matricial)</h5>
+                <pre class="codeinput">
+  <span class="keyword">function</span> X=GSeidel(A,b,x,kmax,tol)
+  k=0;
+  dr=tol+1;
+  L=tril(A); <span class="comment">% matriz triangular inferior com L(i,j)=A(i,j) se i&gt;=j e L(i,j)=0, caso contrário</span>
+  U=A-L;
+  I=eye(size(A)); <span class="comment">% matriz identidade</span>
+  <span class="comment">% Cálculo da Inversa de L</span>
+  y=subdireta(L,I(:,1));
+  Li=y;
+  <span class="keyword">for</span> k=2:n
+    y=subdireta(L,I(:,k));
+    Li=[Li y];
+  <span class="keyword">end</span>
+  <span class="comment">%</span>
+  <span class="keyword">while</span> k&lt;=kmax &amp;&amp; dr&gt;tol
+    k=k+1;
+    xx=Li*(b-U*x);
+    dr=norm(xx-x,inf);
+    x=xx;
+  <span class="keyword">end</span> 
+  X=x;
+  <span class="keyword">end</span>    </pre>
+                <br /><br />
+
+                <h5>Critério das Linhas</h5>
+                <pre class="codeinput">
+  <span class="keyword">function</span> Alpha=criteriolinhas(A)
+    <span class="keyword">for</span> i=1:n
+      s=0
+      <span class="keyword">for</span> j=1:n
+        s=s+abs(A(i,j));
+      <span class="keyword">end</span>
+      alpha(i)=(s-abs(A(i,i))/abs(A(i,i));
+    <span class="keyword">end</span>
+    Alpha=max(alpha);
+  <span class="keyword">end</span> </pre>
+                <br /><br />
+
+                <h5>Critério de Sassenfeld</h5>
+                <pre class="codeinput">
+  <span class="keyword">function</span> Beta=sassenfeld(A)
+    s=0;
+    <span class="keyword">for</span> j=2:n
+      s=s+abs(A(1,j));
+    <span class="keyword">end</span>
+    beta(1)=s/abs(A(1,1));
+    <span class="keyword">for</span> i=2:n
+      s=0
+      <span class="keyword">for</span> j=1:i-1
+        s=s+beta(j)*abs(A(i,j));
+      <span class="keyword">end</span>
+      <span class="keyword">if</span> i&lt;=n-1
+        <span class="keyword">for</span> j=i+1:n
+          s=s+abs(A(i,j));
+        <span class="keyword">end</span>
+      <span class="keyword">end</span>
+      beta(i)=s/abs(A(i,i));
+    <span class="keyword">end</span>
+    Beta=max(beta);
+  <span class="keyword">end</span> </pre>
+                <br /><br />
+
+                <h4 id="lesson-heading-4">Sistemas não-Lineares</h4>
+
+                <h5>
+                  <a
+                    href="https://www.desmos.com/calculator/aqnuupuxkq?embed"
+                    ;
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Métodos de Newton (preto) e Newton Modificado (verde)</a
+                  >
+                </h5>
+                <div>
+                  <iframe
+                    src="https://www.desmos.com/calculator/aqnuupuxkq?embed"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+                <br /><br />
+                <h5>Método de Newton</h5>
+                <pre class="codeinput">
+ <span class="keyword">function</span> X=Newton(F,J,x,tol1,tol2,kmax)
+  k=0;
+  Dr=tol1+1;
+  Fx=tol2+1;
+  <span class="keyword">while</span> k&lt;=kmax &amp;&amp; Dr&gt;tol1  &amp;&amp; Fx&gt;tol2
+   k=k+1;
+   s=GaussP(J(x),-F(x));
+   x=x+s;
+   Dr=norm(s,inf);
+   Fx=norm(F(x),inf);
+  <span class="keyword">end</span>
+  X=x; 
+ <span class="keyword">end</span> </pre>
+                <br />
+
+                <h5>Método de Newton Modificado</h5>
+                <pre class="codeinput">
+ <span class="keyword">function</span> X=Newtonmod(F,J,x,tol1,tol2,kmax)
+  k=0;
+  Dr=tol1+1;
+  Fx=tol2+1;
+  [L U P]=lu(J(x));
+  <span class="keyword">while</span> k&lt;=kmax &amp;&amp; Dr&gt;tol1  &amp;&amp; Fx&gt;tol2
+   k=k+1;
+   y=subdireta(L,-P*F(x));
+   s=subreg(U,y);
+   x=x+s;
+   Dr=norm(s,inf);
+   Fx=norm(F(x),inf);
+  <span class="keyword">end</span>
+  X=x; 
+ <span class="keyword">end</span> </pre>
+                <br /><br />
+
+                <h5>Métodos de Broyden</h5>
+                <pre class="codeinput">
+ <span class="keyword">function</span> X=Broyden(F,B,x,tol1,tol2,kmax)
+  k=0;
+  Dr=tol1+1;
+  Fx=F(x);
+  <span class="keyword">while</span> k&lt;=kmax &amp;&amp; Dr&gt;tol1  &amp;&amp; norm(Fx,inf)&gt;tol2
+   k=k+1;
+   s=GaussP(B,-Fx);
+   x=x+s;
+   Fx=F(x);
+   B=B+Fx*s'/(s'*s); 
+   Dr=norm(s,inf);
+  <span class="keyword">end</span>
+  X=x; 
+ <span class="keyword">end</span> </pre>
+              </div>
+            </section>
+            <section class="lesson-section" id="topic-3">
+              <div class="container">
+                <br /><br />
+
+                <h4 id="lesson-heading-5">Interpolação Polinomial</h4>
+
+                <div>
+                  <iframe
+                    src="https://www.desmos.com/calculator/hrqgadylra?embed"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+                <br /><br />
+                <h5>Forma de Newton: diferenças divididas e intervalos encaixantes</h5>
+                <pre class="codeinput">
+ <span class="keyword">function</span> fx=newtoninterpolation(x,y,t)
+ n=length(x);
+ <span class="comment">%Calculo da matriz de diferencas divididas</span>
+  <span class="keyword">for</span> i=1:n
+   C(i,1)=y(i);
+  <span class="keyword">end</span>
+  <span class="keyword">for</span> j=2:n
+   <span class="keyword">for</span> i=1:n+1-j
+    C(i,j)=(C(i+1,j-1)-C(i,j-1))/(x(i+j-1)-x(i));
+   <span class="keyword">end</span>
+  <span class="keyword">end</span>
+  <span class="comment">%Calculo do polinomio em t na forma de parenteses encaixados</span> 
+  d=C(1,1:n);<span class="comment">%=C(1,:)</span>
+  fx=0;
+  <span class="keyword">for</span> k=n:-1:1
+   fx=d(k)+(t-x(k))*fx;
+  <span class="keyword">end</span>
+ <span class="keyword">end</span> </pre>
+                <br />
+
+                <p>Exemplo de interpolação de uma função a partir de valores tabelados</p>
+                <pre class="codeinput">
+ x=0:0.2:2;
+ y=cos(pi*x);
+
+ tt=-1:0.01:2;
+ <span class="keyword">for</span> i=1:length(tt)
+ p(i)=newtoninterpolation(x,y,tt(i));
+ <span class="keyword">end</span>
+
+ plot(tt,p,<span class="string">'r-'</span>,<span class="string">'LineWidth'</span>,2)
+ hold <span class="string">on</span>
+ z=cos(pi.*tt);
+ plot(tt,z,<span class="string">'k--'</span>,<span class="string">'LineWidth'</span>,2)
+ plot(x,y,<span class="string">'bo'</span>,<span class="string">'LineWidth'</span>,2)
+ hold <span class="string">off</span>
+ grid <span class="string">on</span>
+ legend(<span class="string">'interpolação'</span>,<span class="string">'função'</span>,<span class="string">'nós'</span>)
+
+ erro=norm(p-z,inf)  <span class="comment">%calculado sobre os pontos tt(i)</span></pre>
+                <br />
+
+                <div>
+                  <iframe
+                    src="https://www.desmos.com/calculator/cdsifdjcro?embed"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+                <br />
+
+                <h5>Fenômeno de Runge e Nós de Chebyshev</h5>
+
+                <p>
+                  Representação do fenômeno de Runge para pontos igualmente espaçados (laranja) e
+                  interpolação nos nós de Chebyshev para a função \[f(x)=\dfrac{1}{1+25x^2}\] Em
+                  verde, polinômio interpolador com nós:
+                  \[x_k=\dfrac{x_0+x_n}{2}-\dfrac{x_n-x_0}{2}\cos\left(\dfrac{k\pi}{n}\right)\] Em
+                  azul, polinômio interpolador com nós:
+                  \[x_k=\dfrac{x_0+x_n}{2}-\dfrac{x_n-x_0}{2}\cos\left(\dfrac{(2k+1)\pi}{2(n+1)}\right)\]
+                </p>
+
+                <div>
+                  <iframe
+                    src="https://www.desmos.com/calculator/pk1xs1nrbo?embed"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+                <br />
+
+                <h5>Interpolação por partes</h5>
+
+                <p>
+                  Polinômio interpolador por partes quadrático (verde), polinômio interpolador de
+                  grau 6 (laranja) e spline cúbica (azul)
+                </p>
+
+                <div>
+                  <iframe
+                    src="https://www.desmos.com/calculator/vuumj8yogv?embed"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+                <br />
+
+                <p>
+                  Polinômio interpolador por partes linear e polinômio interpolador de grau n
+                  (laranja)
+                </p>
+
+                <div>
+                  <iframe
+                    src="https://www.desmos.com/calculator/8ui6j8n6at?embed"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+                <br />
+
+                <p>
+                  <a href="assets/ms211/spline.png"
+                    >Spline Cúbica x interpolação polinomial x linear por partes</a
+                  >
+                </p>
+                <img
+                  src="assets/ms211/spline.png"
+                  loading="lazy"
+                  alt="Ilustração do material de aula"
+                />
+              </div>
+            </section>
+            <section class="lesson-section" id="topic-4">
+              <div class="container">
+                <br />
+
+                <h4 id="lesson-heading-6">Método dos Quadrados Mínimos</h4>
+                <div>
+                  <iframe
+                    src="https://www.desmos.com/calculator/zjftg3up0e?embed"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+                <br />
+
+                <p>Código Matlab:</p>
+                <pre class="codeinput">
+ x=[-1;-0.75;-0.6;-0.5;-0.3;0;0.2;0.4;0.5;0.7;1];
+ y=[2.05; 1.15; 0.45; 0.4; 0.5; 0; 0.2; 0.6; 0.51;1.2;2.05];
+
+ g1=@(x) x.^2; g2=@(x) x; g3=@(x) 1;
+ 
+ G=[g1(x) g2(x) ones(length(x))];
+
+ A=G'*G;
+ b=G'*y;
+
+ alpha=A\b;
+
+ phi=@(x,c) c(1)*g1(x)+c(2)+c(3)*g3(x);
+ J=@(c) sum((phi(x(:),c)-y(:)).^2);
+ Jmin=J(alpha)
+ 
+ <span class="comment">%gráficos</span>
+ c=A\b;
+ t=-1.3:0.01:1.3;
+ plot(t,phi(t,alpha),<span class="string">'b-'</span>,<span class="string">'LineWidth'</span>,3)
+ hold <span class="string">on</span>
+ plot(x,y,<span class="string">'ro'</span>,<span class="string">'LineWidth'</span>,5)
+ grid <span class="string">on</span> </pre>
+                <br />
+              </div>
+            </section>
+            <section class="lesson-section" id="topic-5">
+              <div class="container">
+                <br />
+                <h4 id="lesson-heading-7">Integração Numérica:</h4>
+
+                <h5>Quadratura Gaussiana</h5>
+                <pre class="codeinput">
+  a=0;
+  b=1;
+  n=3;
+  f=@(x) exp(x);
+  [x, w] = Gauss(n);
+  x=0.5*(b+a+x*(b-a));
+  I=f(x)'*w;
+  I=0.5*(b-a)*I; %resposta final
+
+  function [x, w] = Gauss(n)
+  % Generates the abscissa and weights for a Gauss-Legendre quadrature.
+  % Reference:  Numerical Recipes in Fortran 77, Cornell press.
+  x = zeros(n,1);                                           % Preallocations.
+  w = x;
+  m = (n+1)/2;
+    for ii=1:m
+        z = cos(pi*(ii-.25)/(n+.5));                        % Initial estimate.
+        z1 = z+1;
+      while abs(z-z1)&gt;eps
+          p1 = 1;
+          p2 = 0;
+          for jj = 1:n
+              p3 = p2;
+              p2 = p1;
+              p1 = ((2*jj-1)*z*p2-(jj-1)*p3)/jj;       % The Legendre polynomial.
+          end
+          pp = n*(z*p1-p2)/(z^2-1);                        % The L.P. derivative.
+          z1 = z;
+          z = z1-p1/pp;
+      end
+      x(ii) = -z;                                   % Build up the abscissas.
+      x(n+1-ii) = z;
+      w(ii) = 2/((1-z^2)*(pp^2));                     % Build up the weights.
+      w(n+1-ii) = w(ii);
+    end
+  end
+</pre>
+                <br />
+
+                <h6>Polinômios de Legendre (Octave)</h6>
+                <pre class="codeinput">
+  a=0;
+  b=1;
+  n=3;
+  pkg load miscellaneous
+  c=legendrepoly(n);
+  x=roots(c);
+  x=0.5*(b+a+x*(b-a));
+  % calcular w
+</pre>
+                <br />
+              </div>
+            </section>
+            <section class="lesson-section" id="topic-6">
+              <div class="container">
+                <br />
+                <h4 id="lesson-heading-8">Problemas de Valor Inicial</h4>
+
+                <p>\[y'(t)=f(t,y(t))\;,\quad y(t_0)=y_0\]</p>
+                <br /><br />
+
+                <p><a href="assets/ms211/euler.jpg">Método de Euler</a></p>
+                <pre class="codeinput">
+ f=@(t,y) 3*y*(1-y)-y.^2/(1+y.^2);
+	
+ t0=0; tf=10;
+ y(1)=0.1;
+ h=0.25;			
+ n=(tf-t0)/h;
+ t=t0:h:tf;
+	
+ for i=1:n
+  y(i+1)=y(i)+h*f(t(i),y(i));
+ end
+	
+ plot(t,y,'-*','LineWidth',2)
+ legend(['h=',num2str(h)])
+ ylim([0 1.2])
+ grid on
+ title('Euler')
+	
+</pre>
+                <br />
+
+                <img
+                  src="assets/ms211/euler.jpg"
+                  loading="lazy"
+                  alt="Ilustração do material de aula"
+                /><br /><br /><br />
+
+                <p><a href="assets/ms211/taylor2.jpg">Método de Série de Taylor de ordem 2</a></p>
+                <pre class="codeinput">
+  f=@(t,y) 3*y*(1-y)-y.^2/(1+y.^2);
+  %derivadas
+  ft=@(t,y) 0;
+  fy=@(t,y) 3-6*y-2*y./(1+y.^2).^2;
+
+  t0=0; tf=10;
+  y(1)=0.1;
+  h=0.25;
+  n=(tf-t0)/h;
+  t=t0:h:tf;
+
+  for i=1:n
+  y(i+1)=y(i)+h*f(t(i),y(i))+((h^2)/2)*(ft(t(i),y(i))+fy(t(i),y(i))*f(t(i),y(i)));
+  end
+
+  plot(t,y,'-*','LineWidth',2)
+  legend(['h=',num2str(h)])
+  ylim([0 1.2])
+  grid on
+  title('Taylor ordem 2')</pre>
+                <br />
+                <img
+                  src="assets/ms211/taylor2.jpg"
+                  loading="lazy"
+                  alt="Ilustração do material de aula"
+                />
+
+                <br /><br />
+                <p>
+                  <a href="assets/ms211/slides/metodoHeun.html"
+                    >Método de Heun (Runge-Kutta de 2ª ordem)</a
+                  >
+                </p>
+
+                <div>
+                  <iframe
+                    src="assets/ms211/slides/metodoHeun.html"
+                    frameborder="0"
+                    loading="lazy"
+                    title="Gráfico interativo Desmos"
+                  ></iframe>
+                </div>
+                <br /><br />
+                <pre class="codeinput">
+  f=@(t,y) 3*y*(1-y)-y.^2/(1+y.^2);
+  %derivadas
+
+  t0=0; tf=10;
+  y(1)=0.1;
+  h=0.25;
+  n=(tf-t0)/h;
+  t=t0:h:tf;
+
+  for i=1:n
+  K1=f(t(i),y(i));
+  K2=f(t(i)+h,y(i)+h*K1);
+  y(i+1)=y(i)+h*(K1+K2)/2;
+  end
+
+  plot(t,y,'-*','LineWidth',2)
+  grid on
+  title('Método de Heun (Runge-Kutta de ordem 2)')</pre>
+
+                <br /><br />
+                <p><a>Método de Runge-Kutta de 4ª ordem</a></p>
+                <pre class="codeinput">
+  f=@(t,y) 3*y*(1-y)-y.^2/(1+y.^2);
+  %derivadas
+
+  t0=0; tf=10;
+  y(1)=0.1;
+  h=0.25;
+  n=(tf-t0)/h;
+  t=t0:h:tf;
+
+  for i=1:n
+  K1=f(t(i),y(i));
+  K2=f(t(i)+h/2,y(i)+h*K1/2);
+  K3=f(t(i)+h/2,y(i)+h*K2/2);
+  K4=f(t(i)+h,y(i)+h*K3);
+  y(i+1)=y(i)+h*(K1+2*K2+2*K3+K4)/2;
+  end
+
+  plot(t,y,'-*','LineWidth',2)
+  grid on
+  title('Runge-Kutta de ordem 4')</pre>
+
+                <br /><br />
+
+                <h5>Comparação entre os métodos</h5>
+                <img
+                  src="assets/ms211/comparacao.png"
+                  loading="lazy"
+                  alt="Ilustração do material de aula"
+                />
+                <br /><br /><br />
+                <h5>
+                  <a
+                    href="https://www.mathworks.com/help/matlab/ordinary-differential-equations.html?s_tid=CRUX_topnav"
+                    >Funções do matlab para resolver PVIs (site MathWorks)</a
+                  >
+                </h5>
+                <p>
+                  O ode45 implementa um método Runge-Kutta explícito de ordem intermédia (4,5),
+                  conhecido como o par Dormand-Prince<br />
+                  • Runge-Kutta (4,5): Isso significa que ele usa uma combinação de duas fórmulas de
+                  Runge-Kutta: uma de quarta ordem e uma de quinta ordem<br />
+                  • Controle de Erro: A diferença entre os resultados dessas duas ordens é usada
+                  para estimar o erro de truncamento local<br />
+                  • Passo de Tempo Variável: O ode45 utiliza essa estimativa de erro para ajustar
+                  dinamicamente o passo de tempo. Se o erro for muito grande, ele diminui o passo
+                  para manter a precisão; se for muito pequeno, ele aumenta o passo para acelerar a
+                  computação. Isso o torna muito eficiente para equações diferenciais não rígidas
+                  (nonstiff).
+                </p>
+
+                <h5>Sistemas de EDO: Modelo Presa-Predador</h5>
+                <p>
+                  \[\left\{\begin{array}{l} x'(t)=ax-bxy \\ y'(t)=-cy+dxy \end{array}\right.\quad
+                  \quad \begin{array}{l} x(t_0)=x_0 \\ y(t_0)=y_0 \end{array} \]
+                </p>
+                <br /><br />
+                <h6>Método de Heun</h6>
+                Aproximação numérica via método de Heun para h igual a 1,0.5,0.25 e 1, e o erro
+                cometido comparado à aproximação via ode45 (Matlab).
+                <img
+                  src="assets/ms211/heunpresapredador.png"
+                  loading="lazy"
+                  alt="Ilustração do material de aula"
+                />
+                <br /><br />
+                <h6>Método de Runge-Kutta de 4ª ordem</h6>
+                Aproximação numérica via método de Heun para h igual a 1,0.5,0.25 e 1, e o erro
+                cometido comparado à aproximação via ode45 (Matlab).
+                <img
+                  src="assets/ms211/RK4presapredador.png"
+                  loading="lazy"
+                  alt="Ilustração do material de aula"
+                />
+                <br /><br />
+                <p>RK4 para sistemas</p>
+                <pre class="codeinput">
+  f=@(t,y) [0.25*y(1)-0.01*y(1)*y(2);
+            -y(2)+0.01*y(1)*y(2)];
+  %derivadas
+
+  t0=0; tf=10;
+  y(1)=[80; 30];
+  h=0.25;
+  n=(tf-t0)/h;
+  t=t0:h:tf;
+
+  for i=1:n
+  K1=f(t(i),y(:,i));
+  K2=f(t(i)+h/2,y(:,i)+h*K1/2);
+  K3=f(t(i)+h/2,y(:,i)+h*K2/2);
+  K4=f(t(i)+h,y(:,i)+h*K3);
+  y(:,i+1)=y(:,i)+h*(K1+2*K2+2*K3+K4)/2;
+  end
+
+  plot(t,y,'-*','LineWidth',2)
+  grid on
+  title('Runge-Kutta de ordem 4')</pre>
+
+                <br /><br />
+              </div>
+            </section>
+            <section class="lesson-section" id="topic-7">
+              <div class="container">
+                <br />
+
+                <h4 id="lesson-heading-9">Arquivos</h4>
+                <table>
+                  <tbody>
+                    <tr>
+                      <td><a href="assets/ms211/MPF.m">MPF.m</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="assets/ms211/RK4presapredador.png">RK4presapredador.png</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="assets/ms211/bisseccao.m">bisseccao.m</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="assets/ms211/comparacao.eps">comparacao.eps</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="assets/ms211/comparacao.m">comparacao.m</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="assets/ms211/comparacao.png">comparacao.png</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="assets/ms211/comparacao.tif">comparacao.tif</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="assets/ms211/euler.jpg">euler.jpg</a></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <a href="assets/ms211/heunpresapredador.png">heunpresapredador.png</a>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><a href="assets/ms211/newton.m">newton.m</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="assets/ms211/posicaofalsa.m">posicaofalsa.m</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="assets/ms211/secante.m">secante.m</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="assets/ms211/spline.png">spline.png</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="assets/ms211/taylor2.jpg">taylor2.jpg</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer id="footer" class="site-footer">
+      <div class="wrap footer-inner">
+        <div><strong>Felipe Longo</strong>Matemática Aplicada · IMECC · UNICAMP</div>
+        <div class="footer-links">
+          <a href="mailto:longof@ime.unicamp.br">longof@ime.unicamp.br</a
+          ><a
+            class=""
+            href="https://orcid.org/0000-0002-2868-3937"
+            target="_blank"
+            rel="noopener noreferrer"
+            >ORCID <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <span>© 2026 Felipe Longo<br />Todos os direitos reservados.</span>
+      </div>
+    </footer>
+    <noscript
+      ><div class="wrap notice">
+        O conteúdo em português está disponível. Ative o JavaScript para mudar o idioma e usar os
+        filtros de busca.
+      </div></noscript
+    >
+  </body>
+</html>

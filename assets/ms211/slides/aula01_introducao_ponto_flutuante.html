@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cálculo Numérico - Aula 01 - Introdução e ponto flutuante</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] },
+  chtml: { scale: 1, matchFontHeight: false },
+  options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<style>
+:root{
+  --ink:#07090C; --surface:#0D1117; --hair:rgba(255,255,255,.11);
+  --tcyan:#00F5FD; --tyellow:#FFCC00; --tgreen:#97FF00; --torange:#FF8200; --tred:#FF3131;
+  --twater:#00EFB5; --tgray:#FFFFFF; --ttext:#FFFFFF; --kw:#2BD1D8; --cyanline:rgba(0,245,253,.38);
+  --sans:"IBM Plex Sans","Segoe UI","Helvetica Neue",Arial,"Liberation Sans",sans-serif;
+  --mono:"IBM Plex Mono","JetBrains Mono",Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{font-family:var(--sans);color:var(--ttext);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:var(--ink);transform-origin:center center;overflow:hidden}
+.slide{display:none;position:absolute;inset:0;padding:30px 52px 58px 52px;--bc:var(--tcyan);isolation:isolate;overflow:hidden}
+/* fundo: grade de pontos que some para baixo e brilho da cor do bloco no canto */
+.slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.13) 1.3px,transparent 1.6px) 0 0/34px 34px;
+  -webkit-mask-image:linear-gradient(160deg,#000 0%,rgba(0,0,0,.55) 38%,transparent 78%);
+  mask-image:linear-gradient(160deg,#000 0%,rgba(0,0,0,.55) 38%,transparent 78%)}
+.slide::after{content:"";position:absolute;right:-220px;top:-260px;width:760px;height:760px;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle,color-mix(in srgb,var(--bc) 24%,transparent) 0%,color-mix(in srgb,var(--bc) 8%,transparent) 42%,transparent 68%)}
+.slide.on{display:block}
+.b-cyan{--bc:var(--tcyan)}.b-orange{--bc:var(--torange)}.b-green{--bc:var(--tgreen)}.b-yellow{--bc:var(--tyellow)}.b-water{--bc:var(--twater)}
+h1.t{margin:0;font-size:46px;line-height:1.12;font-weight:600;color:#fff;letter-spacing:-.015em;padding-bottom:14px;position:relative}
+h1.t::before{content:">>>";font-family:var(--mono);font-weight:500;font-size:.72em;color:var(--bc);margin-right:.5em;letter-spacing:-.04em}
+h1.t::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:linear-gradient(90deg,var(--bc) 0,var(--bc) 96px,var(--hair) 96px,transparent 100%)}
+p.lead{margin:16px 0 26px 0;font-size:30px;line-height:1.3;color:#fff}
+code,.m{font-family:var(--mono)}
+em{color:var(--torange);font-style:normal}
+
+/* rodapé: bloco atual e progresso */
+.foot{position:absolute;left:52px;right:52px;bottom:16px;display:flex;justify-content:space-between;
+  font-size:22px;color:#fff}
+.prog{position:absolute;left:0;bottom:0;height:4px;background:var(--bc)}
+
+/* listas */
+ul.it{list-style:none;margin:6px 0 0 0;padding:0}
+ul.it li{position:relative;padding-left:38px;margin:0 0 30px 0;font-size:34px;line-height:1.28}
+ul.it li::before{content:"";position:absolute;left:4px;top:.5em;width:12px;height:12px;border-radius:50%;
+  background:var(--torange)}
+ul.it.g li{font-size:40px;margin-bottom:32px}
+ul.it.g li::before{top:.52em;width:14px;height:14px}
+ul.it code{font-size:.84em;color:#FFD84A;background:rgba(255,204,0,.10);border-radius:7px;padding:1px 9px}
+
+/* capa e divisores */
+.capa,.div{display:flex;flex-direction:column;justify-content:center;height:100%;padding-bottom:20px;position:relative}
+.pr{font-family:var(--mono);color:var(--bc);font-size:34px;margin-bottom:26px}
+.capa .l1{font-size:34px;color:var(--ttext);margin-bottom:4px}
+.capa .l2{font-size:30px;color:var(--tgray);margin-bottom:54px}
+.capa .tt{font-size:72px;font-weight:700;color:var(--tyellow);line-height:1.04;letter-spacing:-.02em;margin-bottom:26px;position:relative}
+.bar{width:120px;height:6px;border-radius:3px;background:var(--bc);margin-bottom:26px}
+.capa .st{font-size:32px;color:var(--ttext);max-width:760px;line-height:1.3}
+.capa .dica{position:absolute;left:0;bottom:6px;font-size:24px;color:var(--tgray)}
+.capa .ghost{position:absolute;right:-30px;top:6%;font-family:var(--mono);font-weight:500;font-size:330px;line-height:1;letter-spacing:-.06em;
+  color:transparent;-webkit-text-stroke:2px var(--bc);opacity:.30}
+.div .tt{font-size:68px;font-weight:700;color:var(--tyellow);line-height:1.06;letter-spacing:-.02em;margin-bottom:22px;max-width:700px;position:relative}
+.div .st{font-size:34px;color:#fff;position:relative}
+.div .big{position:absolute;right:-8px;top:50%;transform:translateY(-54%);font-family:var(--mono);font-weight:500;
+  font-size:430px;line-height:1;color:transparent;-webkit-text-stroke:2px var(--bc);opacity:.34}
+.capa::before,.div::before{content:"";position:absolute;left:-52px;top:50%;width:6px;height:46%;transform:translateY(-50%);background:var(--bc)}
+
+/* linhas de lista com marcador de cor (roteiro / próximos passos) */
+.rl{border-left:6px solid var(--c);padding:4px 0 5px 24px;margin:0 0 22px 0}
+.rl .a{font-size:32px;font-weight:600;color:var(--c);line-height:1.2}
+.rl .b{font-size:27px;color:var(--ttext);line-height:1.3;margin-top:6px}
+.c-cyan{--c:var(--tcyan)}.c-orange{--c:var(--torange)}.c-green{--c:var(--tgreen)}.c-yellow{--c:var(--tyellow)}.c-water{--c:var(--twater)}
+
+/* diagrama */
+.dg{position:relative;height:470px;margin-top:6px}
+.dg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bx{position:absolute;border:2px solid var(--c);border-radius:var(--r);background:var(--surface);padding:14px 20px;text-align:center}
+.bx .a{font-size:38px;font-weight:600;color:var(--c)}
+.bx .b{font-size:34px;font-family:var(--mono);color:var(--tyellow);line-height:1.35}
+.bx .s{font-size:31px;color:var(--ttext);margin-top:4px}
+.legenda{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:34px;color:var(--tgray)}
+
+/* tabela */
+table.tb{border-collapse:collapse;margin-top:4px;width:100%}
+table.tb td{font-family:var(--mono);font-size:31px;padding:10px 14px;border-bottom:1px solid var(--hair)}
+table.tb td:first-child{color:var(--ttext);width:46%}
+table.tb td:last-child{color:var(--tyellow)}
+table.tb td.sep{color:var(--tcyan);width:6%;text-align:center}
+
+/* células de código no estilo notebook */
+.cell{margin:0 0 14px 0}
+.win{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r);overflow:hidden}
+.win:focus-within{border-color:var(--cyanline)}
+.wh{display:flex;align-items:center;gap:12px;padding:5px 12px 5px 16px;border-bottom:1px solid var(--hair)}
+.wh .lb{font-size:22px;color:var(--tgray);margin-right:auto}
+.wh .hint{font-size:22px;margin-right:14px;color:var(--tgray)}
+.wh button{font-family:var(--sans);font-size:22px;border-radius:999px;padding:4px 18px;cursor:pointer;line-height:1.3}
+.wh .reset{background:transparent;border:1px solid var(--hair);color:var(--tgray)}
+.wh .reset:hover{color:var(--ttext);border-color:var(--tgray)}
+.wh .run{background:var(--tcyan);border:1px solid var(--tcyan);color:#021014;font-weight:600}
+.wh .run:hover{filter:brightness(1.12)}
+.wh button:disabled{opacity:.45;cursor:default}
+.ed{position:relative}
+.ed pre,.ed textarea{margin:0;padding:5px 16px;font-family:var(--mono);font-size:var(--fs,24px);
+  line-height:calc(var(--fs,24px)*1.24);tab-size:4;white-space:pre;border:0;letter-spacing:0}
+.ed pre{pointer-events:none;color:var(--ttext);overflow:hidden}
+.ed textarea{position:absolute;inset:0;width:100%;height:100%;background:transparent;color:transparent;
+  caret-color:#fff;resize:none;outline:none;overflow:hidden}
+.ed textarea::selection{background:rgba(0,245,253,.35);color:transparent}
+.k{color:var(--kw)}.s1{color:var(--tcyan)}.b1{color:var(--tyellow)}.hstr{color:var(--torange)}.cm{color:#fff;font-style:normal}
+.out{display:none;position:relative;margin:6px 0 0 0;padding:7px 16px 8px 18px;background:var(--surface);
+  border:0;border-left:4px solid var(--tgreen);border-radius:0 var(--r) var(--r) 0;
+  font-family:var(--mono);font-size:min(var(--fs,24px),25px);line-height:1.28;white-space:pre-wrap;word-break:break-word;
+  color:var(--tgreen);max-height:260px;overflow:auto}
+.out.on{display:block}
+.out.erro{border-left-color:var(--tred)}
+.out::before{content:"saída";position:absolute;right:12px;top:3px;font-family:var(--sans);font-size:22px;color:#fff}
+.out .e{color:#FF5A5A;display:block}
+.out .w{color:var(--tgray)}
+
+/* código só leitura e terminal */
+.ro{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r);padding:8px 16px;margin:0 0 10px 0;
+  font-family:var(--mono);font-size:22px;line-height:28px;white-space:pre}
+.term{background:var(--surface);border-left:4px solid var(--tgreen);border-radius:0 var(--r) var(--r) 0;
+  padding:6px 16px;margin:0 0 8px 0;font-family:var(--mono);font-size:22px;line-height:29px;white-space:pre;color:var(--tgreen)}
+.term .p{color:var(--tcyan)}
+.row2{display:flex;gap:16px}.row2>div{flex:1}
+
+#status{position:fixed;right:10px;top:8px;font:500 20px var(--sans);color:#fff;z-index:9;
+  background:rgba(0,0,0,.65);padding:3px 11px;border-radius:999px;cursor:default;user-select:none}
+#status.ok{color:var(--tgreen)}#status.err{color:var(--tred)}#status.run{color:var(--tyellow);cursor:pointer}
+#status.hide{opacity:0;transition:opacity 1.5s}
+
+/* figuras: memória contígua e passos de inserção/remoção */
+.mem{display:grid;grid-template-columns:270px 210px 130px;margin:10px auto 0 auto;width:max-content}
+.mem .mh{font-size:26px;color:#fff;padding:0 10px 16px 10px}
+.mem .ad{font:500 30px var(--mono);color:var(--tyellow);height:62px;display:flex;align-items:center;padding-left:10px}
+.mem .cl{height:62px;margin-top:-2px;border:2px solid var(--bc);background:var(--surface)}
+.mem .ix{font:500 30px var(--mono);height:62px;display:flex;align-items:center;padding-left:46px;color:var(--ttext)}
+.mem .hl{background:color-mix(in srgb,var(--bc) 30%,transparent)}
+.nota{font-size:26px;color:#fff;text-align:center;margin-top:30px}
+.stp{display:flex;justify-content:center;align-items:flex-start;gap:10px;margin-top:20px}
+.stp .col{width:128px}.stp .lb2{font-size:24px;color:#fff;text-align:center;margin-top:22px;min-height:56px;line-height:1.15}
+.stp .sx{height:56px;margin-top:-2px;border:2px solid #2A3140;background:var(--surface);display:flex;align-items:center;justify-content:center;
+  font:500 30px var(--mono);color:var(--ttext)}
+.stp .sx.n{color:var(--tgreen);border-color:var(--tgreen)}.stp .sx.v{color:#fff}
+.stp .ar{font:500 34px var(--mono);color:var(--tgray);align-self:center;margin-top:-50px}
+ul.it:not(.g) li{margin-bottom:22px}
+p.lead + .cell{margin-top:-20px}
+ul.it.g li{margin-bottom:26px}
+.hz{display:flex;justify-content:center;gap:0;margin:30px 0 0 0}
+.hw{text-align:center}
+.hc{min-width:96px;height:68px;margin-left:-2px;border:2px solid #2A3140;background:var(--surface);display:flex;align-items:center;justify-content:center;
+  font:500 30px var(--mono);color:#fff;padding:0 12px}
+.hc.n{border-color:var(--tgreen);color:var(--tgreen)}
+.hi{font:500 26px var(--mono);color:#fff;margin-top:12px}
+.cap{font-size:28px;color:#fff;text-align:center;margin-top:26px}
+svg.fig{display:block;margin:10px auto 0 auto;width:100%;max-height:430px}
+svg.fig .nd circle{fill:#0E1116;stroke:var(--bc);stroke-width:3.5}
+svg.fig .nd text{fill:#fff;font:500 28px var(--mono);text-anchor:middle;dominant-baseline:central}
+svg.fig line{stroke:#fff;stroke-width:3;opacity:.65}
+svg.fig .rt{fill:#fff;font:500 26px var(--sans);text-anchor:middle}
+.fx{display:flex;align-items:center;gap:22px;margin-top:12px}
+.fx .rt3{font-size:28px;width:250px;flex:none}
+.fx .hz{margin:0;justify-content:flex-start}
+.fx .hc{min-width:62px;height:54px;font-size:28px}
+.fx .hi{display:none}
+.fy .hz{margin:34px 0 0 0;justify-content:center}
+.fy .hc{min-width:70px;height:60px;font-size:28px}
+.out{max-height:330px}
+svg.ll{display:block;margin:12px auto 0 auto;width:100%}
+svg.ll rect{fill:#0E1116;stroke:var(--bc);stroke-width:3}
+svg.ll rect.v{fill:rgba(151,255,0,.16);stroke:var(--tgreen)}
+svg.ll text{fill:#fff;font:500 26px var(--mono);text-anchor:middle;dominant-baseline:central}
+svg.ll .lk{fill:var(--torange);stroke:none}
+svg.ll path,svg.ll line{stroke:#fff;stroke-width:3;fill:none}
+svg.ll .tg{fill:var(--tyellow);font:500 26px var(--sans)}
+table.tb th{font:600 28px var(--sans);color:#fff;text-align:left;padding:8px 14px;border-bottom:3px solid var(--bc)}
+table.tb.sm td{font-size:25px;padding:5px 12px}
+table.tb.sm td:first-child{width:36%}
+table.tb.sm td:nth-child(2){color:var(--ttext)}
+
+
+/* equações (MathJax, fonte padrão do LaTeX) */
+.eq{font-size:38px;margin:24px 0 30px 0;text-align:center;color:#fff}
+.eq + ul.it{margin-top:10px}
+mjx-container{color:#fff}
+ul.it li mjx-container, .rl mjx-container{font-size:100%}
+table.tb td mjx-container{font-size:105%}
+.lead mjx-container{font-size:100%}
+</style>
+</head>
+<body>
+<div id="status">● Python: carregando…</div>
+<div id="stage">
+<section class="slide b-cyan" data-n="1"><div class="capa"><div class="ghost">&gt;&gt;&gt;</div><div class="pr">&gt;&gt;&gt; # MS211 / MS213</div><div class="l1">Cálculo Numérico</div><div class="l2">Aula 1 · com Python</div><div class="tt">Introdução e<br>ponto flutuante</div><div class="bar"></div><div class="st">Como o computador guarda números reais, e o que se perde nisso</div><div class="dica">Setas avançam. R executa o código. S abre as notas. F tela cheia.</div></div></section>
+<section class="slide b-cyan" data-n="2"><h1 class="t">Roteiro</h1><p class="lead">Quatro partes.</p><div class="rl c-cyan"><div class="a">O que é Cálculo Numérico</div><div class="b">problemas sem fórmula e fontes de erro</div></div><div class="rl c-orange"><div class="a">Sistemas de numeração</div><div class="b">bases 10 e 2, e conversões</div></div><div class="rl c-yellow"><div class="a">Ponto flutuante</div><div class="b">o sistema F(β, t, m, M) e o padrão IEEE 754</div></div><div class="rl c-green"><div class="a">Erros</div><div class="b">absoluto, relativo, arredondamento e cancelamento</div></div><div class="foot"><span>Abertura</span><span>2 / 31</span></div><div class="prog" style="width:6.5%"></div></section>
+<section class="slide b-cyan" data-n="3"><div class="div"><div class="big">1</div><div class="pr">&gt;&gt;&gt; # Parte 1</div><div class="tt">O que é Cálculo Numérico</div><div class="bar"></div><div class="st">Aproximar quando não há fórmula</div></div></section>
+<section class="slide b-cyan" data-n="4"><h1 class="t">Problemas sem fórmula</h1><p class="lead">Muitos problemas não têm solução escrita por fórmula.</p><ul class="it g"><li>\(e^x - 2x - 1 = 0\): não há fórmula para a raiz diferente de zero</li><li>\(\displaystyle\int_0^1 e^{-x^2}\,dx\): não há primitiva elementar</li><li>\(y' = 3y(1-y) - \dfrac{y^2}{1+y^2}\): sem solução explícita simples</li></ul><div class="foot"><span>O que é Cálculo Numérico</span><span>4 / 31</span></div><div class="prog" style="width:12.9%"></div></section>
+<section class="slide b-cyan" data-n="5"><h1 class="t">Do problema à solução</h1><div class="rl c-cyan"><div class="a">Problema real</div><div class="b">um fenômeno físico, biológico, econômico...</div></div><div class="rl c-orange"><div class="a">Modelo matemático</div><div class="b">equações que descrevem o fenômeno</div></div><div class="rl c-yellow"><div class="a">Método numérico</div><div class="b">uma sequência de operações que aproxima a solução</div></div><div class="rl c-green"><div class="a">Programa</div><div class="b">o método escrito em Python ou MATLAB</div></div><div class="rl c-water"><div class="a">Solução aproximada</div><div class="b">sempre acompanhada de uma estimativa do erro</div></div><div class="foot"><span>O que é Cálculo Numérico</span><span>5 / 31</span></div><div class="prog" style="width:16.1%"></div></section>
+<section class="slide b-cyan" data-n="6"><h1 class="t">O que veremos no curso</h1><div class="rl c-cyan"><div class="a">Zeros de funções</div><div class="b">bissecção, posição falsa, ponto fixo, Newton, secante</div></div><div class="rl c-orange"><div class="a">Sistemas lineares e não lineares</div><div class="b">métodos diretos, iterativos e de Newton</div></div><div class="rl c-yellow"><div class="a">Interpolação e quadrados mínimos</div><div class="b">aproximar funções a partir de dados</div></div><div class="rl c-green"><div class="a">Integração numérica</div><div class="b">Newton-Cotes e quadratura de Gauss</div></div><div class="rl c-water"><div class="a">Problemas de valor inicial</div><div class="b">Euler, Taylor e Runge-Kutta</div></div><div class="foot"><span>O que é Cálculo Numérico</span><span>6 / 31</span></div><div class="prog" style="width:19.4%"></div></section>
+<section class="slide b-cyan" data-n="7"><h1 class="t">De onde vêm os erros</h1><p class="lead">Quatro fontes principais.</p><ul class="it g"><li><b>Modelagem</b>: o modelo simplifica o fenômeno</li><li><b>Dados</b>: medidas têm imprecisão</li><li><b>Truncamento</b>: um processo infinito é interrompido</li><li><b>Arredondamento</b>: o computador guarda poucos dígitos</li></ul><div class="foot"><span>O que é Cálculo Numérico</span><span>7 / 31</span></div><div class="prog" style="width:22.6%"></div></section>
+<section class="slide b-cyan" data-n="8"><h1 class="t">Um primeiro susto</h1><p class="lead">O computador erra uma conta de criança?</p><div class="cell" data-grupo="a" style="--fs:26px"><div class="win"><div class="wh"><span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span><button class="reset">Restaurar</button><button class="run">▶ Executar</button></div><div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" rows="7" wrap="off">print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)
+
+soma = 0
+for i in range(10):
+    soma += 0.1
+print(soma, soma == 1)</textarea></div></div><pre class="out"></pre></div><div class="foot"><span>O que é Cálculo Numérico</span><span>8 / 31</span></div><div class="prog" style="width:25.8%"></div></section>
+<section class="slide b-orange" data-n="9"><div class="div"><div class="big">2</div><div class="pr">&gt;&gt;&gt; # Parte 2</div><div class="tt">Sistemas de numeração</div><div class="bar"></div><div class="st">Bases 10 e 2</div></div></section>
+<section class="slide b-orange" data-n="10"><h1 class="t">Um número na base β</h1><p class="lead">Cada dígito vale uma potência da base.</p><div class="eq">\[ (d_n \dots d_1 d_0{,}\,d_{-1} d_{-2} \dots)_\beta = \sum_{i} d_i\,\beta^{\,i}, \qquad 0 \le d_i \le \beta - 1 \]</div><div class="eq">\[ (1101{,}01)_2 = 2^3 + 2^2 + 2^0 + 2^{-2} = 13{,}25 \]</div><div class="foot"><span>Sistemas de numeração</span><span>10 / 31</span></div><div class="prog" style="width:32.3%"></div></section>
+<section class="slide b-orange" data-n="11"><h1 class="t">Da base 2 para a base 10</h1><p class="lead">Basta somar as potências de 2.</p><div class="cell" data-grupo="a" style="--fs:23px"><div class="win"><div class="wh"><span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span><button class="reset">Restaurar</button><button class="run">▶ Executar</button></div><div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" rows="11" wrap="off">def binario_para_decimal(s):
+    inteira, _, frac = s.partition(".")
+    x = 0
+    for d in inteira:
+        x = 2*x + int(d)        # esquema de Horner
+    for i, d in enumerate(frac, start=1):
+        x += int(d) * 2**(-i)
+    return x
+
+print(binario_para_decimal("1101.01"))
+print(binario_para_decimal("0.0001100110011"))</textarea></div></div><pre class="out"></pre></div><div class="foot"><span>Sistemas de numeração</span><span>11 / 31</span></div><div class="prog" style="width:35.5%"></div></section>
+<section class="slide b-orange" data-n="12"><h1 class="t">Da base 10 para a base 2</h1><p class="lead">Duas regras, uma para cada parte.</p><ul class="it g"><li><b>Parte inteira</b>: divisões sucessivas por 2; os restos, de baixo para cima</li><li><b>Parte fracionária</b>: multiplicações sucessivas por 2; as partes inteiras, de cima para baixo</li><li>\(13 = (1101)_2\) e \(0{,}25 = (0{,}01)_2\)</li></ul><div class="foot"><span>Sistemas de numeração</span><span>12 / 31</span></div><div class="prog" style="width:38.7%"></div></section>
+<section class="slide b-orange" data-n="13"><h1 class="t">O caso de 0,1</h1><p class="lead">Em base 2, \(0{,}1\) tem infinitos dígitos.</p><div class="cell" data-grupo="a" style="--fs:22px"><div class="win"><div class="wh"><span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span><button class="reset">Restaurar</button><button class="run">▶ Executar</button></div><div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" rows="13" wrap="off">from fractions import Fraction
+
+def frac_para_binario(x, n):
+    digitos = ""
+    for _ in range(n):
+        x = 2 * x
+        d = int(x)        # parte inteira: 0 ou 1
+        digitos += str(d)
+        x = x - d
+    return "0." + digitos
+
+print(frac_para_binario(Fraction(1, 4), 8))
+print(frac_para_binario(Fraction(1, 10), 20))</textarea></div></div><pre class="out"></pre></div><div class="foot"><span>Sistemas de numeração</span><span>13 / 31</span></div><div class="prog" style="width:41.9%"></div></section>
+<section class="slide b-yellow" data-n="14"><div class="div"><div class="big">3</div><div class="pr">&gt;&gt;&gt; # Parte 3</div><div class="tt">Ponto flutuante</div><div class="bar"></div><div class="st">Poucos dígitos, expoente variável</div></div></section>
+<section class="slide b-yellow" data-n="15"><h1 class="t">Notação normalizada</h1><p class="lead">Todo número do sistema tem esta forma:</p><div class="eq">\[ x = \pm\,(0{,}d_1 d_2 \dots d_t)_\beta \times \beta^{\,e}, \qquad d_1 \neq 0, \quad m \le e \le M \]</div><ul class="it"><li>\(\beta\): a base</li><li>\(t\): o número de dígitos da mantissa (a precisão)</li><li>\(e\): o expoente, entre \(m\) e \(M\)</li><li>O sistema é indicado por \(F(\beta, t, m, M)\)</li></ul><div class="foot"><span>Ponto flutuante</span><span>15 / 31</span></div><div class="prog" style="width:48.4%"></div></section>
+<section class="slide b-yellow" data-n="16"><h1 class="t">Exemplo: \(F(10, 3, -5, 5)\)</h1><p class="lead">Três dígitos na mantissa, expoente de −5 a 5.</p><ul class="it g"><li>Menor positivo: \(0{,}100 \times 10^{-5} = 10^{-6}\)</li><li>Maior: \(0{,}999 \times 10^{5} = 99\,900\)</li><li>Abaixo do menor: <b>underflow</b>. Acima do maior: <b>overflow</b></li><li>Total de números: \(2(\beta-1)\beta^{t-1}(M-m+1)+1 = 19\,801\)</li></ul><div class="foot"><span>Ponto flutuante</span><span>16 / 31</span></div><div class="prog" style="width:51.6%"></div></section>
+<section class="slide b-yellow" data-n="17"><h1 class="t">Arredondar ou truncar</h1><p class="lead">Em \(F(10, 3, -5, 5)\):</p><table class="tb"><tr><th>x</th><th>truncamento</th><th>arredondamento</th></tr><tr><td>\(235{,}89\)</td><td>\(0{,}235\times10^{3}\)</td><td>\(0{,}236\times10^{3}\)</td></tr><tr><td>\(0{,}0012345\)</td><td>\(0{,}123\times10^{-2}\)</td><td>\(0{,}123\times10^{-2}\)</td></tr><tr><td>\(-7{,}0896\)</td><td>\(-0{,}708\times10^{1}\)</td><td>\(-0{,}709\times10^{1}\)</td></tr><tr><td>\(123\,456\)</td><td>\(\text{overflow}\)</td><td>\(\text{overflow}\)</td></tr></table><div class="foot"><span>Ponto flutuante</span><span>17 / 31</span></div><div class="prog" style="width:54.8%"></div></section>
+<section class="slide b-yellow" data-n="18"><h1 class="t">Um sistema pequeno</h1><p class="lead">Todos os positivos de \(F(2, 3, -1, 2)\).</p><div class="cell" data-grupo="a" style="--fs:21px"><div class="win"><div class="wh"><span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span><button class="reset">Restaurar</button><button class="run">▶ Executar</button></div><div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" rows="11" wrap="off">from fractions import Fraction
+
+beta, t, m, M = 2, 3, -1, 2
+positivos = set()
+for e in range(m, M + 1):
+    for mant in range(beta**(t-1), beta**t):  # d1 != 0
+        x = Fraction(mant, beta**t) * Fraction(beta)**e
+        positivos.add(x)
+
+print(len(positivos), "positivos")
+print(sorted(float(x) for x in positivos))</textarea></div></div><pre class="out"></pre></div><div class="foot"><span>Ponto flutuante</span><span>18 / 31</span></div><div class="prog" style="width:58.1%"></div></section>
+<section class="slide b-yellow" data-n="19"><h1 class="t">O padrão IEEE 754</h1><p class="lead">Precisão dupla: o float do Python e o double do MATLAB.</p><div class="eq">\[ x = (-1)^{s}\,(1{,}f)_2 \times 2^{\,e-1023} \]</div><ul class="it"><li>64 bits: 1 de sinal, 11 de expoente e 52 de fração</li><li>O 1 antes da vírgula fica implícito: não ocupa bit</li><li>Cerca de 16 dígitos decimais significativos</li></ul><div class="foot"><span>Ponto flutuante</span><span>19 / 31</span></div><div class="prog" style="width:61.3%"></div></section>
+<section class="slide b-yellow" data-n="20"><h1 class="t">Vendo os bits de 0,1</h1><p class="lead">Os 64 bits do número que o Python guarda.</p><div class="cell" data-grupo="a" style="--fs:22px"><div class="win"><div class="wh"><span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span><button class="reset">Restaurar</button><button class="run">▶ Executar</button></div><div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" rows="7" wrap="off">import struct
+
+n = struct.unpack("&gt;Q", struct.pack("&gt;d", 0.1))[0]
+bits = format(n, "064b")
+print("sinal   ", bits[0])
+print("expoente", bits[1:12], int(bits[1:12], 2) - 1023)
+print("fração  ", bits[12:])</textarea></div></div><pre class="out"></pre></div><div class="foot"><span>Ponto flutuante</span><span>20 / 31</span></div><div class="prog" style="width:64.5%"></div></section>
+<section class="slide b-yellow" data-n="21"><h1 class="t">Os limites do float</h1><div class="cell" data-grupo="a" style="--fs:24px"><div class="win"><div class="wh"><span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span><button class="reset">Restaurar</button><button class="run">▶ Executar</button></div><div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" rows="7" wrap="off">import sys
+
+print(sys.float_info.max)
+print(sys.float_info.min)
+print(sys.float_info.epsilon)
+print(sys.float_info.max * 10)   # overflow
+print(5e-324 / 2)                # underflow</textarea></div></div><pre class="out"></pre></div><div class="foot"><span>Ponto flutuante</span><span>21 / 31</span></div><div class="prog" style="width:67.7%"></div></section>
+<section class="slide b-yellow" data-n="22"><h1 class="t">O épsilon da máquina</h1><p class="lead">O menor \(\varepsilon\) com \(1 + \varepsilon > 1\) no computador: \(\varepsilon = 2^{-52} \approx 2{,}22\times10^{-16}\).</p><div class="cell" data-grupo="a" style="--fs:26px"><div class="win"><div class="wh"><span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span><button class="reset">Restaurar</button><button class="run">▶ Executar</button></div><div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" rows="6" wrap="off">eps = 1.0
+while 1.0 + eps / 2 &gt; 1.0:
+    eps = eps / 2
+
+print(eps)
+print(eps == 2**-52)</textarea></div></div><pre class="out"></pre></div><div class="foot"><span>Ponto flutuante</span><span>22 / 31</span></div><div class="prog" style="width:71.0%"></div></section>
+<section class="slide b-green" data-n="23"><div class="div"><div class="big">4</div><div class="pr">&gt;&gt;&gt; # Parte 4</div><div class="tt">Erros</div><div class="bar"></div><div class="st">Medir o quanto a aproximação se afasta</div></div></section>
+<section class="slide b-green" data-n="24"><h1 class="t">Erro absoluto e relativo</h1><p class="lead">Para \(x\) exato e \(\bar{x}\) aproximado:</p><div class="eq">\[ E_A = |x - \bar{x}|, \qquad E_R = \frac{|x - \bar{x}|}{|x|}, \quad x \neq 0 \]</div><ul class="it"><li>\(x = \pi\), \(\bar{x} = 3{,}14\): \(E_A \approx 1{,}6 \times 10^{-3}\) e \(E_R \approx 5{,}1 \times 10^{-4}\)</li><li>O erro relativo não depende da escala do número</li></ul><div class="foot"><span>Erros</span><span>24 / 31</span></div><div class="prog" style="width:77.4%"></div></section>
+<section class="slide b-green" data-n="25"><h1 class="t">O erro de representação</h1><p class="lead">Em \(F(\beta, t, m, M)\), sem overflow nem underflow:</p><div class="eq">\[ \begin{aligned} \text{truncamento:} \quad & \frac{|x - \bar{x}|}{|x|} < \beta^{\,1-t} \\[6pt] \text{arredondamento:} \quad & \frac{|x - \bar{x}|}{|x|} \le \tfrac{1}{2}\,\beta^{\,1-t} \end{aligned} \]</div><ul class="it"><li>Em \(F(10, 3, -5, 5)\), com arredondamento: no máximo \(0{,}5\%\)</li><li>Em precisão dupla: no máximo \(2^{-53} \approx 1{,}1 \times 10^{-16}\)</li></ul><div class="foot"><span>Erros</span><span>25 / 31</span></div><div class="prog" style="width:80.6%"></div></section>
+<section class="slide b-green" data-n="26"><h1 class="t">Cancelamento</h1><p class="lead">Subtrair números muito próximos destrói dígitos significativos.</p><div class="cell" data-grupo="a" style="--fs:24px"><div class="win"><div class="wh"><span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span><button class="reset">Restaurar</button><button class="run">▶ Executar</button></div><div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" rows="7" wrap="off">from math import cos, sin
+
+x = 1e-8
+a = (1 - cos(x)) / x**2         # cancelamento
+b = 2 * sin(x / 2)**2 / x**2    # mesma função, reescrita
+print(a)
+print(b)</textarea></div></div><pre class="out"></pre></div><div class="foot"><span>Erros</span><span>26 / 31</span></div><div class="prog" style="width:83.9%"></div></section>
+<section class="slide b-green" data-n="27"><h1 class="t">A ordem das contas importa</h1><p class="lead">No computador, a soma não é associativa.</p><div class="cell" data-grupo="a" style="--fs:26px"><div class="win"><div class="wh"><span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span><button class="reset">Restaurar</button><button class="run">▶ Executar</button></div><div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" rows="6" wrap="off">x = 1e16
+print((x + 1) - x)
+print((x - x) + 1)
+
+print(0.1 + 0.2 + 0.3)
+print(0.3 + 0.2 + 0.1)</textarea></div></div><pre class="out"></pre></div><div class="foot"><span>Erros</span><span>27 / 31</span></div><div class="prog" style="width:87.1%"></div></section>
+<section class="slide b-green" data-n="28"><h1 class="t">Exercícios</h1><ul class="it g"><li>a) Converta \((101{,}101)_2\) para a base 10</li><li>b) Converta \(6{,}375\) para a base 2</li><li>c) Em \(F(10, 3, -5, 5)\), arredonde \(0{,}0034567\) e \(98\,765{,}4\)</li></ul><div class="foot"><span>Erros</span><span>28 / 31</span></div><div class="prog" style="width:90.3%"></div></section>
+<section class="slide b-green" data-n="29"><h1 class="t">Respostas</h1><ul class="it g"><li>a) \(4 + 1 + 0{,}5 + 0{,}125 = 5{,}625\)</li><li>b) \(6 = (110)_2\) e \(0{,}375 = (0{,}011)_2\), logo \((110{,}011)_2\)</li><li>c) \(0{,}346 \times 10^{-2}\) e \(0{,}988 \times 10^{5}\)</li></ul><div class="foot"><span>Erros</span><span>29 / 31</span></div><div class="prog" style="width:93.5%"></div></section>
+<section class="slide b-green" data-n="30"><h1 class="t">O que vimos</h1><p class="lead">Resumo da aula.</p><div class="rl c-cyan"><div class="a">Cálculo Numérico</div><div class="b">aproximar quando não há fórmula, controlando o erro</div></div><div class="rl c-orange"><div class="a">Base 2</div><div class="b">0,1 tem infinitos dígitos e precisa ser cortado</div></div><div class="rl c-yellow"><div class="a">Ponto flutuante</div><div class="b">F(β, t, m, M) e o padrão IEEE 754</div></div><div class="rl c-green"><div class="a">Erros</div><div class="b">relativo, épsilon da máquina e cancelamento</div></div><div class="foot"><span>Erros</span><span>30 / 31</span></div><div class="prog" style="width:96.8%"></div></section>
+<section class="slide b-green" data-n="31"><div class="div"><div class="pr">&gt;&gt;&gt; # fim</div><div class="tt">Dúvidas?</div><div class="st">Bons estudos!</div></div></section>
+</div>
+<script>
+const BASE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
+const HELPER = "import sys, io, ast, json, traceback, linecache\n\n_ns = {}\n_n = [0]\n\ndef limpar(grupo=None):\n    if grupo is None:\n        _ns.clear()\n    else:\n        _ns.pop(grupo, None)\n\ndef rodar(codigo, grupo):\n    ns = _ns.setdefault(grupo, {\"__name__\": \"__main__\"})\n    _n[0] += 1\n    nome = f\"<celula {_n[0]}>\"\n    linecache.cache[nome] = (len(codigo), None, codigo.splitlines(True), nome)\n    buf = io.StringIO()\n    velho = sys.stdout, sys.stderr\n    sys.stdout = sys.stderr = buf\n    erro = \"\"\n    try:\n        arvore = ast.parse(codigo, nome)\n        ultimo = None\n        if arvore.body and isinstance(arvore.body[-1], ast.Expr):\n            ultimo = ast.Expression(arvore.body.pop().value)\n        exec(compile(arvore, nome, \"exec\"), ns)\n        if ultimo is not None:\n            v = eval(compile(ultimo, nome, \"eval\"), ns)\n            if v is not None:\n                print(repr(v))\n    except BaseException as e:\n        tb = e.__traceback__.tb_next\n        if tb is None:\n            erro = \"\".join(traceback.format_exception_only(type(e), e))\n        else:\n            erro = \"\".join(traceback.format_exception(type(e), e, tb))\n    finally:\n        sys.stdout, sys.stderr = velho\n    linhas = [l for l in erro.split(\"\\n\") if not (l.strip() and set(l.strip()) <= set(\"~^\"))]\n    erro = \"\\n\".join(linhas)\n    return json.dumps({\"saida\": buf.getvalue(), \"erro\": erro.rstrip(\"\\n\")})\n";
+const NOTAS = [{"titulo": "Capa", "bloco": "Abertura", "min": 5, "fala": "Hoje começamos o curso: o que é Cálculo Numérico e como o computador representa números reais.", "pergunta": ""}, {"titulo": "Roteiro", "bloco": "Abertura", "min": 15, "fala": "As células de código podem ser editadas e executadas aqui mesmo, com a tecla R ou o botão Executar.", "pergunta": ""}, {"titulo": "Parte 1", "bloco": "O que é Cálculo Numérico", "min": 15, "fala": "Primeiro, por que precisamos de métodos numéricos.", "pergunta": ""}, {"titulo": "Problemas sem fórmula", "bloco": "O que é Cálculo Numérico", "min": 15, "fala": "Os três exemplos aparecem ao longo do curso: a equação é usada nos métodos de zeros de funções, e a EDO nos problemas de valor inicial.", "pergunta": ""}, {"titulo": "Do problema à solução", "bloco": "O que é Cálculo Numérico", "min": 15, "fala": "Em cada etapa entra algum erro. O Cálculo Numérico estuda os métodos e também o quanto confiar no resultado.", "pergunta": ""}, {"titulo": "O que veremos no curso", "bloco": "O que é Cálculo Numérico", "min": 15, "fala": "Todos os códigos do curso estão na página da disciplina, em Python e em MATLAB, lado a lado.", "pergunta": ""}, {"titulo": "De onde vêm os erros", "bloco": "O que é Cálculo Numérico", "min": 15, "fala": "Um exemplo de truncamento é usar só alguns termos da série de Taylor. Hoje o foco é o arredondamento.", "pergunta": ""}, {"titulo": "Um primeiro susto", "bloco": "O que é Cálculo Numérico", "min": 15, "fala": "Não é um defeito do Python: MATLAB, C e Excel dão o mesmo resultado. O motivo é que 0,1 não tem representação exata em base 2, e é isso que vamos entender.", "pergunta": "Por que 0,5 + 0,25 dá exatamente 0,75?"}, {"titulo": "Parte 2", "bloco": "Sistemas de numeração", "min": 15, "fala": "Para entender o susto, precisamos olhar para a base 2.", "pergunta": ""}, {"titulo": "Um número na base β", "bloco": "Sistemas de numeração", "min": 15, "fala": "Na base 10 fazemos isso sem pensar: 13,25 é 1 dezena, 3 unidades, 2 décimos e 5 centésimos. Na base 2 os dígitos são só 0 e 1.", "pergunta": ""}, {"titulo": "Da base 2 para a base 10", "bloco": "Sistemas de numeração", "min": 15, "fala": "A parte inteira usa o esquema de Horner, o mesmo que veremos para avaliar polinômios. Note que o segundo número quase dá 0,1, mas não exatamente.", "pergunta": ""}, {"titulo": "Da base 10 para a base 2", "bloco": "Sistemas de numeração", "min": 15, "fala": "Faça no quadro: 13 dividido por 2 dá 6 e resto 1, 6 dá 3 e resto 0, 3 dá 1 e resto 1, e 1 dá 0 e resto 1. Para 0,25: 0,5 e depois 1,0.", "pergunta": ""}, {"titulo": "O caso de 0,1", "bloco": "Sistemas de numeração", "min": 15, "fala": "Usamos Fraction para fazer a conta exata. O padrão 0011 se repete para sempre, então o computador precisa cortar em algum ponto. Daí o 0,30000000000000004.", "pergunta": "Quais frações têm representação finita em base 2?"}, {"titulo": "Parte 3", "bloco": "Ponto flutuante", "min": 15, "fala": "Agora, como o computador guarda esses números.", "pergunta": ""}, {"titulo": "Notação normalizada", "bloco": "Ponto flutuante", "min": 15, "fala": "A exigência d1 diferente de zero torna a representação única: 0,1 vezes 10 e 0,01 vezes 10 ao quadrado seriam o mesmo número.", "pergunta": ""}, {"titulo": "Exemplo: \(F(10, 3, -5, 5)\)", "bloco": "Ponto flutuante", "min": 15, "fala": "O mais 1 da fórmula é o zero. O fator 2 vem do sinal.", "pergunta": ""}, {"titulo": "Arredondar ou truncar", "bloco": "Ponto flutuante", "min": 15, "fala": "Truncar é simplesmente cortar os dígitos que sobram. Arredondar olha o primeiro dígito descartado. 123 456 precisaria de expoente 6, maior que M.", "pergunta": ""}, {"titulo": "Um sistema pequeno", "bloco": "Ponto flutuante", "min": 15, "fala": "Os números não são igualmente espaçados: de 0,25 a 0,5 o passo é 0,0625, e de 2 a 3,5 o passo é 0,5. O espaçamento relativo é que se mantém.", "pergunta": "Qual é o espaçamento entre os números de 1 a 2?"}, {"titulo": "O padrão IEEE 754", "bloco": "Ponto flutuante", "min": 15, "fala": "É a mesma ideia de F(β, t, m, M), com β igual a 2, mas com o primeiro dígito 1 guardado implicitamente.", "pergunta": ""}, {"titulo": "Vendo os bits de 0,1", "bloco": "Ponto flutuante", "min": 15, "fala": "O expoente −4 vem de 0,1 = 1,6 vezes 2 elevado a −4. A fração termina em 1010 em vez de 1001: o último bit foi arredondado para cima.", "pergunta": ""}, {"titulo": "Os limites do float", "bloco": "Ponto flutuante", "min": 15, "fala": "O overflow vira inf. O underflow vira zero. 5e-324 é o menor número positivo, já fora da forma normalizada.", "pergunta": ""}, {"titulo": "O épsilon da máquina", "bloco": "Ponto flutuante", "min": 15, "fala": "Épsilon é a distância entre 1 e o próximo número representável. Ele mede a precisão relativa do sistema.", "pergunta": ""}, {"titulo": "Parte 4", "bloco": "Erros", "min": 15, "fala": "Por fim, como medir os erros e como eles crescem nas contas.", "pergunta": ""}, {"titulo": "Erro absoluto e relativo", "bloco": "Erros", "min": 15, "fala": "Errar 1 metro na altura de um prédio é grave; errar 1 metro na distância até a Lua não é. O erro relativo captura essa diferença.", "pergunta": ""}, {"titulo": "O erro de representação", "bloco": "Erros", "min": 15, "fala": "A cota não depende do tamanho de x: é uma cota para o erro relativo. Para precisão dupla, β é 2 e t é 53, contando o bit implícito.", "pergunta": ""}, {"titulo": "Cancelamento", "bloco": "Erros", "min": 15, "fala": "O valor correto, no limite, é 1/2. Como cos(1e-8) arredonda para exatamente 1, a primeira fórmula dá zero. Reescrever a expressão evita a subtração.", "pergunta": "Onde mais aparece subtração de números próximos? Pense na fórmula de Bhaskara."}, {"titulo": "A ordem das contas importa", "bloco": "Erros", "min": 15, "fala": "Perto de 1e16 o espaçamento entre floats é 2, então x mais 1 arredonda de volta para x.", "pergunta": ""}, {"titulo": "Exercícios", "bloco": "Erros", "min": 15, "fala": "Dê alguns minutos. Quem terminar pode conferir o a e o b com as funções dos slides anteriores.", "pergunta": ""}, {"titulo": "Respostas", "bloco": "Erros", "min": 15, "fala": "No item c, o primeiro dígito descartado é 6 e 6, respectivamente, então os dois arredondam para cima.", "pergunta": ""}, {"titulo": "O que vimos", "bloco": "Erros", "min": 15, "fala": "Na próxima aula começamos os zeros de funções, com o método da bissecção.", "pergunta": ""}, {"titulo": "Fim", "bloco": "Erros", "min": 15, "fala": "Dúvidas?", "pergunta": ""}];
+
+/* ---------- escala 4:3 ---------- */
+const stage = document.getElementById("stage");
+function ajusta(){
+  const s = Math.min(innerWidth/1024, innerHeight/768);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener("resize", ajusta); ajusta();
+
+/* ---------- destaque de sintaxe ---------- */
+const KW = new Set("False None True and as assert break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" "));
+const BI = new Set("print len range type isinstance issubclass super sorted min max sum list dict set tuple str int float repr iter next bool getattr hasattr id enumerate zip map filter abs round open input".split(" "));
+const RE = /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[fF]?"(?:\\.|[^"\\\n])*"|[fF]?'(?:\\.|[^'\\\n])*')|([A-Za-z_]\w*)|([\s\S])/g;
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function hl(src){
+  let out="", m; RE.lastIndex=0;
+  while((m=RE.exec(src))){
+    if(m[1]) out+=`<span class="cm">${esc(m[1])}</span>`;
+    else if(m[2]) out+=`<span class="hstr">${esc(m[2])}</span>`;
+    else if(m[3]){
+      const w=m[3];
+      if(KW.has(w)) out+=`<span class="k">${w}</span>`;
+      else if(w==="self"||w==="cls") out+=`<span class="s1">${w}</span>`;
+      else if(/^__\w+__$/.test(w)||BI.has(w)) out+=`<span class="b1">${w}</span>`;
+      else out+=esc(w);
+    } else out+=esc(m[4]);
+  }
+  return out+"\n";
+}
+function ajustaAltura(ed){
+  const pre=ed.querySelector("pre");
+  ed.querySelector("textarea").style.height=pre.offsetHeight+"px";
+}
+document.querySelectorAll(".ro").forEach(el=>{el.innerHTML=hl(el.textContent).replace(/\n$/,"")});
+
+/* ---------- worker com Pyodide ---------- */
+const st = document.getElementById("status");
+let modo="worker", py=null, worker=null, pronto=false, esperaPronto=[], pend=new Map(), nid=0, fila=Promise.resolve();
+let ran=new Set(), ocupado=0, hideT=null;
+function status(cls,txt){ st.className=cls; st.textContent=txt; clearTimeout(hideT);
+  if(cls==="ok") hideT=setTimeout(()=>{ if(st.className==="ok") st.classList.add("hide")},3500); }
+function novoWorker(){
+  pronto=false; status("", "● Python: carregando…");
+  const src = `import {loadPyodide} from ${JSON.stringify(BASE+"pyodide.mjs")};
+const BASE=${JSON.stringify(BASE)};const HELPER=${JSON.stringify(HELPER)};
+const ready=(async()=>{const py=await loadPyodide({indexURL:BASE});py.runPython(HELPER);postMessage({t:"pronto",v:py.version});return py;})();
+ready.catch(e=>postMessage({t:"falha",m:String(e)}));
+onmessage=async(e)=>{const m=e.data;const py=await ready;
+ if(m.t==="rodar"){let r;try{r=py.globals.get("rodar")(m.codigo,m.grupo);}catch(err){r=JSON.stringify({saida:"",erro:String(err)});}postMessage({t:"res",id:m.id,r});}};`;
+  worker=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})),{type:"module"});
+  const w=worker;
+  w.onmessage=e=>{const m=e.data;
+    if(m.t==="pronto"){pronto=true;status("ok","● Python "+m.v+" pronto");esperaPronto.splice(0).forEach(f=>f());}
+    else if(m.t==="falha"){status("err","● Python não carregou (internet?)");}
+    else if(m.t==="res"){const p=pend.get(m.id);if(p){pend.delete(m.id);p(JSON.parse(m.r));}}};
+  w.onerror=()=>{
+    if(!pronto&&modo==="worker"){ w.terminate(); modo="main"; iniciaMain(); }
+    else status("err","● Python não carregou (internet?)");
+  };
+}
+async function iniciaMain(){
+  status("","● Python: carregando…");
+  try{
+    const m=await import(BASE+"pyodide.mjs");
+    py=await m.loadPyodide({indexURL:BASE});
+     py.runPython(HELPER);
+    pronto=true; status("ok","● Python "+py.version+" pronto"); esperaPronto.splice(0).forEach(f=>f());
+  }catch(e){ status("err","● Python não carregou (internet?)"); }
+}
+async function rodaMain(codigo,grupo){
+  await new Promise(r=>setTimeout(r,30));
+  try{ return JSON.parse(py.globals.get("rodar")(codigo,grupo)); }
+  catch(e){ return {saida:"",erro:String(e)}; }
+}
+function aguardaPronto(){return pronto?Promise.resolve():new Promise(r=>esperaPronto.push(r));}
+function reiniciar(){
+  if(modo==="main") return;
+  if(worker) worker.terminate();
+  pend.forEach(p=>p({saida:"",erro:"(execução interrompida)"})); pend.clear();
+  ran.clear(); ocupado=0; fila=Promise.resolve(); novoWorker();
+}
+st.addEventListener("click",()=>{ if(modo==="worker"&&st.classList.contains("run")) reiniciar(); });
+
+function mostra(cell,res){
+  const out=cell.querySelector(".out"); out.textContent="";
+  if(res.saida){const s=document.createElement("span");s.textContent=res.saida.replace(/\n$/,"");out.appendChild(s);}
+  if(res.erro){const e=document.createElement("span");e.className="e";e.textContent=res.erro;out.appendChild(e);}
+  if(!res.saida&&!res.erro){const e=document.createElement("span");e.className="w";e.textContent="(sem saída)";out.appendChild(e);}
+  out.classList.toggle("erro",!!res.erro); out.classList.add("on");
+}
+async function rodaUma(cell){
+  const btn=cell.querySelector(".run"); btn.disabled=true;
+  garanteWorker();
+  await aguardaPronto();
+  const codigo=cell.querySelector("textarea").value;
+  const id=++nid;
+  ocupado++; status("run",modo==="worker"?"● executando… (clique para parar)":"● executando…");
+  const res=modo==="main"?await rodaMain(codigo,cell.dataset.grupo)
+    :await new Promise(r=>{pend.set(id,r);worker.postMessage({t:"rodar",id,codigo,grupo:cell.dataset.grupo});});
+  ocupado=Math.max(0,ocupado-1); if(!ocupado) status("ok","● Python pronto");
+  mostra(cell,res); ran.add(cell); btn.disabled=false;
+}
+function executar(cell){
+  fila=fila.then(async()=>{
+    const todas=[...document.querySelectorAll(`.cell[data-grupo="${cell.dataset.grupo}"]`)];
+    const i=todas.indexOf(cell);
+    for(const c of todas.slice(0,i)) if(c.dataset.def&&!ran.has(c)) await rodaUma(c);
+    await rodaUma(cell);
+  });
+  return fila;
+}
+document.querySelectorAll(".cell").forEach(cell=>{
+  const ta=cell.querySelector("textarea"), pre=cell.querySelector("pre"), ed=cell.querySelector(".ed");
+  cell.dataset.orig=ta.value;
+  const atual=()=>{pre.innerHTML=hl(ta.value);ajustaAltura(ed);};
+  ta.addEventListener("input",atual);
+  ta.addEventListener("keydown",e=>{
+    if((e.ctrlKey||e.shiftKey)&&e.key==="Enter"){e.preventDefault();executar(cell);return;}
+    if(e.key==="Escape"){ta.blur();return;}
+    if(e.key==="Tab"){e.preventDefault();document.execCommand("insertText",false,"    ");return;}
+    if(e.key==="Enter"){
+      const v=ta.value,p=ta.selectionStart;const ini=v.lastIndexOf("\n",p-1)+1;
+      const lin=v.slice(ini,p);let ind=(lin.match(/^ */)||[""])[0];
+      if(/:\s*$/.test(lin)) ind+="    ";
+      e.preventDefault();document.execCommand("insertText",false,"\n"+ind);
+    }
+  });
+  cell.querySelector(".run").addEventListener("click",()=>executar(cell));
+  cell.querySelector(".reset").addEventListener("click",()=>{
+    ta.value=cell.dataset.orig;atual();cell.querySelector(".out").classList.remove("on");});
+  atual();
+});
+window.addEventListener("load",()=>document.querySelectorAll(".cell .ed").forEach(ajustaAltura));
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>document.querySelectorAll(".cell .ed").forEach(ajustaAltura));
+
+/* ---------- navegação ---------- */
+const slides=[...document.querySelectorAll(".slide")];
+let cur=0;
+function ir(n){
+  cur=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,i)=>s.classList.toggle("on",i===cur));
+  document.querySelectorAll(".slide.on .cell .ed").forEach(ajustaAltura);
+  try{history.replaceState(null,"","#"+(cur+1));}catch(e){}
+  atualizaNotas();
+}
+function proximo(){ir(cur+1)} function anterior(){ir(cur-1)}
+function executarSlide(){
+  const cs=[...slides[cur].querySelectorAll(".cell")];
+  (async()=>{for(const c of cs) await executar(c);})();
+}
+addEventListener("keydown",e=>{
+  const t=e.target; if(t&&(t.tagName==="TEXTAREA"||t.tagName==="INPUT")) return;
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  switch(e.key){
+    case "ArrowRight":case "PageDown":case " ":case "Enter":e.preventDefault();proximo();break;
+    case "ArrowLeft":case "PageUp":case "Backspace":e.preventDefault();anterior();break;
+    case "Home":ir(0);break; case "End":ir(slides.length-1);break;
+    case "r":case "R":executarSlide();break;
+    case "s":case "S":abrirNotas();break;
+    case "f":case "F":
+      if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+      break;
+  }
+});
+
+/* ---------- janela de notas do apresentador ---------- */
+let nw=null, t0=0, timer=null;
+function abrirNotas(){
+  nw=window.open("","notas_aula","width=900,height=720");
+  if(!nw){return;}
+  nw.document.open();
+  nw.document.write(`<!doctype html><meta charset="utf-8"><title>Notas do apresentador</title>
+<style>body{margin:0;background:#111;color:#eee;font:22px/1.45 "Segoe UI",Arial,sans-serif;padding:22px 28px}
+h2{margin:0 0 6px;color:#00F5FD;font-size:30px}.m{color:#8A8F98;font-size:18px;margin-bottom:14px}
+.f{font-size:26px;margin:14px 0}.p{color:#FFCC00;font-size:24px;margin:10px 0}.n{color:#8A8F98;margin-top:22px;font-size:20px}
+.t{position:fixed;right:24px;top:16px;font:600 28px monospace;color:#97FF00}</style>
+<div class="t" id="t">00:00</div><div id="r"></div>`);
+  nw.document.close();
+  t0=Date.now(); clearInterval(timer);
+  timer=setInterval(()=>{ if(!nw||nw.closed){clearInterval(timer);return;}
+    const s=Math.floor((Date.now()-t0)/1000);
+    nw.document.getElementById("t").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");},1000);
+  atualizaNotas();
+}
+function atualizaNotas(){
+  if(!nw||nw.closed) return;
+  const d=NOTAS[cur], prox=NOTAS[cur+1];
+  const h=x=>esc(x||"");
+  nw.document.getElementById("r").innerHTML=
+   `<div class="m">Slide ${cur+1} / ${NOTAS.length} · Bloco: ${h(d.bloco)} (previsto ${d.min} min)</div>
+    <h2>${h(d.titulo)}</h2>
+    <div class="f">${h(d.fala)}</div>
+    ${d.pergunta?`<div class="p">❓ ${h(d.pergunta)}</div>`:""}
+    <div class="n">Próximo: ${prox?h(prox.titulo):"—"}</div>`;
+}
+
+/* ---------- início ---------- */
+// Dentro de outra página (iframe), o Python só carrega na primeira execução.
+let iniciado=false;
+function garanteWorker(){ if(!iniciado){ iniciado=true; novoWorker(); } }
+if(window.self===window.top) garanteWorker(); else status("", "● Python: carrega ao executar");
+const h0=parseInt((location.hash||"").slice(1),10);
+ir(isNaN(h0)?0:h0-1);
+</script>
+</body>
+</html>

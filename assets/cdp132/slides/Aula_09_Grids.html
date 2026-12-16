@@ -1,0 +1,2128 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CDP 132 - Aula 09 - Grids (matrizes 2D)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #07090c;
+        --surface: #0d1117;
+        --hair: rgba(255, 255, 255, 0.11);
+        --tcyan: #00f5fd;
+        --tyellow: #ffcc00;
+        --tgreen: #97ff00;
+        --torange: #ff8200;
+        --tred: #ff3131;
+        --twater: #00efb5;
+        --tgray: #ffffff;
+        --ttext: #ffffff;
+        --kw: #2bd1d8;
+        --cyanline: rgba(0, 245, 253, 0.38);
+        --sans: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+        --mono:
+          "IBM Plex Mono", "JetBrains Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono",
+          monospace;
+        --r: 10px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+      }
+      body {
+        font-family: var(--sans);
+        color: var(--ttext);
+        -webkit-font-smoothing: antialiased;
+      }
+      #stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1024px;
+        height: 768px;
+        background: var(--ink);
+        transform-origin: center center;
+        overflow: hidden;
+      }
+      .slide {
+        display: none;
+        position: absolute;
+        inset: 0;
+        padding: 30px 52px 58px 52px;
+        --bc: var(--tcyan);
+        isolation: isolate;
+        overflow: hidden;
+      }
+      /* fundo: grade de pontos que some para baixo e brilho da cor do bloco no canto */
+      .slide::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.13) 1.3px, transparent 1.6px) 0
+          0/34px 34px;
+        -webkit-mask-image: linear-gradient(
+          160deg,
+          #000 0%,
+          rgba(0, 0, 0, 0.55) 38%,
+          transparent 78%
+        );
+        mask-image: linear-gradient(160deg, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 78%);
+      }
+      .slide::after {
+        content: "";
+        position: absolute;
+        right: -220px;
+        top: -260px;
+        width: 760px;
+        height: 760px;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(
+          circle,
+          color-mix(in srgb, var(--bc) 24%, transparent) 0%,
+          color-mix(in srgb, var(--bc) 8%, transparent) 42%,
+          transparent 68%
+        );
+      }
+      .slide.on {
+        display: block;
+      }
+      .b-cyan {
+        --bc: var(--tcyan);
+      }
+      .b-orange {
+        --bc: var(--torange);
+      }
+      .b-green {
+        --bc: var(--tgreen);
+      }
+      .b-yellow {
+        --bc: var(--tyellow);
+      }
+      .b-water {
+        --bc: var(--twater);
+      }
+      h1.t {
+        margin: 0;
+        font-size: 46px;
+        line-height: 1.12;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: -0.015em;
+        padding-bottom: 14px;
+        position: relative;
+      }
+      h1.t::before {
+        content: ">>>";
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 0.72em;
+        color: var(--bc);
+        margin-right: 0.5em;
+        letter-spacing: -0.04em;
+      }
+      h1.t::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          var(--bc) 0,
+          var(--bc) 96px,
+          var(--hair) 96px,
+          transparent 100%
+        );
+      }
+      p.lead {
+        margin: 16px 0 26px 0;
+        font-size: 30px;
+        line-height: 1.3;
+        color: #fff;
+      }
+      code,
+      .m {
+        font-family: var(--mono);
+      }
+      em {
+        color: var(--torange);
+        font-style: normal;
+      }
+
+      /* rodapé: bloco atual e progresso */
+      .foot {
+        position: absolute;
+        left: 52px;
+        right: 52px;
+        bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 22px;
+        color: #fff;
+      }
+      .prog {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 4px;
+        background: var(--bc);
+      }
+
+      /* listas */
+      ul.it {
+        list-style: none;
+        margin: 6px 0 0 0;
+        padding: 0;
+      }
+      ul.it li {
+        position: relative;
+        padding-left: 38px;
+        margin: 0 0 30px 0;
+        font-size: 34px;
+        line-height: 1.28;
+      }
+      ul.it li::before {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 0.5em;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--torange);
+      }
+      ul.it.g li {
+        font-size: 40px;
+        margin-bottom: 32px;
+      }
+      ul.it.g li::before {
+        top: 0.52em;
+        width: 14px;
+        height: 14px;
+      }
+      ul.it code {
+        font-size: 0.84em;
+        color: #ffd84a;
+        background: rgba(255, 204, 0, 0.1);
+        border-radius: 7px;
+        padding: 1px 9px;
+      }
+
+      /* capa e divisores */
+      .capa,
+      .div {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100%;
+        padding-bottom: 20px;
+        position: relative;
+      }
+      .pr {
+        font-family: var(--mono);
+        color: var(--bc);
+        font-size: 34px;
+        margin-bottom: 26px;
+      }
+      .capa .l1 {
+        font-size: 34px;
+        color: var(--ttext);
+        margin-bottom: 4px;
+      }
+      .capa .l2 {
+        font-size: 30px;
+        color: var(--tgray);
+        margin-bottom: 54px;
+      }
+      .capa .tt {
+        font-size: 72px;
+        font-weight: 700;
+        color: var(--tyellow);
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+        margin-bottom: 26px;
+        position: relative;
+      }
+      .bar {
+        width: 120px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--bc);
+        margin-bottom: 26px;
+      }
+      .capa .st {
+        font-size: 32px;
+        color: var(--ttext);
+        max-width: 760px;
+        line-height: 1.3;
+      }
+      .capa .dica {
+        position: absolute;
+        left: 0;
+        bottom: 6px;
+        font-size: 24px;
+        color: var(--tgray);
+      }
+      .capa .ghost {
+        position: absolute;
+        right: -30px;
+        top: 6%;
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 330px;
+        line-height: 1;
+        letter-spacing: -0.06em;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--bc);
+        opacity: 0.3;
+      }
+      .div .tt {
+        font-size: 68px;
+        font-weight: 700;
+        color: var(--tyellow);
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+        margin-bottom: 22px;
+        max-width: 700px;
+        position: relative;
+      }
+      .div .st {
+        font-size: 34px;
+        color: #fff;
+        position: relative;
+      }
+      .div .big {
+        position: absolute;
+        right: -8px;
+        top: 50%;
+        transform: translateY(-54%);
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 430px;
+        line-height: 1;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--bc);
+        opacity: 0.34;
+      }
+      .capa::before,
+      .div::before {
+        content: "";
+        position: absolute;
+        left: -52px;
+        top: 50%;
+        width: 6px;
+        height: 46%;
+        transform: translateY(-50%);
+        background: var(--bc);
+      }
+
+      /* linhas de lista com marcador de cor (roteiro / próximos passos) */
+      .rl {
+        border-left: 6px solid var(--c);
+        padding: 4px 0 5px 24px;
+        margin: 0 0 22px 0;
+      }
+      .rl .a {
+        font-size: 32px;
+        font-weight: 600;
+        color: var(--c);
+        line-height: 1.2;
+      }
+      .rl .b {
+        font-size: 27px;
+        color: var(--ttext);
+        line-height: 1.3;
+        margin-top: 6px;
+      }
+      .c-cyan {
+        --c: var(--tcyan);
+      }
+      .c-orange {
+        --c: var(--torange);
+      }
+      .c-green {
+        --c: var(--tgreen);
+      }
+      .c-yellow {
+        --c: var(--tyellow);
+      }
+      .c-water {
+        --c: var(--twater);
+      }
+
+      /* diagrama */
+      .dg {
+        position: relative;
+        height: 470px;
+        margin-top: 6px;
+      }
+      .dg svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .bx {
+        position: absolute;
+        border: 2px solid var(--c);
+        border-radius: var(--r);
+        background: var(--surface);
+        padding: 14px 20px;
+        text-align: center;
+      }
+      .bx .a {
+        font-size: 38px;
+        font-weight: 600;
+        color: var(--c);
+      }
+      .bx .b {
+        font-size: 34px;
+        font-family: var(--mono);
+        color: var(--tyellow);
+        line-height: 1.35;
+      }
+      .bx .s {
+        font-size: 31px;
+        color: var(--ttext);
+        margin-top: 4px;
+      }
+      .legenda {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 6px;
+        text-align: center;
+        font-size: 34px;
+        color: var(--tgray);
+      }
+
+      /* tabela */
+      table.tb {
+        border-collapse: collapse;
+        margin-top: 4px;
+        width: 100%;
+      }
+      table.tb td {
+        font-family: var(--mono);
+        font-size: 31px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--hair);
+      }
+      table.tb td:first-child {
+        color: var(--ttext);
+        width: 46%;
+      }
+      table.tb td:last-child {
+        color: var(--tyellow);
+      }
+      table.tb td.sep {
+        color: var(--tcyan);
+        width: 6%;
+        text-align: center;
+      }
+
+      /* células de código no estilo notebook */
+      .cell {
+        margin: 0 0 14px 0;
+      }
+      .win {
+        background: var(--surface);
+        border: 1px solid var(--hair);
+        border-radius: var(--r);
+        overflow: hidden;
+      }
+      .win:focus-within {
+        border-color: var(--cyanline);
+      }
+      .wh {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 5px 12px 5px 16px;
+        border-bottom: 1px solid var(--hair);
+      }
+      .wh .lb {
+        font-size: 22px;
+        color: var(--tgray);
+        margin-right: auto;
+      }
+      .wh .hint {
+        font-size: 22px;
+        margin-right: 14px;
+        color: var(--tgray);
+      }
+      .wh button {
+        font-family: var(--sans);
+        font-size: 22px;
+        border-radius: 999px;
+        padding: 4px 18px;
+        cursor: pointer;
+        line-height: 1.3;
+      }
+      .wh .reset {
+        background: transparent;
+        border: 1px solid var(--hair);
+        color: var(--tgray);
+      }
+      .wh .reset:hover {
+        color: var(--ttext);
+        border-color: var(--tgray);
+      }
+      .wh .run {
+        background: var(--tcyan);
+        border: 1px solid var(--tcyan);
+        color: #021014;
+        font-weight: 600;
+      }
+      .wh .run:hover {
+        filter: brightness(1.12);
+      }
+      .wh button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .ed {
+        position: relative;
+      }
+      .ed pre,
+      .ed textarea {
+        margin: 0;
+        padding: 5px 16px;
+        font-family: var(--mono);
+        font-size: var(--fs, 24px);
+        line-height: calc(var(--fs, 24px) * 1.24);
+        tab-size: 4;
+        white-space: pre;
+        border: 0;
+        letter-spacing: 0;
+      }
+      .ed pre {
+        pointer-events: none;
+        color: var(--ttext);
+        overflow: hidden;
+      }
+      .ed textarea {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        color: transparent;
+        caret-color: #fff;
+        resize: none;
+        outline: none;
+        overflow: hidden;
+      }
+      .ed textarea::selection {
+        background: rgba(0, 245, 253, 0.35);
+        color: transparent;
+      }
+      .k {
+        color: var(--kw);
+      }
+      .s1 {
+        color: var(--tcyan);
+      }
+      .b1 {
+        color: var(--tyellow);
+      }
+      .hstr {
+        color: var(--torange);
+      }
+      .cm {
+        color: #fff;
+        font-style: normal;
+      }
+      .out {
+        display: none;
+        position: relative;
+        margin: 6px 0 0 0;
+        padding: 7px 16px 8px 18px;
+        background: var(--surface);
+        border: 0;
+        border-left: 4px solid var(--tgreen);
+        border-radius: 0 var(--r) var(--r) 0;
+        font-family: var(--mono);
+        font-size: min(var(--fs, 24px), 25px);
+        line-height: 1.28;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--tgreen);
+        max-height: 260px;
+        overflow: auto;
+      }
+      .out.on {
+        display: block;
+      }
+      .out.erro {
+        border-left-color: var(--tred);
+      }
+      .out::before {
+        content: "saída";
+        position: absolute;
+        right: 12px;
+        top: 3px;
+        font-family: var(--sans);
+        font-size: 22px;
+        color: #fff;
+      }
+      .out .e {
+        color: #ff5a5a;
+        display: block;
+      }
+      .out .w {
+        color: var(--tgray);
+      }
+
+      /* código só leitura e terminal */
+      .ro {
+        background: var(--surface);
+        border: 1px solid var(--hair);
+        border-radius: var(--r);
+        padding: 8px 16px;
+        margin: 0 0 10px 0;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 28px;
+        white-space: pre;
+      }
+      .term {
+        background: var(--surface);
+        border-left: 4px solid var(--tgreen);
+        border-radius: 0 var(--r) var(--r) 0;
+        padding: 6px 16px;
+        margin: 0 0 8px 0;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 29px;
+        white-space: pre;
+        color: var(--tgreen);
+      }
+      .term .p {
+        color: var(--tcyan);
+      }
+      .row2 {
+        display: flex;
+        gap: 16px;
+      }
+      .row2 > div {
+        flex: 1;
+      }
+
+      #status {
+        position: fixed;
+        right: 10px;
+        top: 8px;
+        font: 500 20px var(--sans);
+        color: #fff;
+        z-index: 9;
+        background: rgba(0, 0, 0, 0.65);
+        padding: 3px 11px;
+        border-radius: 999px;
+        cursor: default;
+        user-select: none;
+      }
+      #status.ok {
+        color: var(--tgreen);
+      }
+      #status.err {
+        color: var(--tred);
+      }
+      #status.run {
+        color: var(--tyellow);
+        cursor: pointer;
+      }
+      #status.hide {
+        opacity: 0;
+        transition: opacity 1.5s;
+      }
+
+      /* figuras: memória contígua e passos de inserção/remoção */
+      .mem {
+        display: grid;
+        grid-template-columns: 270px 210px 130px;
+        margin: 10px auto 0 auto;
+        width: max-content;
+      }
+      .mem .mh {
+        font-size: 26px;
+        color: #fff;
+        padding: 0 10px 16px 10px;
+      }
+      .mem .ad {
+        font: 500 30px var(--mono);
+        color: var(--tyellow);
+        height: 62px;
+        display: flex;
+        align-items: center;
+        padding-left: 10px;
+      }
+      .mem .cl {
+        height: 62px;
+        margin-top: -2px;
+        border: 2px solid var(--bc);
+        background: var(--surface);
+      }
+      .mem .ix {
+        font: 500 30px var(--mono);
+        height: 62px;
+        display: flex;
+        align-items: center;
+        padding-left: 46px;
+        color: var(--ttext);
+      }
+      .mem .hl {
+        background: color-mix(in srgb, var(--bc) 30%, transparent);
+      }
+      .nota {
+        font-size: 26px;
+        color: #fff;
+        text-align: center;
+        margin-top: 30px;
+      }
+      .stp {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .stp .col {
+        width: 128px;
+      }
+      .stp .lb2 {
+        font-size: 24px;
+        color: #fff;
+        text-align: center;
+        margin-top: 22px;
+        min-height: 56px;
+        line-height: 1.15;
+      }
+      .stp .sx {
+        height: 56px;
+        margin-top: -2px;
+        border: 2px solid #2a3140;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 30px var(--mono);
+        color: var(--ttext);
+      }
+      .stp .sx.n {
+        color: var(--tgreen);
+        border-color: var(--tgreen);
+      }
+      .stp .sx.v {
+        color: #fff;
+      }
+      .stp .ar {
+        font: 500 34px var(--mono);
+        color: var(--tgray);
+        align-self: center;
+        margin-top: -50px;
+      }
+      ul.it:not(.g) li {
+        margin-bottom: 22px;
+      }
+      p.lead + .cell {
+        margin-top: -20px;
+      }
+      ul.it.g li {
+        margin-bottom: 26px;
+      }
+      .hz {
+        display: flex;
+        justify-content: center;
+        gap: 0;
+        margin: 30px 0 0 0;
+      }
+      .hw {
+        text-align: center;
+      }
+      .hc {
+        min-width: 96px;
+        height: 68px;
+        margin-left: -2px;
+        border: 2px solid #2a3140;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 30px var(--mono);
+        color: #fff;
+        padding: 0 12px;
+      }
+      .hc.n {
+        border-color: var(--tgreen);
+        color: var(--tgreen);
+      }
+      .hi {
+        font: 500 26px var(--mono);
+        color: #fff;
+        margin-top: 12px;
+      }
+      .cap {
+        font-size: 28px;
+        color: #fff;
+        text-align: center;
+        margin-top: 26px;
+      }
+      svg.fig {
+        display: block;
+        margin: 10px auto 0 auto;
+        width: 100%;
+        max-height: 430px;
+      }
+      svg.fig .nd circle {
+        fill: #0e1116;
+        stroke: var(--bc);
+        stroke-width: 3.5;
+      }
+      svg.fig .nd text {
+        fill: #fff;
+        font: 500 28px var(--mono);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      svg.fig line {
+        stroke: #fff;
+        stroke-width: 3;
+        opacity: 0.65;
+      }
+      svg.fig .rt {
+        fill: #fff;
+        font: 500 26px var(--sans);
+        text-anchor: middle;
+      }
+      .fx {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-top: 12px;
+      }
+      .fx .rt3 {
+        font-size: 28px;
+        width: 250px;
+        flex: none;
+      }
+      .fx .hz {
+        margin: 0;
+        justify-content: flex-start;
+      }
+      .fx .hc {
+        min-width: 62px;
+        height: 54px;
+        font-size: 28px;
+      }
+      .fx .hi {
+        display: none;
+      }
+      .fy .hz {
+        margin: 34px 0 0 0;
+        justify-content: center;
+      }
+      .fy .hc {
+        min-width: 70px;
+        height: 60px;
+        font-size: 28px;
+      }
+      .out {
+        max-height: 330px;
+      }
+      svg.ll {
+        display: block;
+        margin: 12px auto 0 auto;
+        width: 100%;
+      }
+      svg.ll rect {
+        fill: #0e1116;
+        stroke: var(--bc);
+        stroke-width: 3;
+      }
+      svg.ll rect.v {
+        fill: rgba(151, 255, 0, 0.16);
+        stroke: var(--tgreen);
+      }
+      svg.ll text {
+        fill: #fff;
+        font: 500 26px var(--mono);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      svg.ll .lk {
+        fill: var(--torange);
+        stroke: none;
+      }
+      svg.ll path,
+      svg.ll line {
+        stroke: #fff;
+        stroke-width: 3;
+        fill: none;
+      }
+      svg.ll .tg {
+        fill: var(--tyellow);
+        font: 500 26px var(--sans);
+      }
+      table.tb th {
+        font: 600 28px var(--sans);
+        color: #fff;
+        text-align: left;
+        padding: 8px 14px;
+        border-bottom: 3px solid var(--bc);
+      }
+      table.tb.sm td {
+        font-size: 25px;
+        padding: 5px 12px;
+      }
+      table.tb.sm td:first-child {
+        width: 36%;
+      }
+      table.tb.sm td:nth-child(2) {
+        color: var(--ttext);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="status">● Python: carregando…</div>
+    <div id="stage">
+      <section class="slide b-cyan" data-n="1">
+        <div class="capa">
+          <div class="ghost">&gt;&gt;&gt;</div>
+          <div class="pr">&gt;&gt;&gt; # CDP 132</div>
+          <div class="l1">Programação e Estrutura de Dados I</div>
+          <div class="l2">Aula 9 · em Python</div>
+          <div class="tt">Grids<br />(matrizes 2D)</div>
+          <div class="bar"></div>
+          <div class="st">Linhas, colunas e o mapeamento de 2D para 1D</div>
+          <div class="dica">Setas avançam. R executa o código. S abre as notas. F tela cheia.</div>
+        </div>
+      </section>
+      <section class="slide b-cyan" data-n="2">
+        <h1 class="t">Roteiro</h1>
+        <p class="lead">Quatro partes.</p>
+        <div class="rl c-cyan">
+          <div class="a">Arrays 2D</div>
+          <div class="b">linhas, colunas e o acesso grid[linha][coluna]</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">A classe Grid</div>
+          <div class="b">um array de arrays</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Outras formas</div>
+          <div class="b">grades irregulares e 3D</div>
+        </div>
+        <div class="rl c-green">
+          <div class="a">Grid sobre vetor</div>
+          <div class="b">o bug do aliasing e o mapeamento 2D para 1D</div>
+        </div>
+        <div class="foot"><span>Abertura</span><span>2 / 28</span></div>
+        <div class="prog" style="width: 7.1%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="3">
+        <div class="div">
+          <div class="big">1</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 1</div>
+          <div class="tt">Arrays 2D</div>
+          <div class="bar"></div>
+          <div class="st">Matrizes e grades</div>
+        </div>
+      </section>
+      <section class="slide b-cyan" data-n="4">
+        <h1 class="t">Arrays de duas dimensões</h1>
+        <p class="lead">Muito usados em matrizes, tabelas e grades.</p>
+        <ul class="it g">
+          <li>Um array 1D guarda uma sequência de itens</li>
+          <li>Um array 2D guarda <b>linhas</b> e <b>colunas</b></li>
+          <li>Cada item tem duas posições: linha e coluna</li>
+        </ul>
+        <div class="foot"><span>Arrays 2D</span><span>4 / 28</span></div>
+        <div class="prog" style="width: 14.3%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="5">
+        <h1 class="t">Exemplo de grade</h1>
+        <p class="lead">Quatro linhas, cinco colunas. Contagem a partir de zero.</p>
+        <table class="tb" style="margin-top: 14px">
+          <tr>
+            <td></td>
+            <td style="color: #fff; text-align: center">col 0</td>
+            <td style="color: #fff; text-align: center">col 1</td>
+            <td style="color: #fff; text-align: center">col 2</td>
+            <td style="color: #fff; text-align: center">col 3</td>
+            <td style="color: #fff; text-align: center">col 4</td>
+          </tr>
+          <tr>
+            <td style="width: auto; color: #fff">lin 0</td>
+            <td style="text-align: center; color: var(--tyellow)">0</td>
+            <td style="text-align: center; color: var(--tyellow)">1</td>
+            <td style="text-align: center; color: var(--tyellow)">2</td>
+            <td style="text-align: center; color: var(--tyellow)">3</td>
+            <td style="text-align: center; color: var(--tyellow)">4</td>
+          </tr>
+          <tr>
+            <td style="width: auto; color: #fff">lin 1</td>
+            <td style="text-align: center; color: var(--tyellow)">10</td>
+            <td style="text-align: center; color: var(--tyellow)">11</td>
+            <td style="text-align: center; color: var(--tyellow)">12</td>
+            <td style="text-align: center; color: var(--tyellow)">13</td>
+            <td style="text-align: center; color: var(--tyellow)">14</td>
+          </tr>
+          <tr>
+            <td style="width: auto; color: #fff">lin 2</td>
+            <td style="text-align: center; color: var(--tyellow)">20</td>
+            <td style="text-align: center; color: var(--tyellow)">21</td>
+            <td style="text-align: center; color: var(--tyellow)">22</td>
+            <td style="text-align: center; color: var(--tyellow)">23</td>
+            <td style="text-align: center; color: var(--tyellow)">24</td>
+          </tr>
+          <tr>
+            <td style="width: auto; color: #fff">lin 3</td>
+            <td style="text-align: center; color: var(--tyellow)">30</td>
+            <td style="text-align: center; color: var(--tyellow)">31</td>
+            <td style="text-align: center; color: var(--tyellow)">32</td>
+            <td style="text-align: center; color: var(--tyellow)">33</td>
+            <td style="text-align: center; color: var(--tyellow)">34</td>
+          </tr>
+        </table>
+        <div class="cap">Se a grade se chama grid, <code>grid[2][3]</code> vale 23</div>
+        <div class="foot"><span>Arrays 2D</span><span>5 / 28</span></div>
+        <div class="prog" style="width: 17.9%"></div>
+      </section>
+      <section class="slide b-orange" data-n="6">
+        <div class="div">
+          <div class="big">2</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 2</div>
+          <div class="tt">A classe Grid</div>
+          <div class="bar"></div>
+          <div class="st">Um array de arrays</div>
+        </div>
+      </section>
+      <section class="slide b-orange" data-n="7">
+        <h1 class="t">Classe Grid</h1>
+        <p class="lead">Muito parecida com a classe Array.</p>
+        <ul class="it g">
+          <li>Cada <b>linha</b> é um Array</li>
+          <li>O grid é um Array de linhas</li>
+          <li><code>linhas()</code>: quantos arrays</li>
+          <li><code>colunas()</code>: tamanho da primeira linha</li>
+        </ul>
+        <div class="foot"><span>A classe Grid</span><span>7 / 28</span></div>
+        <div class="prog" style="width: 25%"></div>
+      </section>
+      <section class="slide b-orange" data-n="8">
+        <h1 class="t">Array compacto</h1>
+        <p class="lead">Versão enxuta da classe Array, só com o que o Grid precisa.</p>
+        <div class="cell" data-grupo="gd" data-def="1" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="12" wrap="off">
+class Array:
+    def __init__(self, tamanho, valor=None):
+        self._itens = [valor] * tamanho
+
+    def __len__(self):
+        return len(self._itens)
+
+    def __getitem__(self, i):
+        return self._itens[i]
+
+    def __setitem__(self, i, valor):
+        self._itens[i] = valor</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>A classe Grid</span><span>8 / 28</span></div>
+        <div class="prog" style="width: 28.6%"></div>
+      </section>
+      <section class="slide b-orange" data-n="9">
+        <h1 class="t">A classe Grid</h1>
+        <p class="lead">Um Array de linhas, cada linha um Array.</p>
+        <div class="cell" data-grupo="gd" data-def="1" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="14" wrap="off">
+class Grid:
+    def __init__(self, linhas, colunas, valor=None):
+        self._linhas = Array(linhas)
+        for i in range(linhas):
+            self._linhas[i] = Array(colunas, valor)
+
+    def linhas(self):
+        return len(self._linhas)
+
+    def colunas(self):
+        return len(self._linhas[0])
+
+    def __getitem__(self, i):
+        return self._linhas[i]</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>A classe Grid</span><span>9 / 28</span></div>
+        <div class="prog" style="width: 32.1%"></div>
+      </section>
+      <section class="slide b-orange" data-n="10">
+        <h1 class="t">Mostrando um grid</h1>
+        <p class="lead">Uma função que imprime linha por linha.</p>
+        <div class="cell" data-grupo="gd" data-def="1" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+def mostrar(grid):
+    for i in range(grid.linhas()):
+        linha = [grid[i][j] for j in range(grid.colunas())]
+        print(*linha)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>A classe Grid</span><span>10 / 28</span></div>
+        <div class="prog" style="width: 35.7%"></div>
+      </section>
+      <section class="slide b-orange" data-n="11">
+        <h1 class="t">Criando um grid</h1>
+        <p class="lead">Sem valor inicial, as células guardam None.</p>
+        <div class="cell" data-grupo="gd" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+grid = Grid(2, 4)
+mostrar(grid)
+grid = Grid(2, 4, 0)
+mostrar(grid)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>A classe Grid</span><span>11 / 28</span></div>
+        <div class="prog" style="width: 39.3%"></div>
+      </section>
+      <section class="slide b-orange" data-n="12">
+        <h1 class="t">Modificando as células</h1>
+        <p class="lead">Dois laços aninhados percorrem linhas e colunas.</p>
+        <div class="cell" data-grupo="gd" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+grid = Grid(4, 5, 0)
+for linha in range(grid.linhas()):
+    for coluna in range(grid.colunas()):
+        grid[linha][coluna] = 10 * linha + coluna
+mostrar(grid)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>A classe Grid</span><span>12 / 28</span></div>
+        <div class="prog" style="width: 42.9%"></div>
+      </section>
+      <section class="slide b-orange" data-n="13">
+        <h1 class="t">Somando as células</h1>
+        <p class="lead">Somar os itens, percorrendo linha e coluna.</p>
+        <div class="cell" data-grupo="gd" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="6" wrap="off">
+grid = Grid(4, 5, 1)
+soma = 0
+for linha in range(grid.linhas()):
+    for coluna in range(grid.colunas()):
+        soma += grid[linha][coluna]
+print(soma)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>A classe Grid</span><span>13 / 28</span></div>
+        <div class="prog" style="width: 46.4%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="14">
+        <div class="div">
+          <div class="big">3</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 3</div>
+          <div class="tt">Outras formas</div>
+          <div class="bar"></div>
+          <div class="st">Grades irregulares e multidimensionais</div>
+        </div>
+      </section>
+      <section class="slide b-yellow" data-n="15">
+        <h1 class="t">Grade irregular</h1>
+        <p class="lead">Cada linha pode ter um número diferente de elementos.</p>
+        <div class="cell" data-grupo="gd" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+tamanhos = [3, 6, 9]
+grade = [[0] * t for t in tamanhos]
+for linha in grade:
+    print(*linha)
+print(len(grade[0]), len(grade[2]))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Outras formas</span><span>15 / 28</span></div>
+        <div class="prog" style="width: 53.6%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="16">
+        <h1 class="t">Arrays multidimensionais</h1>
+        <p class="lead">Um array pode ter n dimensões.</p>
+        <ul class="it g">
+          <li><b>1D</b>: vetor, sequência</li>
+          <li><b>2D</b>: matriz retangular ou irregular</li>
+          <li><b>3D</b>: uma caixa de camadas, cada uma uma matriz 2D</li>
+          <li>Acesso 3D: <code>grid[linha][coluna][camada]</code></li>
+        </ul>
+        <div class="foot"><span>Outras formas</span><span>16 / 28</span></div>
+        <div class="prog" style="width: 57.1%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="17">
+        <h1 class="t">Grade 3D</h1>
+        <p class="lead">Três camadas, cada uma com 2 linhas e 3 colunas.</p>
+        <div class="cell" data-grupo="gd" style="--fs: 23px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+m3 = [[[100 * c + 10 * l + k for c in range(3)]
+       for k in range(3)] for l in range(2)]
+for c in range(3):
+    fatia = [[m3[l][k][c] for k in range(3)] for l in range(2)]
+    print("camada", c, fatia)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Outras formas</span><span>17 / 28</span></div>
+        <div class="prog" style="width: 60.7%"></div>
+      </section>
+      <section class="slide b-green" data-n="18">
+        <div class="div">
+          <div class="big">4</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 4</div>
+          <div class="tt">Grid sobre vetor</div>
+          <div class="bar"></div>
+          <div class="st">O bug do aliasing e o mapeamento 2D para 1D</div>
+        </div>
+      </section>
+      <section class="slide b-green" data-n="19">
+        <h1 class="t">O bug do aliasing</h1>
+        <p class="lead">Repetir a mesma linha com * repete a mesma lista.</p>
+        <div class="cell" data-grupo="gd" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+a = [[0] * 3] * 2
+print(a)
+a[0][0] = 1
+print(a)
+print(a[0] is a[1])</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Grid sobre vetor</span><span>19 / 28</span></div>
+        <div class="prog" style="width: 67.9%"></div>
+      </section>
+      <section class="slide b-green" data-n="20">
+        <h1 class="t">A correção</h1>
+        <p class="lead">Uma lista nova para cada linha.</p>
+        <div class="cell" data-grupo="gd" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+a = [[0] * 3 for i in range(2)]
+a[0][0] = 1
+print(a)
+print(a[0] is a[1])</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Grid sobre vetor</span><span>20 / 28</span></div>
+        <div class="prog" style="width: 71.4%"></div>
+      </section>
+      <section class="slide b-green" data-n="21">
+        <h1 class="t">Mapeamento 2D para 1D</h1>
+        <p class="lead">Uma matriz m × n guardada num vetor de m · n itens.</p>
+        <ul class="it g">
+          <li>Os itens ficam <b>contíguos</b> na memória</li>
+          <li>Economiza objetos: um vetor, em vez de um por linha</li>
+          <li>Posição no vetor: <code>índice = linha · n + coluna</code></li>
+          <li>n é o número de colunas</li>
+        </ul>
+        <div class="foot"><span>Grid sobre vetor</span><span>21 / 28</span></div>
+        <div class="prog" style="width: 75%"></div>
+      </section>
+      <section class="slide b-green" data-n="22">
+        <h1 class="t">Posição (1, 2) numa grade 3 × 4</h1>
+        <p class="lead">índice = 1 · 4 + 2 = 6</p>
+        <div class="fy">
+          <div class="hz">
+            <div class="hw">
+              <div class="hc">0</div>
+              <div class="hi">0</div>
+            </div>
+            <div class="hw">
+              <div class="hc">0</div>
+              <div class="hi">1</div>
+            </div>
+            <div class="hw">
+              <div class="hc">0</div>
+              <div class="hi">2</div>
+            </div>
+            <div class="hw">
+              <div class="hc">0</div>
+              <div class="hi">3</div>
+            </div>
+            <div class="hw">
+              <div class="hc">0</div>
+              <div class="hi">4</div>
+            </div>
+            <div class="hw">
+              <div class="hc">0</div>
+              <div class="hi">5</div>
+            </div>
+            <div class="hw">
+              <div class="hc n">99</div>
+              <div class="hi">6</div>
+            </div>
+            <div class="hw">
+              <div class="hc">0</div>
+              <div class="hi">7</div>
+            </div>
+            <div class="hw">
+              <div class="hc">0</div>
+              <div class="hi">8</div>
+            </div>
+            <div class="hw">
+              <div class="hc">0</div>
+              <div class="hi">9</div>
+            </div>
+            <div class="hw">
+              <div class="hc">0</div>
+              <div class="hi">10</div>
+            </div>
+            <div class="hw">
+              <div class="hc">0</div>
+              <div class="hi">11</div>
+            </div>
+          </div>
+        </div>
+        <div class="cap">
+          linha 0 &nbsp; (índices 0 a 3) &nbsp;|&nbsp; linha 1 (4 a 7) &nbsp;|&nbsp; linha 2 (8 a
+          11)
+        </div>
+        <div class="foot"><span>Grid sobre vetor</span><span>22 / 28</span></div>
+        <div class="prog" style="width: 78.6%"></div>
+      </section>
+      <section class="slide b-green" data-n="23">
+        <h1 class="t">Grid sobre um vetor</h1>
+        <div class="cell" data-grupo="g1" data-def="1" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="16" wrap="off">
+class Grid1D:
+    def __init__(self, linhas, colunas, valor=None):
+        if linhas &lt;= 0 or colunas &lt;= 0:
+            raise ValueError("Dimensões devem ser positivas")
+        self.linhas, self.colunas = linhas, colunas
+        self._dados = [valor] * (linhas * colunas)
+    def _indice(self, pos):
+        linha, coluna = pos
+        if not (0 &lt;= linha &lt; self.linhas and
+                0 &lt;= coluna &lt; self.colunas):
+            raise IndexError(f"Posição {pos} fora dos limites")
+        return linha * self.colunas + coluna
+    def __getitem__(self, pos):
+        return self._dados[self._indice(pos)]
+    def __setitem__(self, pos, valor):
+        self._dados[self._indice(pos)] = valor</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Grid sobre vetor</span><span>23 / 28</span></div>
+        <div class="prog" style="width: 82.1%"></div>
+      </section>
+      <section class="slide b-green" data-n="24">
+        <h1 class="t">Usando o Grid1D</h1>
+        <p class="lead">grid[r, c] é a tupla (r, c).</p>
+        <div class="cell" data-grupo="g1" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+matriz = Grid1D(3, 4, 0)
+matriz[1, 2] = 99
+print(matriz[1, 2])
+for linha in range(3):
+    print(*[matriz[linha, c] for c in range(4)])</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Grid sobre vetor</span><span>24 / 28</span></div>
+        <div class="prog" style="width: 85.7%"></div>
+      </section>
+      <section class="slide b-green" data-n="25">
+        <h1 class="t">Posição fora dos limites</h1>
+        <p class="lead">O erro informa a posição e a faixa permitida.</p>
+        <div class="cell" data-grupo="g1" style="--fs: 28px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="2" wrap="off">
+matriz = Grid1D(3, 4, 0)
+matriz[3, 0]</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Grid sobre vetor</span><span>25 / 28</span></div>
+        <div class="prog" style="width: 89.3%"></div>
+      </section>
+      <section class="slide b-green" data-n="26">
+        <h1 class="t">Estilo lista de listas</h1>
+        <p class="lead">Com um único índice, o Python tenta desempacotar um inteiro.</p>
+        <div class="cell" data-grupo="g1" style="--fs: 28px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="2" wrap="off">
+matriz = Grid1D(3, 4, 0)
+matriz[1][2]</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Grid sobre vetor</span><span>26 / 28</span></div>
+        <div class="prog" style="width: 92.9%"></div>
+      </section>
+      <section class="slide b-green" data-n="27">
+        <h1 class="t">Array de arrays ou vetor?</h1>
+        <p class="lead">Cada abordagem tem seu preço.</p>
+        <div class="rl c-cyan">
+          <div class="a">Array de arrays</div>
+          <div class="b">grid[l][c], linhas irregulares, mais objetos</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">Vetor contíguo</div>
+          <div class="b">grid[l, c], acesso O(1) e menos memória</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Em comum</div>
+          <div class="b">tamanho fixo: redimensionar custa O(linhas × colunas)</div>
+        </div>
+        <div class="foot"><span>Grid sobre vetor</span><span>27 / 28</span></div>
+        <div class="prog" style="width: 96.4%"></div>
+      </section>
+      <section class="slide b-green" data-n="28">
+        <div class="div">
+          <div class="pr">&gt;&gt;&gt; # fim</div>
+          <div class="tt">Dúvidas?</div>
+          <div class="st">Obrigado pela turma!</div>
+        </div>
+      </section>
+    </div>
+    <script>
+      const BASE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
+      const HELPER = `import sys, io, ast, json, traceback, linecache
+
+_ns = {}
+_n = [0]
+
+def limpar(grupo=None):
+    if grupo is None:
+        _ns.clear()
+    else:
+        _ns.pop(grupo, None)
+
+def rodar(codigo, grupo):
+    ns = _ns.setdefault(grupo, {"__name__": "__main__"})
+    _n[0] += 1
+    nome = f"<celula {_n[0]}>"
+    linecache.cache[nome] = (len(codigo), None, codigo.splitlines(True), nome)
+    buf = io.StringIO()
+    velho = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    erro = ""
+    try:
+        arvore = ast.parse(codigo, nome)
+        ultimo = None
+        if arvore.body and isinstance(arvore.body[-1], ast.Expr):
+            ultimo = ast.Expression(arvore.body.pop().value)
+        exec(compile(arvore, nome, "exec"), ns)
+        if ultimo is not None:
+            v = eval(compile(ultimo, nome, "eval"), ns)
+            if v is not None:
+                print(repr(v))
+    except BaseException as e:
+        tb = e.__traceback__.tb_next
+        if tb is None:
+            erro = "".join(traceback.format_exception_only(type(e), e))
+        else:
+            erro = "".join(traceback.format_exception(type(e), e, tb))
+    finally:
+        sys.stdout, sys.stderr = velho
+    linhas = [l for l in erro.split("\\n") if not (l.strip() and set(l.strip()) <= set("~^"))]
+    erro = "\\n".join(linhas)
+    return json.dumps({"saida": buf.getvalue(), "erro": erro.rstrip("\\n")})
+`;
+      const NOTAS = [
+        {
+          titulo: "Capa",
+          bloco: "Abertura",
+          min: 5,
+          fala: "Hoje o array ganha uma segunda dimensão. Veremos duas maneiras de construir uma grade e quando cada uma vale a pena.",
+          pergunta: "",
+        },
+        {
+          titulo: "Roteiro",
+          bloco: "Abertura",
+          min: 5,
+          fala: "Esta aula usa a classe Array da aula anterior, numa versão compacta que está na primeira célula.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 1",
+          bloco: "Arrays 2D",
+          min: 10,
+          fala: "Começamos pela ideia de organizar itens em linhas e colunas.",
+          pergunta: "",
+        },
+        {
+          titulo: "Arrays de duas dimensões",
+          bloco: "Arrays 2D",
+          min: 10,
+          fala: "Tabelas de números, tabuleiros e imagens são exemplos naturais de grades.",
+          pergunta: "",
+        },
+        {
+          titulo: "Exemplo de grade",
+          bloco: "Arrays 2D",
+          min: 10,
+          fala: "Acessamos com grid colchete linha colchete coluna. A linha 2, coluna 3, guarda o valor 23. As posições começam em zero, como nos arrays.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 2",
+          bloco: "A classe Grid",
+          min: 20,
+          fala: "Construímos a grade a partir do Array que já conhecemos.",
+          pergunta: "",
+        },
+        {
+          titulo: "Classe Grid",
+          bloco: "A classe Grid",
+          min: 20,
+          fala: "Não precisamos de um iterador especial: o grid é um array de arrays, e cada linha já sabe se percorrer.",
+          pergunta: "",
+        },
+        {
+          titulo: "Array compacto",
+          bloco: "A classe Grid",
+          min: 20,
+          fala: "É a mesma ideia da aula anterior, resumida. Para usar a versão completa, copie a sua.",
+          pergunta: "",
+        },
+        {
+          titulo: "A classe Grid",
+          bloco: "A classe Grid",
+          min: 20,
+          fala: "O método getitem devolve a linha inteira, que é um Array. Por isso o acesso fica grid colchete linha colchete coluna: o segundo colchete é do Array da linha.",
+          pergunta: "",
+        },
+        {
+          titulo: "Mostrando um grid",
+          bloco: "A classe Grid",
+          min: 20,
+          fala: "O asterisco antes de linha espalha os itens como argumentos do print.",
+          pergunta: "",
+        },
+        {
+          titulo: "Criando um grid",
+          bloco: "A classe Grid",
+          min: 20,
+          fala: "O terceiro argumento é o valor de preenchimento. Sem ele, todas as células são None.",
+          pergunta: "",
+        },
+        {
+          titulo: "Modificando as células",
+          bloco: "A classe Grid",
+          min: 20,
+          fala: "Cada célula recebe dez vezes a linha mais a coluna, o que reproduz a tabela do início.",
+          pergunta: "",
+        },
+        {
+          titulo: "Somando as células",
+          bloco: "A classe Grid",
+          min: 20,
+          fala: "Com todas as células valendo 1, a soma é o número de células: 20. A complexidade é linhas vezes colunas.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 3",
+          bloco: "Outras formas",
+          min: 15,
+          fala: "Nem toda grade é retangular, e nem toda grade tem duas dimensões.",
+          pergunta: "",
+        },
+        {
+          titulo: "Grade irregular",
+          bloco: "Outras formas",
+          min: 15,
+          fala: "Aqui usamos uma lista de listas, que permite linhas de tamanhos diferentes. Uma tabela triangular é um exemplo prático.",
+          pergunta: "",
+        },
+        {
+          titulo: "Arrays multidimensionais",
+          bloco: "Outras formas",
+          min: 15,
+          fala: "Uma imagem colorida é um array 3D: linhas, colunas e as camadas vermelho, verde e azul.",
+          pergunta: "",
+        },
+        {
+          titulo: "Grade 3D",
+          bloco: "Outras formas",
+          min: 15,
+          fala: "O valor de cada célula codifica camada, linha e coluna nos três dígitos. O primeiro índice é a linha, o segundo é a coluna e o último é a camada.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 4",
+          bloco: "Grid sobre vetor",
+          min: 20,
+          fala: "Uma alternativa: guardar a grade inteira em um único vetor.",
+          pergunta: "",
+        },
+        {
+          titulo: "O bug do aliasing",
+          bloco: "Grid sobre vetor",
+          min: 20,
+          fala: "O asterisco por 2 não copia a lista da linha: coloca a mesma lista duas vezes. Alterar a primeira linha altera as duas.",
+          pergunta: "Como construir uma lista de listas sem esse problema?",
+        },
+        {
+          titulo: "A correção",
+          bloco: "Grid sobre vetor",
+          min: 20,
+          fala: "Na compreensão de lista, a expressão é reavaliada a cada volta, criando uma lista nova por linha. Nossa classe Grid evita o problema pelo mesmo motivo: cria um Array novo para cada linha.",
+          pergunta: "",
+        },
+        {
+          titulo: "Mapeamento 2D para 1D",
+          bloco: "Grid sobre vetor",
+          min: 20,
+          fala: "Em vez de m arrays pequenos, guardamos um array grande. A conta do índice transforma a posição linha, coluna numa posição só.",
+          pergunta: "",
+        },
+        {
+          titulo: "Posição (1, 2) numa grade 3 × 4",
+          bloco: "Grid sobre vetor",
+          min: 20,
+          fala: "Cada linha ocupa quatro posições seguidas. A linha 1 começa no índice 4, e a coluna 2 fica duas posições depois: índice 6. O valor 99 está ali.",
+          pergunta: "",
+        },
+        {
+          titulo: "Grid sobre um vetor",
+          bloco: "Grid sobre vetor",
+          min: 20,
+          fala: "Aceitamos uma posição na forma de tupla. A vírgula em grid colchete 1 vírgula 2 cria a tupla, e o getitem a recebe como um único argumento. O método _indice valida os limites das duas dimensões.",
+          pergunta: "",
+        },
+        {
+          titulo: "Usando o Grid1D",
+          bloco: "Grid sobre vetor",
+          min: 20,
+          fala: "A célula guardada é a mesma que calculamos no slide anterior.",
+          pergunta: "",
+        },
+        {
+          titulo: "Posição fora dos limites",
+          bloco: "Grid sobre vetor",
+          min: 20,
+          fala: "A linha 3 não existe: as linhas válidas são 0, 1 e 2.",
+          pergunta: "",
+        },
+        {
+          titulo: "Estilo lista de listas",
+          bloco: "Grid sobre vetor",
+          min: 20,
+          fala: "matriz colchete 1 passa o inteiro 1, não uma tupla. O erro indica que o Grid1D espera dois índices.",
+          pergunta: "",
+        },
+        {
+          titulo: "Array de arrays ou vetor?",
+          bloco: "Grid sobre vetor",
+          min: 20,
+          fala: "Na prática, para matrizes numéricas grandes, usa-se NumPy, que segue a ideia do vetor contíguo.",
+          pergunta: "",
+        },
+        { titulo: "Fim", bloco: "Grid sobre vetor", min: 20, fala: "Dúvidas?", pergunta: "" },
+      ];
+
+      /* ---------- escala 4:3 ---------- */
+      const stage = document.getElementById("stage");
+      function ajusta() {
+        const s = Math.min(innerWidth / 1024, innerHeight / 768);
+        stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+      }
+      addEventListener("resize", ajusta);
+      ajusta();
+
+      /* ---------- destaque de sintaxe ---------- */
+      const KW = new Set(
+        "False None True and as assert break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(
+          " ",
+        ),
+      );
+      const BI = new Set(
+        "print len range type isinstance issubclass super sorted min max sum list dict set tuple str int float repr iter next bool getattr hasattr id enumerate zip map filter abs round open input".split(
+          " ",
+        ),
+      );
+      const RE =
+        /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[fF]?"(?:\\.|[^"\\\n])*"|[fF]?'(?:\\.|[^'\\\n])*')|([A-Za-z_]\w*)|([\s\S])/g;
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function hl(src) {
+        let out = "",
+          m;
+        RE.lastIndex = 0;
+        while ((m = RE.exec(src))) {
+          if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+          else if (m[2]) out += `<span class="hstr">${esc(m[2])}</span>`;
+          else if (m[3]) {
+            const w = m[3];
+            if (KW.has(w)) out += `<span class="k">${w}</span>`;
+            else if (w === "self" || w === "cls") out += `<span class="s1">${w}</span>`;
+            else if (/^__\w+__$/.test(w) || BI.has(w)) out += `<span class="b1">${w}</span>`;
+            else out += esc(w);
+          } else out += esc(m[4]);
+        }
+        return out + "\n";
+      }
+      function ajustaAltura(ed) {
+        const pre = ed.querySelector("pre");
+        ed.querySelector("textarea").style.height = pre.offsetHeight + "px";
+      }
+      document.querySelectorAll(".ro").forEach((el) => {
+        el.innerHTML = hl(el.textContent).replace(/\n$/, "");
+      });
+
+      /* ---------- worker com Pyodide ---------- */
+      const st = document.getElementById("status");
+      let modo = "worker",
+        py = null,
+        worker = null,
+        pronto = false,
+        esperaPronto = [],
+        pend = new Map(),
+        nid = 0,
+        fila = Promise.resolve();
+      let ran = new Set(),
+        ocupado = 0,
+        hideT = null;
+      function status(cls, txt) {
+        st.className = cls;
+        st.textContent = txt;
+        clearTimeout(hideT);
+        if (cls === "ok")
+          hideT = setTimeout(() => {
+            if (st.className === "ok") st.classList.add("hide");
+          }, 3500);
+      }
+      function novoWorker() {
+        pronto = false;
+        status("", "● Python: carregando…");
+        const src = `import {loadPyodide} from ${JSON.stringify(BASE + "pyodide.mjs")};
+const BASE=${JSON.stringify(BASE)};const HELPER=${JSON.stringify(HELPER)};
+const ready=(async()=>{const py=await loadPyodide({indexURL:BASE});py.runPython(HELPER);postMessage({t:"pronto",v:py.version});return py;})();
+ready.catch(e=>postMessage({t:"falha",m:String(e)}));
+onmessage=async(e)=>{const m=e.data;const py=await ready;
+ if(m.t==="rodar"){let r;try{r=py.globals.get("rodar")(m.codigo,m.grupo);}catch(err){r=JSON.stringify({saida:"",erro:String(err)});}postMessage({t:"res",id:m.id,r});}};`;
+        worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })), {
+          type: "module",
+        });
+        const w = worker;
+        w.onmessage = (e) => {
+          const m = e.data;
+          if (m.t === "pronto") {
+            pronto = true;
+            status("ok", "● Python " + m.v + " pronto");
+            esperaPronto.splice(0).forEach((f) => f());
+          } else if (m.t === "falha") {
+            status("err", "● Python não carregou (internet?)");
+          } else if (m.t === "res") {
+            const p = pend.get(m.id);
+            if (p) {
+              pend.delete(m.id);
+              p(JSON.parse(m.r));
+            }
+          }
+        };
+        w.onerror = () => {
+          if (!pronto && modo === "worker") {
+            w.terminate();
+            modo = "main";
+            iniciaMain();
+          } else status("err", "● Python não carregou (internet?)");
+        };
+      }
+      async function iniciaMain() {
+        status("", "● Python: carregando…");
+        try {
+          const m = await import(BASE + "pyodide.mjs");
+          py = await m.loadPyodide({ indexURL: BASE });
+          py.runPython(HELPER);
+          pronto = true;
+          status("ok", "● Python " + py.version + " pronto");
+          esperaPronto.splice(0).forEach((f) => f());
+        } catch (e) {
+          status("err", "● Python não carregou (internet?)");
+        }
+      }
+      async function rodaMain(codigo, grupo) {
+        await new Promise((r) => setTimeout(r, 30));
+        try {
+          return JSON.parse(py.globals.get("rodar")(codigo, grupo));
+        } catch (e) {
+          return { saida: "", erro: String(e) };
+        }
+      }
+      function aguardaPronto() {
+        return pronto ? Promise.resolve() : new Promise((r) => esperaPronto.push(r));
+      }
+      function reiniciar() {
+        if (modo === "main") return;
+        if (worker) worker.terminate();
+        pend.forEach((p) => p({ saida: "", erro: "(execução interrompida)" }));
+        pend.clear();
+        ran.clear();
+        ocupado = 0;
+        fila = Promise.resolve();
+        novoWorker();
+      }
+      st.addEventListener("click", () => {
+        if (modo === "worker" && st.classList.contains("run")) reiniciar();
+      });
+
+      function mostra(cell, res) {
+        const out = cell.querySelector(".out");
+        out.textContent = "";
+        if (res.saida) {
+          const s = document.createElement("span");
+          s.textContent = res.saida.replace(/\n$/, "");
+          out.appendChild(s);
+        }
+        if (res.erro) {
+          const e = document.createElement("span");
+          e.className = "e";
+          e.textContent = res.erro;
+          out.appendChild(e);
+        }
+        if (!res.saida && !res.erro) {
+          const e = document.createElement("span");
+          e.className = "w";
+          e.textContent = "(sem saída)";
+          out.appendChild(e);
+        }
+        out.classList.toggle("erro", !!res.erro);
+        out.classList.add("on");
+      }
+      async function rodaUma(cell) {
+        const btn = cell.querySelector(".run");
+        btn.disabled = true;
+        garanteWorker();
+        await aguardaPronto();
+        const codigo = cell.querySelector("textarea").value;
+        const id = ++nid;
+        ocupado++;
+        status("run", modo === "worker" ? "● executando… (clique para parar)" : "● executando…");
+        const res =
+          modo === "main"
+            ? await rodaMain(codigo, cell.dataset.grupo)
+            : await new Promise((r) => {
+                pend.set(id, r);
+                worker.postMessage({ t: "rodar", id, codigo, grupo: cell.dataset.grupo });
+              });
+        ocupado = Math.max(0, ocupado - 1);
+        if (!ocupado) status("ok", "● Python pronto");
+        mostra(cell, res);
+        ran.add(cell);
+        btn.disabled = false;
+      }
+      function executar(cell) {
+        fila = fila.then(async () => {
+          const todas = [...document.querySelectorAll(`.cell[data-grupo="${cell.dataset.grupo}"]`)];
+          const i = todas.indexOf(cell);
+          for (const c of todas.slice(0, i)) if (c.dataset.def && !ran.has(c)) await rodaUma(c);
+          await rodaUma(cell);
+        });
+        return fila;
+      }
+      document.querySelectorAll(".cell").forEach((cell) => {
+        const ta = cell.querySelector("textarea"),
+          pre = cell.querySelector("pre"),
+          ed = cell.querySelector(".ed");
+        cell.dataset.orig = ta.value;
+        const atual = () => {
+          pre.innerHTML = hl(ta.value);
+          ajustaAltura(ed);
+        };
+        ta.addEventListener("input", atual);
+        ta.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.shiftKey) && e.key === "Enter") {
+            e.preventDefault();
+            executar(cell);
+            return;
+          }
+          if (e.key === "Escape") {
+            ta.blur();
+            return;
+          }
+          if (e.key === "Tab") {
+            e.preventDefault();
+            document.execCommand("insertText", false, "    ");
+            return;
+          }
+          if (e.key === "Enter") {
+            const v = ta.value,
+              p = ta.selectionStart;
+            const ini = v.lastIndexOf("\n", p - 1) + 1;
+            const lin = v.slice(ini, p);
+            let ind = (lin.match(/^ */) || [""])[0];
+            if (/:\s*$/.test(lin)) ind += "    ";
+            e.preventDefault();
+            document.execCommand("insertText", false, "\n" + ind);
+          }
+        });
+        cell.querySelector(".run").addEventListener("click", () => executar(cell));
+        cell.querySelector(".reset").addEventListener("click", () => {
+          ta.value = cell.dataset.orig;
+          atual();
+          cell.querySelector(".out").classList.remove("on");
+        });
+        atual();
+      });
+      window.addEventListener("load", () =>
+        document.querySelectorAll(".cell .ed").forEach(ajustaAltura),
+      );
+      if (document.fonts && document.fonts.ready)
+        document.fonts.ready.then(() =>
+          document.querySelectorAll(".cell .ed").forEach(ajustaAltura),
+        );
+
+      /* ---------- navegação ---------- */
+      const slides = [...document.querySelectorAll(".slide")];
+      let cur = 0;
+      function ir(n) {
+        cur = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach((s, i) => s.classList.toggle("on", i === cur));
+        document.querySelectorAll(".slide.on .cell .ed").forEach(ajustaAltura);
+        try {
+          history.replaceState(null, "", "#" + (cur + 1));
+        } catch (e) {}
+        atualizaNotas();
+      }
+      function proximo() {
+        ir(cur + 1);
+      }
+      function anterior() {
+        ir(cur - 1);
+      }
+      function executarSlide() {
+        const cs = [...slides[cur].querySelectorAll(".cell")];
+        (async () => {
+          for (const c of cs) await executar(c);
+        })();
+      }
+      addEventListener("keydown", (e) => {
+        const t = e.target;
+        if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT")) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        switch (e.key) {
+          case "ArrowRight":
+          case "PageDown":
+          case " ":
+          case "Enter":
+            e.preventDefault();
+            proximo();
+            break;
+          case "ArrowLeft":
+          case "PageUp":
+          case "Backspace":
+            e.preventDefault();
+            anterior();
+            break;
+          case "Home":
+            ir(0);
+            break;
+          case "End":
+            ir(slides.length - 1);
+            break;
+          case "r":
+          case "R":
+            executarSlide();
+            break;
+          case "s":
+          case "S":
+            abrirNotas();
+            break;
+          case "f":
+          case "F":
+            if (document.fullscreenElement) document.exitFullscreen();
+            else
+              document.documentElement.requestFullscreen &&
+                document.documentElement.requestFullscreen();
+            break;
+        }
+      });
+
+      /* ---------- janela de notas do apresentador ---------- */
+      let nw = null,
+        t0 = 0,
+        timer = null;
+      function abrirNotas() {
+        nw = window.open("", "notas_aula", "width=900,height=720");
+        if (!nw) {
+          return;
+        }
+        nw.document.open();
+        nw.document.write(`<!doctype html><meta charset="utf-8"><title>Notas do apresentador</title>
+<style>body{margin:0;background:#111;color:#eee;font:22px/1.45 "Segoe UI",Arial,sans-serif;padding:22px 28px}
+h2{margin:0 0 6px;color:#00F5FD;font-size:30px}.m{color:#8A8F98;font-size:18px;margin-bottom:14px}
+.f{font-size:26px;margin:14px 0}.p{color:#FFCC00;font-size:24px;margin:10px 0}.n{color:#8A8F98;margin-top:22px;font-size:20px}
+.t{position:fixed;right:24px;top:16px;font:600 28px monospace;color:#97FF00}</style>
+<div class="t" id="t">00:00</div><div id="r"></div>`);
+        nw.document.close();
+        t0 = Date.now();
+        clearInterval(timer);
+        timer = setInterval(() => {
+          if (!nw || nw.closed) {
+            clearInterval(timer);
+            return;
+          }
+          const s = Math.floor((Date.now() - t0) / 1000);
+          nw.document.getElementById("t").textContent =
+            String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+        }, 1000);
+        atualizaNotas();
+      }
+      function atualizaNotas() {
+        if (!nw || nw.closed) return;
+        const d = NOTAS[cur],
+          prox = NOTAS[cur + 1];
+        const h = (x) => esc(x || "");
+        nw.document.getElementById("r").innerHTML =
+          `<div class="m">Slide ${cur + 1} / ${NOTAS.length} · Bloco: ${h(d.bloco)} (previsto ${d.min} min)</div>
+    <h2>${h(d.titulo)}</h2>
+    <div class="f">${h(d.fala)}</div>
+    ${d.pergunta ? `<div class="p">❓ ${h(d.pergunta)}</div>` : ""}
+    <div class="n">Próximo: ${prox ? h(prox.titulo) : "—"}</div>`;
+      }
+
+      /* ---------- início ---------- */
+      // Dentro de outra página (iframe), o Python só carrega na primeira execução.
+      let iniciado = false;
+      function garanteWorker() {
+        if (!iniciado) {
+          iniciado = true;
+          novoWorker();
+        }
+      }
+      if (window.self === window.top) garanteWorker();
+      else status("", "● Python: carrega ao executar");
+      const h0 = parseInt((location.hash || "").slice(1), 10);
+      ir(isNaN(h0) ? 0 : h0 - 1);
+    </script>
+  </body>
+</html>

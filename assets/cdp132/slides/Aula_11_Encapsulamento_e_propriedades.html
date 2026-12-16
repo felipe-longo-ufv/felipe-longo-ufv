@@ -1,0 +1,2049 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CDP 132 - Aula 11 - Encapsulamento e propriedades</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #07090c;
+        --surface: #0d1117;
+        --hair: rgba(255, 255, 255, 0.11);
+        --tcyan: #00f5fd;
+        --tyellow: #ffcc00;
+        --tgreen: #97ff00;
+        --torange: #ff8200;
+        --tred: #ff3131;
+        --twater: #00efb5;
+        --tgray: #ffffff;
+        --ttext: #ffffff;
+        --kw: #2bd1d8;
+        --cyanline: rgba(0, 245, 253, 0.38);
+        --sans: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+        --mono:
+          "IBM Plex Mono", "JetBrains Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono",
+          monospace;
+        --r: 10px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+      }
+      body {
+        font-family: var(--sans);
+        color: var(--ttext);
+        -webkit-font-smoothing: antialiased;
+      }
+      #stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1024px;
+        height: 768px;
+        background: var(--ink);
+        transform-origin: center center;
+        overflow: hidden;
+      }
+      .slide {
+        display: none;
+        position: absolute;
+        inset: 0;
+        padding: 30px 52px 58px 52px;
+        --bc: var(--tcyan);
+        isolation: isolate;
+        overflow: hidden;
+      }
+      /* fundo: grade de pontos que some para baixo e brilho da cor do bloco no canto */
+      .slide::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.13) 1.3px, transparent 1.6px) 0
+          0/34px 34px;
+        -webkit-mask-image: linear-gradient(
+          160deg,
+          #000 0%,
+          rgba(0, 0, 0, 0.55) 38%,
+          transparent 78%
+        );
+        mask-image: linear-gradient(160deg, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 78%);
+      }
+      .slide::after {
+        content: "";
+        position: absolute;
+        right: -220px;
+        top: -260px;
+        width: 760px;
+        height: 760px;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(
+          circle,
+          color-mix(in srgb, var(--bc) 24%, transparent) 0%,
+          color-mix(in srgb, var(--bc) 8%, transparent) 42%,
+          transparent 68%
+        );
+      }
+      .slide.on {
+        display: block;
+      }
+      .b-cyan {
+        --bc: var(--tcyan);
+      }
+      .b-orange {
+        --bc: var(--torange);
+      }
+      .b-green {
+        --bc: var(--tgreen);
+      }
+      .b-yellow {
+        --bc: var(--tyellow);
+      }
+      .b-water {
+        --bc: var(--twater);
+      }
+      h1.t {
+        margin: 0;
+        font-size: 46px;
+        line-height: 1.12;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: -0.015em;
+        padding-bottom: 14px;
+        position: relative;
+      }
+      h1.t::before {
+        content: ">>>";
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 0.72em;
+        color: var(--bc);
+        margin-right: 0.5em;
+        letter-spacing: -0.04em;
+      }
+      h1.t::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          var(--bc) 0,
+          var(--bc) 96px,
+          var(--hair) 96px,
+          transparent 100%
+        );
+      }
+      p.lead {
+        margin: 16px 0 26px 0;
+        font-size: 30px;
+        line-height: 1.3;
+        color: #fff;
+      }
+      code,
+      .m {
+        font-family: var(--mono);
+      }
+      em {
+        color: var(--torange);
+        font-style: normal;
+      }
+
+      /* rodapé: bloco atual e progresso */
+      .foot {
+        position: absolute;
+        left: 52px;
+        right: 52px;
+        bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 22px;
+        color: #fff;
+      }
+      .prog {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 4px;
+        background: var(--bc);
+      }
+
+      /* listas */
+      ul.it {
+        list-style: none;
+        margin: 6px 0 0 0;
+        padding: 0;
+      }
+      ul.it li {
+        position: relative;
+        padding-left: 38px;
+        margin: 0 0 30px 0;
+        font-size: 34px;
+        line-height: 1.28;
+      }
+      ul.it li::before {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 0.5em;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--torange);
+      }
+      ul.it.g li {
+        font-size: 40px;
+        margin-bottom: 32px;
+      }
+      ul.it.g li::before {
+        top: 0.52em;
+        width: 14px;
+        height: 14px;
+      }
+      ul.it code {
+        font-size: 0.84em;
+        color: #ffd84a;
+        background: rgba(255, 204, 0, 0.1);
+        border-radius: 7px;
+        padding: 1px 9px;
+      }
+
+      /* capa e divisores */
+      .capa,
+      .div {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100%;
+        padding-bottom: 20px;
+        position: relative;
+      }
+      .pr {
+        font-family: var(--mono);
+        color: var(--bc);
+        font-size: 34px;
+        margin-bottom: 26px;
+      }
+      .capa .l1 {
+        font-size: 34px;
+        color: var(--ttext);
+        margin-bottom: 4px;
+      }
+      .capa .l2 {
+        font-size: 30px;
+        color: var(--tgray);
+        margin-bottom: 54px;
+      }
+      .capa .tt {
+        font-size: 72px;
+        font-weight: 700;
+        color: var(--tyellow);
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+        margin-bottom: 26px;
+        position: relative;
+      }
+      .bar {
+        width: 120px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--bc);
+        margin-bottom: 26px;
+      }
+      .capa .st {
+        font-size: 32px;
+        color: var(--ttext);
+        max-width: 760px;
+        line-height: 1.3;
+      }
+      .capa .dica {
+        position: absolute;
+        left: 0;
+        bottom: 6px;
+        font-size: 24px;
+        color: var(--tgray);
+      }
+      .capa .ghost {
+        position: absolute;
+        right: -30px;
+        top: 6%;
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 330px;
+        line-height: 1;
+        letter-spacing: -0.06em;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--bc);
+        opacity: 0.3;
+      }
+      .div .tt {
+        font-size: 68px;
+        font-weight: 700;
+        color: var(--tyellow);
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+        margin-bottom: 22px;
+        max-width: 700px;
+        position: relative;
+      }
+      .div .st {
+        font-size: 34px;
+        color: #fff;
+        position: relative;
+      }
+      .div .big {
+        position: absolute;
+        right: -8px;
+        top: 50%;
+        transform: translateY(-54%);
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 430px;
+        line-height: 1;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--bc);
+        opacity: 0.34;
+      }
+      .capa::before,
+      .div::before {
+        content: "";
+        position: absolute;
+        left: -52px;
+        top: 50%;
+        width: 6px;
+        height: 46%;
+        transform: translateY(-50%);
+        background: var(--bc);
+      }
+
+      /* linhas de lista com marcador de cor (roteiro / próximos passos) */
+      .rl {
+        border-left: 6px solid var(--c);
+        padding: 4px 0 5px 24px;
+        margin: 0 0 22px 0;
+      }
+      .rl .a {
+        font-size: 32px;
+        font-weight: 600;
+        color: var(--c);
+        line-height: 1.2;
+      }
+      .rl .b {
+        font-size: 27px;
+        color: var(--ttext);
+        line-height: 1.3;
+        margin-top: 6px;
+      }
+      .c-cyan {
+        --c: var(--tcyan);
+      }
+      .c-orange {
+        --c: var(--torange);
+      }
+      .c-green {
+        --c: var(--tgreen);
+      }
+      .c-yellow {
+        --c: var(--tyellow);
+      }
+      .c-water {
+        --c: var(--twater);
+      }
+
+      /* diagrama */
+      .dg {
+        position: relative;
+        height: 470px;
+        margin-top: 6px;
+      }
+      .dg svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .bx {
+        position: absolute;
+        border: 2px solid var(--c);
+        border-radius: var(--r);
+        background: var(--surface);
+        padding: 14px 20px;
+        text-align: center;
+      }
+      .bx .a {
+        font-size: 38px;
+        font-weight: 600;
+        color: var(--c);
+      }
+      .bx .b {
+        font-size: 34px;
+        font-family: var(--mono);
+        color: var(--tyellow);
+        line-height: 1.35;
+      }
+      .bx .s {
+        font-size: 31px;
+        color: var(--ttext);
+        margin-top: 4px;
+      }
+      .legenda {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 6px;
+        text-align: center;
+        font-size: 34px;
+        color: var(--tgray);
+      }
+
+      /* tabela */
+      table.tb {
+        border-collapse: collapse;
+        margin-top: 4px;
+        width: 100%;
+      }
+      table.tb td {
+        font-family: var(--mono);
+        font-size: 31px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--hair);
+      }
+      table.tb td:first-child {
+        color: var(--ttext);
+        width: 46%;
+      }
+      table.tb td:last-child {
+        color: var(--tyellow);
+      }
+      table.tb td.sep {
+        color: var(--tcyan);
+        width: 6%;
+        text-align: center;
+      }
+
+      /* células de código no estilo notebook */
+      .cell {
+        margin: 0 0 14px 0;
+      }
+      .win {
+        background: var(--surface);
+        border: 1px solid var(--hair);
+        border-radius: var(--r);
+        overflow: hidden;
+      }
+      .win:focus-within {
+        border-color: var(--cyanline);
+      }
+      .wh {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 5px 12px 5px 16px;
+        border-bottom: 1px solid var(--hair);
+      }
+      .wh .lb {
+        font-size: 22px;
+        color: var(--tgray);
+        margin-right: auto;
+      }
+      .wh .hint {
+        font-size: 22px;
+        margin-right: 14px;
+        color: var(--tgray);
+      }
+      .wh button {
+        font-family: var(--sans);
+        font-size: 22px;
+        border-radius: 999px;
+        padding: 4px 18px;
+        cursor: pointer;
+        line-height: 1.3;
+      }
+      .wh .reset {
+        background: transparent;
+        border: 1px solid var(--hair);
+        color: var(--tgray);
+      }
+      .wh .reset:hover {
+        color: var(--ttext);
+        border-color: var(--tgray);
+      }
+      .wh .run {
+        background: var(--tcyan);
+        border: 1px solid var(--tcyan);
+        color: #021014;
+        font-weight: 600;
+      }
+      .wh .run:hover {
+        filter: brightness(1.12);
+      }
+      .wh button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .ed {
+        position: relative;
+      }
+      .ed pre,
+      .ed textarea {
+        margin: 0;
+        padding: 5px 16px;
+        font-family: var(--mono);
+        font-size: var(--fs, 24px);
+        line-height: calc(var(--fs, 24px) * 1.24);
+        tab-size: 4;
+        white-space: pre;
+        border: 0;
+        letter-spacing: 0;
+      }
+      .ed pre {
+        pointer-events: none;
+        color: var(--ttext);
+        overflow: hidden;
+      }
+      .ed textarea {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        color: transparent;
+        caret-color: #fff;
+        resize: none;
+        outline: none;
+        overflow: hidden;
+      }
+      .ed textarea::selection {
+        background: rgba(0, 245, 253, 0.35);
+        color: transparent;
+      }
+      .k {
+        color: var(--kw);
+      }
+      .s1 {
+        color: var(--tcyan);
+      }
+      .b1 {
+        color: var(--tyellow);
+      }
+      .hstr {
+        color: var(--torange);
+      }
+      .cm {
+        color: #fff;
+        font-style: normal;
+      }
+      .out {
+        display: none;
+        position: relative;
+        margin: 6px 0 0 0;
+        padding: 7px 16px 8px 18px;
+        background: var(--surface);
+        border: 0;
+        border-left: 4px solid var(--tgreen);
+        border-radius: 0 var(--r) var(--r) 0;
+        font-family: var(--mono);
+        font-size: min(var(--fs, 24px), 25px);
+        line-height: 1.28;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--tgreen);
+        max-height: 260px;
+        overflow: auto;
+      }
+      .out.on {
+        display: block;
+      }
+      .out.erro {
+        border-left-color: var(--tred);
+      }
+      .out::before {
+        content: "saída";
+        position: absolute;
+        right: 12px;
+        top: 3px;
+        font-family: var(--sans);
+        font-size: 22px;
+        color: #fff;
+      }
+      .out .e {
+        color: #ff5a5a;
+        display: block;
+      }
+      .out .w {
+        color: var(--tgray);
+      }
+
+      /* código só leitura e terminal */
+      .ro {
+        background: var(--surface);
+        border: 1px solid var(--hair);
+        border-radius: var(--r);
+        padding: 8px 16px;
+        margin: 0 0 10px 0;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 28px;
+        white-space: pre;
+      }
+      .term {
+        background: var(--surface);
+        border-left: 4px solid var(--tgreen);
+        border-radius: 0 var(--r) var(--r) 0;
+        padding: 6px 16px;
+        margin: 0 0 8px 0;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 29px;
+        white-space: pre;
+        color: var(--tgreen);
+      }
+      .term .p {
+        color: var(--tcyan);
+      }
+      .row2 {
+        display: flex;
+        gap: 16px;
+      }
+      .row2 > div {
+        flex: 1;
+      }
+
+      #status {
+        position: fixed;
+        right: 10px;
+        top: 8px;
+        font: 500 20px var(--sans);
+        color: #fff;
+        z-index: 9;
+        background: rgba(0, 0, 0, 0.65);
+        padding: 3px 11px;
+        border-radius: 999px;
+        cursor: default;
+        user-select: none;
+      }
+      #status.ok {
+        color: var(--tgreen);
+      }
+      #status.err {
+        color: var(--tred);
+      }
+      #status.run {
+        color: var(--tyellow);
+        cursor: pointer;
+      }
+      #status.hide {
+        opacity: 0;
+        transition: opacity 1.5s;
+      }
+
+      /* figuras: memória contígua e passos de inserção/remoção */
+      .mem {
+        display: grid;
+        grid-template-columns: 270px 210px 130px;
+        margin: 10px auto 0 auto;
+        width: max-content;
+      }
+      .mem .mh {
+        font-size: 26px;
+        color: #fff;
+        padding: 0 10px 16px 10px;
+      }
+      .mem .ad {
+        font: 500 30px var(--mono);
+        color: var(--tyellow);
+        height: 62px;
+        display: flex;
+        align-items: center;
+        padding-left: 10px;
+      }
+      .mem .cl {
+        height: 62px;
+        margin-top: -2px;
+        border: 2px solid var(--bc);
+        background: var(--surface);
+      }
+      .mem .ix {
+        font: 500 30px var(--mono);
+        height: 62px;
+        display: flex;
+        align-items: center;
+        padding-left: 46px;
+        color: var(--ttext);
+      }
+      .mem .hl {
+        background: color-mix(in srgb, var(--bc) 30%, transparent);
+      }
+      .nota {
+        font-size: 26px;
+        color: #fff;
+        text-align: center;
+        margin-top: 30px;
+      }
+      .stp {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .stp .col {
+        width: 128px;
+      }
+      .stp .lb2 {
+        font-size: 24px;
+        color: #fff;
+        text-align: center;
+        margin-top: 22px;
+        min-height: 56px;
+        line-height: 1.15;
+      }
+      .stp .sx {
+        height: 56px;
+        margin-top: -2px;
+        border: 2px solid #2a3140;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 30px var(--mono);
+        color: var(--ttext);
+      }
+      .stp .sx.n {
+        color: var(--tgreen);
+        border-color: var(--tgreen);
+      }
+      .stp .sx.v {
+        color: #fff;
+      }
+      .stp .ar {
+        font: 500 34px var(--mono);
+        color: var(--tgray);
+        align-self: center;
+        margin-top: -50px;
+      }
+      ul.it:not(.g) li {
+        margin-bottom: 22px;
+      }
+      p.lead + .cell {
+        margin-top: -20px;
+      }
+      ul.it.g li {
+        margin-bottom: 26px;
+      }
+      .hz {
+        display: flex;
+        justify-content: center;
+        gap: 0;
+        margin: 30px 0 0 0;
+      }
+      .hw {
+        text-align: center;
+      }
+      .hc {
+        min-width: 96px;
+        height: 68px;
+        margin-left: -2px;
+        border: 2px solid #2a3140;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 30px var(--mono);
+        color: #fff;
+        padding: 0 12px;
+      }
+      .hc.n {
+        border-color: var(--tgreen);
+        color: var(--tgreen);
+      }
+      .hi {
+        font: 500 26px var(--mono);
+        color: #fff;
+        margin-top: 12px;
+      }
+      .cap {
+        font-size: 28px;
+        color: #fff;
+        text-align: center;
+        margin-top: 26px;
+      }
+      svg.fig {
+        display: block;
+        margin: 10px auto 0 auto;
+        width: 100%;
+        max-height: 430px;
+      }
+      svg.fig .nd circle {
+        fill: #0e1116;
+        stroke: var(--bc);
+        stroke-width: 3.5;
+      }
+      svg.fig .nd text {
+        fill: #fff;
+        font: 500 28px var(--mono);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      svg.fig line {
+        stroke: #fff;
+        stroke-width: 3;
+        opacity: 0.65;
+      }
+      svg.fig .rt {
+        fill: #fff;
+        font: 500 26px var(--sans);
+        text-anchor: middle;
+      }
+      .fx {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-top: 12px;
+      }
+      .fx .rt3 {
+        font-size: 28px;
+        width: 250px;
+        flex: none;
+      }
+      .fx .hz {
+        margin: 0;
+        justify-content: flex-start;
+      }
+      .fx .hc {
+        min-width: 62px;
+        height: 54px;
+        font-size: 28px;
+      }
+      .fx .hi {
+        display: none;
+      }
+      .fy .hz {
+        margin: 34px 0 0 0;
+        justify-content: center;
+      }
+      .fy .hc {
+        min-width: 70px;
+        height: 60px;
+        font-size: 28px;
+      }
+      .out {
+        max-height: 330px;
+      }
+      svg.ll {
+        display: block;
+        margin: 12px auto 0 auto;
+        width: 100%;
+      }
+      svg.ll rect {
+        fill: #0e1116;
+        stroke: var(--bc);
+        stroke-width: 3;
+      }
+      svg.ll rect.v {
+        fill: rgba(151, 255, 0, 0.16);
+        stroke: var(--tgreen);
+      }
+      svg.ll text {
+        fill: #fff;
+        font: 500 26px var(--mono);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      svg.ll .lk {
+        fill: var(--torange);
+        stroke: none;
+      }
+      svg.ll path,
+      svg.ll line {
+        stroke: #fff;
+        stroke-width: 3;
+        fill: none;
+      }
+      svg.ll .tg {
+        fill: var(--tyellow);
+        font: 500 26px var(--sans);
+      }
+      table.tb th {
+        font: 600 28px var(--sans);
+        color: #fff;
+        text-align: left;
+        padding: 8px 14px;
+        border-bottom: 3px solid var(--bc);
+      }
+      table.tb.sm td {
+        font-size: 25px;
+        padding: 5px 12px;
+      }
+      table.tb.sm td:first-child {
+        width: 36%;
+      }
+      table.tb.sm td:nth-child(2) {
+        color: var(--ttext);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="status">● Python: carregando…</div>
+    <div id="stage">
+      <section class="slide b-cyan" data-n="1">
+        <div class="capa">
+          <div class="ghost">&gt;&gt;&gt;</div>
+          <div class="pr">&gt;&gt;&gt; # CDP 132</div>
+          <div class="l1">Programação e Estrutura de Dados I</div>
+          <div class="l2">Aula 11 · em Python</div>
+          <div class="tt">Encapsulamento<br />e propriedades</div>
+          <div class="bar"></div>
+          <div class="st">@property, invariantes e __slots__</div>
+          <div class="dica">Setas avançam. R executa o código. S abre as notas. F tela cheia.</div>
+        </div>
+      </section>
+      <section class="slide b-cyan" data-n="2">
+        <h1 class="t">Roteiro</h1>
+        <p class="lead">Quatro partes.</p>
+        <div class="rl c-cyan">
+          <div class="a">Encapsulamento</div>
+          <div class="b">o que Python realmente faz com _ e __</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">Propriedades</div>
+          <div class="b">@property e @setter</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Invariantes</div>
+          <div class="b">condições que sempre valem, e o fail-fast</div>
+        </div>
+        <div class="rl c-green">
+          <div class="a">Otimização de memória</div>
+          <div class="b">__slots__</div>
+        </div>
+        <div class="foot"><span>Abertura</span><span>2 / 27</span></div>
+        <div class="prog" style="width: 7.4%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="3">
+        <div class="div">
+          <div class="big">1</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 1</div>
+          <div class="tt">Encapsulamento</div>
+          <div class="bar"></div>
+          <div class="st">Proteger o estado interno do objeto</div>
+        </div>
+      </section>
+      <section class="slide b-cyan" data-n="4">
+        <h1 class="t">Python não tem private</h1>
+        <p class="lead">Não existe atributo realmente inacessível, como em C++ ou Java.</p>
+        <ul class="it g">
+          <li><code>_atributo</code>: convenção de uso <b>interno</b></li>
+          <li><code>__atributo</code>: o nome é reescrito para <code>_Classe__atributo</code></li>
+          <li>Essa reescrita se chama <i>name mangling</i></li>
+          <li>Objetivo real: evitar colisão de nomes em heranças profundas</li>
+        </ul>
+        <div class="foot"><span>Encapsulamento</span><span>4 / 27</span></div>
+        <div class="prog" style="width: 14.8%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="5">
+        <h1 class="t">A convenção _atributo</h1>
+        <p class="lead">Nada impede o acesso. O sublinhado é um aviso aos outros programadores.</p>
+        <div class="cell" data-grupo="en" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="10" wrap="off">
+class Conta:
+    def __init__(self, saldo):
+        self._saldo = saldo
+
+    def saldo(self):
+        return self._saldo
+
+c = Conta(100)
+print(c.saldo())
+print(c._saldo)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Encapsulamento</span><span>5 / 27</span></div>
+        <div class="prog" style="width: 18.5%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="6">
+        <h1 class="t">Por que encapsular?</h1>
+        <p class="lead">Para poder mudar a implementação sem quebrar quem usa a classe.</p>
+        <ul class="it g">
+          <li>A classe controla <b>como</b> os dados são alterados</li>
+          <li>Dá para validar valores antes de guardá-los</li>
+          <li>A representação interna pode mudar depois</li>
+          <li>Quem usa a classe depende só da interface</li>
+        </ul>
+        <div class="foot"><span>Encapsulamento</span><span>6 / 27</span></div>
+        <div class="prog" style="width: 22.2%"></div>
+      </section>
+      <section class="slide b-orange" data-n="7">
+        <div class="div">
+          <div class="big">2</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 2</div>
+          <div class="tt">Propriedades</div>
+          <div class="bar"></div>
+          <div class="st">@property e @setter</div>
+        </div>
+      </section>
+      <section class="slide b-orange" data-n="8">
+        <h1 class="t">Estilo getter e setter</h1>
+        <p class="lead">Funciona, mas é pesado e foge do estilo do Python.</p>
+        <div class="cell" data-grupo="pr" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="13" wrap="off">
+class Vetor:
+    def __init__(self):
+        self._tamanho = 0
+
+    def get_tamanho(self):
+        return self._tamanho
+
+    def set_tamanho(self, valor):
+        self._tamanho = valor
+
+v = Vetor()
+v.set_tamanho(v.get_tamanho() + 1)
+print(v.get_tamanho())</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Propriedades</span><span>8 / 27</span></div>
+        <div class="prog" style="width: 29.6%"></div>
+      </section>
+      <section class="slide b-orange" data-n="9">
+        <h1 class="t">O decorador @property</h1>
+        <p class="lead">Mantém a sintaxe de atributo, com métodos por trás.</p>
+        <ul class="it">
+          <li><code>@property</code>: método de <b>leitura</b></li>
+          <li><code>@nome.setter</code>: método de <b>escrita</b></li>
+          <li>O cliente escreve só <code>obj.nome</code> e <code>obj.nome = x</code></li>
+          <li>Sem setter, a propriedade é <b>somente leitura</b></li>
+          <li>O dado fica em <code>_nome</code>, para não colidir com o método</li>
+        </ul>
+        <div class="foot"><span>Propriedades</span><span>9 / 27</span></div>
+        <div class="prog" style="width: 33.3%"></div>
+      </section>
+      <section class="slide b-orange" data-n="10">
+        <h1 class="t">Leitura, escrita e validação</h1>
+        <div class="cell" data-grupo="pr" data-def="1" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="17" wrap="off">
+class Temperatura:
+    def __init__(self, celsius):
+        self.celsius = celsius
+
+    @property
+    def celsius(self):
+        return self._celsius
+
+    @celsius.setter
+    def celsius(self, valor):
+        if valor &lt; -273.15:
+            raise ValueError("abaixo do zero absoluto")
+        self._celsius = valor
+
+    @property
+    def fahrenheit(self):
+        return self._celsius * 9 / 5 + 32</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Propriedades</span><span>10 / 27</span></div>
+        <div class="prog" style="width: 37%"></div>
+      </section>
+      <section class="slide b-orange" data-n="11">
+        <h1 class="t">Usando a propriedade</h1>
+        <p class="lead">Parece atributo, mas passa pelos métodos.</p>
+        <div class="cell" data-grupo="pr" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+t = Temperatura(25)
+print(t.celsius, t.fahrenheit)
+t.celsius = 100
+print(t.celsius, t.fahrenheit)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Propriedades</span><span>11 / 27</span></div>
+        <div class="prog" style="width: 40.7%"></div>
+      </section>
+      <section class="slide b-orange" data-n="12">
+        <h1 class="t">Valor inválido</h1>
+        <p class="lead">O setter recusa temperaturas impossíveis.</p>
+        <div class="cell" data-grupo="pr" style="--fs: 28px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="2" wrap="off">
+t = Temperatura(25)
+t.celsius = -300</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Propriedades</span><span>12 / 27</span></div>
+        <div class="prog" style="width: 44.4%"></div>
+      </section>
+      <section class="slide b-orange" data-n="13">
+        <h1 class="t">Somente leitura</h1>
+        <p class="lead">Sem setter, não dá para atribuir.</p>
+        <div class="cell" data-grupo="pr" style="--fs: 28px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="2" wrap="off">
+t = Temperatura(25)
+t.fahrenheit = 100</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Propriedades</span><span>13 / 27</span></div>
+        <div class="prog" style="width: 48.1%"></div>
+      </section>
+      <section class="slide b-orange" data-n="14">
+        <h1 class="t">Array dinâmico</h1>
+        <div class="cell" data-grupo="da" data-def="1" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="18" wrap="off">
+class DynamicArray:
+    def __init__(self, capacidade=1):
+        self._capacidade, self.tamanho = capacidade, 0
+        self._itens = [None] * capacidade
+    @property
+    def capacidade(self):
+        return self._capacidade
+    @capacidade.setter
+    def capacidade(self, nova):
+        if nova &lt; self.tamanho:
+            raise ValueError("menor que o tamanho atual")
+        self._itens += [None] * (nova - self._capacidade)
+        self._capacidade = nova
+    def append(self, item):
+        if self.tamanho == self._capacidade:
+            self.capacidade = 2 * self._capacidade
+        self._itens[self.tamanho] = item
+        self.tamanho += 1</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Propriedades</span><span>14 / 27</span></div>
+        <div class="prog" style="width: 51.9%"></div>
+      </section>
+      <section class="slide b-orange" data-n="15">
+        <h1 class="t">Crescendo sozinho</h1>
+        <p class="lead">A capacidade dobra quando enche.</p>
+        <div class="cell" data-grupo="da" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+d = DynamicArray(2)
+for item in (10, 20, 30, 40, 50):
+    d.append(item)
+    print(d.tamanho, d.capacidade)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Propriedades</span><span>15 / 27</span></div>
+        <div class="prog" style="width: 55.6%"></div>
+      </section>
+      <section class="slide b-orange" data-n="16">
+        <h1 class="t">Capacidade inválida</h1>
+        <p class="lead">Não dá para reduzir abaixo do que já está guardado.</p>
+        <div class="cell" data-grupo="da" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+d = DynamicArray(4)
+d.append(1)
+d.append(2)
+d.append(3)
+d.capacidade = 2</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Propriedades</span><span>16 / 27</span></div>
+        <div class="prog" style="width: 59.3%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="17">
+        <div class="div">
+          <div class="big">3</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 3</div>
+          <div class="tt">Invariantes</div>
+          <div class="bar"></div>
+          <div class="st">O que sempre deve ser verdade</div>
+        </div>
+      </section>
+      <section class="slide b-yellow" data-n="18">
+        <h1 class="t">Invariantes de uma estrutura</h1>
+        <p class="lead">Uma condição que vale durante toda a vida de uma estrutura válida.</p>
+        <ul class="it g">
+          <li>Exemplo no array dinâmico: <code>0 ≤ tamanho ≤ capacidade</code></li>
+          <li>Todo método público <b>entra</b> com o invariante válido</li>
+          <li>E <b>sai</b> com ele válido</li>
+          <li>Dentro do método, pode ficar violado por um instante</li>
+        </ul>
+        <div class="foot"><span>Invariantes</span><span>18 / 27</span></div>
+        <div class="prog" style="width: 66.7%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="19">
+        <h1 class="t">Princípio fail-fast</h1>
+        <p class="lead">Falhe cedo, antes de corromper o estado.</p>
+        <ul class="it g">
+          <li>Métodos que modificam checam as <b>pré-condições</b> logo no começo</li>
+          <li>
+            Anomalia: levante <code>IndexError</code> ou <code>ValueError</code> imediatamente
+          </li>
+          <li>Isso evita propagar um estado corrompido</li>
+        </ul>
+        <div class="foot"><span>Invariantes</span><span>19 / 27</span></div>
+        <div class="prog" style="width: 70.4%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="20">
+        <h1 class="t">Fail-fast: checagem na primeira linha</h1>
+        <div class="cell" data-grupo="iv" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="10" wrap="off">
+class Pilha:
+    def __init__(self, itens):
+        self._itens = list(itens)
+    def desempilhar(self):
+        if not self._itens:
+            raise IndexError("desempilhar de pilha vazia")
+        return self._itens.pop()
+p = Pilha([1])
+print(p.desempilhar())
+p.desempilhar()</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Invariantes</span><span>20 / 27</span></div>
+        <div class="prog" style="width: 74.1%"></div>
+      </section>
+      <section class="slide b-green" data-n="21">
+        <div class="div">
+          <div class="big">4</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 4</div>
+          <div class="tt">Otimização de memória</div>
+          <div class="bar"></div>
+          <div class="st">O dicionário oculto e o __slots__</div>
+        </div>
+      </section>
+      <section class="slide b-green" data-n="22">
+        <h1 class="t">O dicionário oculto</h1>
+        <p class="lead">Todo objeto comum guarda seus atributos num dicionário próprio.</p>
+        <ul class="it g">
+          <li>É o <code>__dict__</code> do objeto</li>
+          <li>Flexível: dá para criar atributos novos a qualquer hora</li>
+          <li>Custo: <b>memória extra</b> por objeto</li>
+          <li>Pesa em listas, árvores e grafos com milhões de nós</li>
+        </ul>
+        <div class="foot"><span>Otimização de memória</span><span>22 / 27</span></div>
+        <div class="prog" style="width: 81.5%"></div>
+      </section>
+      <section class="slide b-green" data-n="23">
+        <h1 class="t">__dict__ e __slots__</h1>
+        <p class="lead">Com __slots__, os atributos ficam num espaço fixo, sem dicionário.</p>
+        <div class="cell" data-grupo="sl" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="11" wrap="off">
+class N1:
+    def __init__(self, d, n=None):
+        self.data, self.next = d, n
+
+class N2:
+    __slots__ = ("data", "next")
+    def __init__(self, d, n=None):
+        self.data, self.next = d, n
+
+print(N1(1).__dict__)
+print(hasattr(N2(1), "__dict__"))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Otimização de memória</span><span>23 / 27</span></div>
+        <div class="prog" style="width: 85.2%"></div>
+      </section>
+      <section class="slide b-green" data-n="24">
+        <h1 class="t">O preço do __slots__</h1>
+        <p class="lead">Perde-se a flexibilidade de criar atributos novos.</p>
+        <div class="cell" data-grupo="sl" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="8" wrap="off">
+class N2:
+    __slots__ = ("data", "next")
+    def __init__(self, d, n=None):
+        self.data, self.next = d, n
+
+n = N2(1)
+n.next = None
+n.extra = 5</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Otimização de memória</span><span>24 / 27</span></div>
+        <div class="prog" style="width: 88.9%"></div>
+      </section>
+      <section class="slide b-green" data-n="25">
+        <h1 class="t">Medindo a economia</h1>
+        <div class="cell" data-grupo="sl" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="15" wrap="off">
+import tracemalloc
+class N1:
+    def __init__(self, d, n=None):
+        self.data, self.next = d, n
+class N2:
+    __slots__ = ("data", "next")
+    def __init__(self, d, n=None):
+        self.data, self.next = d, n
+uso = {}
+for C in (N1, N2):
+    tracemalloc.start()
+    nos = [C(i) for i in range(100000)]
+    uso[C.__name__] = tracemalloc.get_traced_memory()[0]
+    tracemalloc.stop()
+print("N2 usa menos memória?", uso["N2"] &lt; uso["N1"])</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Otimização de memória</span><span>25 / 27</span></div>
+        <div class="prog" style="width: 92.6%"></div>
+      </section>
+      <section class="slide b-green" data-n="26">
+        <h1 class="t">O que vimos</h1>
+        <p class="lead">Controle sobre o estado do objeto.</p>
+        <div class="rl c-cyan">
+          <div class="a">_x e __x</div>
+          <div class="b">convenção e name mangling</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">@property</div>
+          <div class="b">leitura, escrita e validação</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Invariantes</div>
+          <div class="b">e o princípio fail-fast</div>
+        </div>
+        <div class="rl c-green">
+          <div class="a">__slots__</div>
+          <div class="b">menos memória, menos flexibilidade</div>
+        </div>
+        <div class="foot"><span>Otimização de memória</span><span>26 / 27</span></div>
+        <div class="prog" style="width: 96.3%"></div>
+      </section>
+      <section class="slide b-green" data-n="27">
+        <div class="div">
+          <div class="pr">&gt;&gt;&gt; # fim</div>
+          <div class="tt">Dúvidas?</div>
+          <div class="st">Obrigado pela turma!</div>
+        </div>
+      </section>
+    </div>
+    <script>
+      const BASE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
+      const HELPER = `import sys, io, ast, json, traceback, linecache
+
+_ns = {}
+_n = [0]
+
+def limpar(grupo=None):
+    if grupo is None:
+        _ns.clear()
+    else:
+        _ns.pop(grupo, None)
+
+def rodar(codigo, grupo):
+    ns = _ns.setdefault(grupo, {"__name__": "__main__"})
+    _n[0] += 1
+    nome = f"<celula {_n[0]}>"
+    linecache.cache[nome] = (len(codigo), None, codigo.splitlines(True), nome)
+    buf = io.StringIO()
+    velho = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    erro = ""
+    try:
+        arvore = ast.parse(codigo, nome)
+        ultimo = None
+        if arvore.body and isinstance(arvore.body[-1], ast.Expr):
+            ultimo = ast.Expression(arvore.body.pop().value)
+        exec(compile(arvore, nome, "exec"), ns)
+        if ultimo is not None:
+            v = eval(compile(ultimo, nome, "eval"), ns)
+            if v is not None:
+                print(repr(v))
+    except BaseException as e:
+        tb = e.__traceback__.tb_next
+        if tb is None:
+            erro = "".join(traceback.format_exception_only(type(e), e))
+        else:
+            erro = "".join(traceback.format_exception(type(e), e, tb))
+    finally:
+        sys.stdout, sys.stderr = velho
+    linhas = [l for l in erro.split("\\n") if not (l.strip() and set(l.strip()) <= set("~^"))]
+    erro = "\\n".join(linhas)
+    return json.dumps({"saida": buf.getvalue(), "erro": erro.rstrip("\\n")})
+`;
+      const NOTAS = [
+        {
+          titulo: "Capa",
+          bloco: "Abertura",
+          min: 5,
+          fala: "Hoje protegemos os dados de uma classe, validamos o que entra neles e economizamos memória. Esses cuidados serão necessários nas estruturas de dados que construímos.",
+          pergunta: "",
+        },
+        {
+          titulo: "Roteiro",
+          bloco: "Abertura",
+          min: 5,
+          fala: "Na aula de POO vimos atributos e métodos. Agora vemos como controlar o acesso a eles.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 1",
+          bloco: "Encapsulamento",
+          min: 10,
+          fala: "O que significa esconder um atributo, e o que Python realmente faz.",
+          pergunta: "",
+        },
+        {
+          titulo: "Python não tem private",
+          bloco: "Encapsulamento",
+          min: 10,
+          fala: "O duplo sublinhado não é segurança. É uma proteção contra colisão de nomes entre classes de uma hierarquia, assunto que veremos em herança. A proteção que usamos no dia a dia é a convenção do sublinhado simples.",
+          pergunta: "",
+        },
+        {
+          titulo: "A convenção _atributo",
+          bloco: "Encapsulamento",
+          min: 10,
+          fala: "O acesso direto a _saldo funciona, mas quem usa a classe sabe que não deve depender dele. A interface é o método saldo.",
+          pergunta: "Qual é a vantagem de passar sempre pelo método saldo?",
+        },
+        {
+          titulo: "Por que encapsular?",
+          bloco: "Encapsulamento",
+          min: 10,
+          fala: "Se amanhã o saldo for guardado em centavos, quem usa o método saldo não precisa mudar nada.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 2",
+          bloco: "Propriedades",
+          min: 20,
+          fala: "Como oferecer controle sem abandonar a sintaxe simples de atributo.",
+          pergunta: "",
+        },
+        {
+          titulo: "Estilo getter e setter",
+          bloco: "Propriedades",
+          min: 20,
+          fala: "É o estilo de outras linguagens. Em Python preferimos que o cliente escreva simplesmente v ponto tamanho.",
+          pergunta: "",
+        },
+        {
+          titulo: "O decorador @property",
+          bloco: "Propriedades",
+          min: 20,
+          fala: "Por baixo, o Python chama o método de leitura ao ler e o de escrita ao atribuir. A validação acontece sem que o cliente perceba.",
+          pergunta: "",
+        },
+        {
+          titulo: "Leitura, escrita e validação",
+          bloco: "Propriedades",
+          min: 20,
+          fala: "No construtor, atribuímos a self.celsius, não a _celsius, para que a validação também valha na criação. O fahrenheit não tem setter: é calculado.",
+          pergunta: "",
+        },
+        {
+          titulo: "Usando a propriedade",
+          bloco: "Propriedades",
+          min: 20,
+          fala: "A atribuição t ponto celsius igual a 100 chama o setter. A leitura de fahrenheit chama o método calculado.",
+          pergunta: "",
+        },
+        {
+          titulo: "Valor inválido",
+          bloco: "Propriedades",
+          min: 20,
+          fala: "O erro é levantado na atribuição. O objeto continua com o valor anterior.",
+          pergunta: "",
+        },
+        {
+          titulo: "Somente leitura",
+          bloco: "Propriedades",
+          min: 20,
+          fala: "A propriedade fahrenheit é derivada de celsius. Permitir escrever nela criaria uma inconsistência.",
+          pergunta: "",
+        },
+        {
+          titulo: "Array dinâmico",
+          bloco: "Propriedades",
+          min: 20,
+          fala: "O append dobra a capacidade quando o array enche, usando o setter. O setter recusa uma capacidade menor que o número de itens guardados.",
+          pergunta: "",
+        },
+        {
+          titulo: "Crescendo sozinho",
+          bloco: "Propriedades",
+          min: 20,
+          fala: "Com capacidade 2, o terceiro append dobra para 4, e o quinto dobra para 8.",
+          pergunta: "",
+        },
+        {
+          titulo: "Capacidade inválida",
+          bloco: "Propriedades",
+          min: 20,
+          fala: "Há três itens guardados, então reduzir a capacidade para 2 perderia dados. O setter protege a estrutura.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 3",
+          bloco: "Invariantes",
+          min: 15,
+          fala: "Propriedades e validação existem para proteger uma condição maior: o invariante da estrutura.",
+          pergunta: "",
+        },
+        {
+          titulo: "Invariantes de uma estrutura",
+          bloco: "Invariantes",
+          min: 15,
+          fala: "É um contrato da estrutura. Quando o contrato é violado, o objeto está corrompido, e erros estranhos aparecem depois.",
+          pergunta: "",
+        },
+        {
+          titulo: "Princípio fail-fast",
+          bloco: "Invariantes",
+          min: 15,
+          fala: "É melhor interromper o programa na hora do erro do que descobrir muito depois que a estrutura estava inconsistente.",
+          pergunta: "",
+        },
+        {
+          titulo: "Fail-fast: checagem na primeira linha",
+          bloco: "Invariantes",
+          min: 15,
+          fala: "A primeira chamada funciona. A segunda tenta desempilhar de uma pilha vazia e falha na hora, com uma mensagem clara sobre o que ocorreu.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 4",
+          bloco: "Otimização de memória",
+          min: 15,
+          fala: "Para encerrar, o custo escondido de cada objeto.",
+          pergunta: "",
+        },
+        {
+          titulo: "O dicionário oculto",
+          bloco: "Otimização de memória",
+          min: 15,
+          fala: "Um dicionário é uma estrutura cara para guardar só dois atributos de um nó. Em milhões de nós, isso soma.",
+          pergunta: "",
+        },
+        {
+          titulo: "__dict__ e __slots__",
+          bloco: "Otimização de memória",
+          min: 15,
+          fala: "N1 guarda um dicionário com data e next. N2, com slots, não tem dicionário algum.",
+          pergunta: "",
+        },
+        {
+          titulo: "O preço do __slots__",
+          bloco: "Otimização de memória",
+          min: 15,
+          fala: "Atributos declarados em slots funcionam. Qualquer outro nome é recusado.",
+          pergunta: "",
+        },
+        {
+          titulo: "Medindo a economia",
+          bloco: "Otimização de memória",
+          min: 15,
+          fala: "Imprimimos só a comparação, porque os valores em KiB variam com a versão do Python e a máquina. Troque o print para mostrar os valores e veja a economia.",
+          pergunta: "",
+        },
+        {
+          titulo: "O que vimos",
+          bloco: "Otimização de memória",
+          min: 15,
+          fala: "Na próxima aula, escrevemos funções puras e modificadoras, e os três tipos de método.",
+          pergunta: "",
+        },
+        { titulo: "Fim", bloco: "Otimização de memória", min: 15, fala: "Dúvidas?", pergunta: "" },
+      ];
+
+      /* ---------- escala 4:3 ---------- */
+      const stage = document.getElementById("stage");
+      function ajusta() {
+        const s = Math.min(innerWidth / 1024, innerHeight / 768);
+        stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+      }
+      addEventListener("resize", ajusta);
+      ajusta();
+
+      /* ---------- destaque de sintaxe ---------- */
+      const KW = new Set(
+        "False None True and as assert break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(
+          " ",
+        ),
+      );
+      const BI = new Set(
+        "print len range type isinstance issubclass super sorted min max sum list dict set tuple str int float repr iter next bool getattr hasattr id enumerate zip map filter abs round open input".split(
+          " ",
+        ),
+      );
+      const RE =
+        /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[fF]?"(?:\\.|[^"\\\n])*"|[fF]?'(?:\\.|[^'\\\n])*')|([A-Za-z_]\w*)|([\s\S])/g;
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function hl(src) {
+        let out = "",
+          m;
+        RE.lastIndex = 0;
+        while ((m = RE.exec(src))) {
+          if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+          else if (m[2]) out += `<span class="hstr">${esc(m[2])}</span>`;
+          else if (m[3]) {
+            const w = m[3];
+            if (KW.has(w)) out += `<span class="k">${w}</span>`;
+            else if (w === "self" || w === "cls") out += `<span class="s1">${w}</span>`;
+            else if (/^__\w+__$/.test(w) || BI.has(w)) out += `<span class="b1">${w}</span>`;
+            else out += esc(w);
+          } else out += esc(m[4]);
+        }
+        return out + "\n";
+      }
+      function ajustaAltura(ed) {
+        const pre = ed.querySelector("pre");
+        ed.querySelector("textarea").style.height = pre.offsetHeight + "px";
+      }
+      document.querySelectorAll(".ro").forEach((el) => {
+        el.innerHTML = hl(el.textContent).replace(/\n$/, "");
+      });
+
+      /* ---------- worker com Pyodide ---------- */
+      const st = document.getElementById("status");
+      let modo = "worker",
+        py = null,
+        worker = null,
+        pronto = false,
+        esperaPronto = [],
+        pend = new Map(),
+        nid = 0,
+        fila = Promise.resolve();
+      let ran = new Set(),
+        ocupado = 0,
+        hideT = null;
+      function status(cls, txt) {
+        st.className = cls;
+        st.textContent = txt;
+        clearTimeout(hideT);
+        if (cls === "ok")
+          hideT = setTimeout(() => {
+            if (st.className === "ok") st.classList.add("hide");
+          }, 3500);
+      }
+      function novoWorker() {
+        pronto = false;
+        status("", "● Python: carregando…");
+        const src = `import {loadPyodide} from ${JSON.stringify(BASE + "pyodide.mjs")};
+const BASE=${JSON.stringify(BASE)};const HELPER=${JSON.stringify(HELPER)};
+const ready=(async()=>{const py=await loadPyodide({indexURL:BASE});py.runPython(HELPER);postMessage({t:"pronto",v:py.version});return py;})();
+ready.catch(e=>postMessage({t:"falha",m:String(e)}));
+onmessage=async(e)=>{const m=e.data;const py=await ready;
+ if(m.t==="rodar"){let r;try{r=py.globals.get("rodar")(m.codigo,m.grupo);}catch(err){r=JSON.stringify({saida:"",erro:String(err)});}postMessage({t:"res",id:m.id,r});}};`;
+        worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })), {
+          type: "module",
+        });
+        const w = worker;
+        w.onmessage = (e) => {
+          const m = e.data;
+          if (m.t === "pronto") {
+            pronto = true;
+            status("ok", "● Python " + m.v + " pronto");
+            esperaPronto.splice(0).forEach((f) => f());
+          } else if (m.t === "falha") {
+            status("err", "● Python não carregou (internet?)");
+          } else if (m.t === "res") {
+            const p = pend.get(m.id);
+            if (p) {
+              pend.delete(m.id);
+              p(JSON.parse(m.r));
+            }
+          }
+        };
+        w.onerror = () => {
+          if (!pronto && modo === "worker") {
+            w.terminate();
+            modo = "main";
+            iniciaMain();
+          } else status("err", "● Python não carregou (internet?)");
+        };
+      }
+      async function iniciaMain() {
+        status("", "● Python: carregando…");
+        try {
+          const m = await import(BASE + "pyodide.mjs");
+          py = await m.loadPyodide({ indexURL: BASE });
+          py.runPython(HELPER);
+          pronto = true;
+          status("ok", "● Python " + py.version + " pronto");
+          esperaPronto.splice(0).forEach((f) => f());
+        } catch (e) {
+          status("err", "● Python não carregou (internet?)");
+        }
+      }
+      async function rodaMain(codigo, grupo) {
+        await new Promise((r) => setTimeout(r, 30));
+        try {
+          return JSON.parse(py.globals.get("rodar")(codigo, grupo));
+        } catch (e) {
+          return { saida: "", erro: String(e) };
+        }
+      }
+      function aguardaPronto() {
+        return pronto ? Promise.resolve() : new Promise((r) => esperaPronto.push(r));
+      }
+      function reiniciar() {
+        if (modo === "main") return;
+        if (worker) worker.terminate();
+        pend.forEach((p) => p({ saida: "", erro: "(execução interrompida)" }));
+        pend.clear();
+        ran.clear();
+        ocupado = 0;
+        fila = Promise.resolve();
+        novoWorker();
+      }
+      st.addEventListener("click", () => {
+        if (modo === "worker" && st.classList.contains("run")) reiniciar();
+      });
+
+      function mostra(cell, res) {
+        const out = cell.querySelector(".out");
+        out.textContent = "";
+        if (res.saida) {
+          const s = document.createElement("span");
+          s.textContent = res.saida.replace(/\n$/, "");
+          out.appendChild(s);
+        }
+        if (res.erro) {
+          const e = document.createElement("span");
+          e.className = "e";
+          e.textContent = res.erro;
+          out.appendChild(e);
+        }
+        if (!res.saida && !res.erro) {
+          const e = document.createElement("span");
+          e.className = "w";
+          e.textContent = "(sem saída)";
+          out.appendChild(e);
+        }
+        out.classList.toggle("erro", !!res.erro);
+        out.classList.add("on");
+      }
+      async function rodaUma(cell) {
+        const btn = cell.querySelector(".run");
+        btn.disabled = true;
+        garanteWorker();
+        await aguardaPronto();
+        const codigo = cell.querySelector("textarea").value;
+        const id = ++nid;
+        ocupado++;
+        status("run", modo === "worker" ? "● executando… (clique para parar)" : "● executando…");
+        const res =
+          modo === "main"
+            ? await rodaMain(codigo, cell.dataset.grupo)
+            : await new Promise((r) => {
+                pend.set(id, r);
+                worker.postMessage({ t: "rodar", id, codigo, grupo: cell.dataset.grupo });
+              });
+        ocupado = Math.max(0, ocupado - 1);
+        if (!ocupado) status("ok", "● Python pronto");
+        mostra(cell, res);
+        ran.add(cell);
+        btn.disabled = false;
+      }
+      function executar(cell) {
+        fila = fila.then(async () => {
+          const todas = [...document.querySelectorAll(`.cell[data-grupo="${cell.dataset.grupo}"]`)];
+          const i = todas.indexOf(cell);
+          for (const c of todas.slice(0, i)) if (c.dataset.def && !ran.has(c)) await rodaUma(c);
+          await rodaUma(cell);
+        });
+        return fila;
+      }
+      document.querySelectorAll(".cell").forEach((cell) => {
+        const ta = cell.querySelector("textarea"),
+          pre = cell.querySelector("pre"),
+          ed = cell.querySelector(".ed");
+        cell.dataset.orig = ta.value;
+        const atual = () => {
+          pre.innerHTML = hl(ta.value);
+          ajustaAltura(ed);
+        };
+        ta.addEventListener("input", atual);
+        ta.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.shiftKey) && e.key === "Enter") {
+            e.preventDefault();
+            executar(cell);
+            return;
+          }
+          if (e.key === "Escape") {
+            ta.blur();
+            return;
+          }
+          if (e.key === "Tab") {
+            e.preventDefault();
+            document.execCommand("insertText", false, "    ");
+            return;
+          }
+          if (e.key === "Enter") {
+            const v = ta.value,
+              p = ta.selectionStart;
+            const ini = v.lastIndexOf("\n", p - 1) + 1;
+            const lin = v.slice(ini, p);
+            let ind = (lin.match(/^ */) || [""])[0];
+            if (/:\s*$/.test(lin)) ind += "    ";
+            e.preventDefault();
+            document.execCommand("insertText", false, "\n" + ind);
+          }
+        });
+        cell.querySelector(".run").addEventListener("click", () => executar(cell));
+        cell.querySelector(".reset").addEventListener("click", () => {
+          ta.value = cell.dataset.orig;
+          atual();
+          cell.querySelector(".out").classList.remove("on");
+        });
+        atual();
+      });
+      window.addEventListener("load", () =>
+        document.querySelectorAll(".cell .ed").forEach(ajustaAltura),
+      );
+      if (document.fonts && document.fonts.ready)
+        document.fonts.ready.then(() =>
+          document.querySelectorAll(".cell .ed").forEach(ajustaAltura),
+        );
+
+      /* ---------- navegação ---------- */
+      const slides = [...document.querySelectorAll(".slide")];
+      let cur = 0;
+      function ir(n) {
+        cur = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach((s, i) => s.classList.toggle("on", i === cur));
+        document.querySelectorAll(".slide.on .cell .ed").forEach(ajustaAltura);
+        try {
+          history.replaceState(null, "", "#" + (cur + 1));
+        } catch (e) {}
+        atualizaNotas();
+      }
+      function proximo() {
+        ir(cur + 1);
+      }
+      function anterior() {
+        ir(cur - 1);
+      }
+      function executarSlide() {
+        const cs = [...slides[cur].querySelectorAll(".cell")];
+        (async () => {
+          for (const c of cs) await executar(c);
+        })();
+      }
+      addEventListener("keydown", (e) => {
+        const t = e.target;
+        if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT")) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        switch (e.key) {
+          case "ArrowRight":
+          case "PageDown":
+          case " ":
+          case "Enter":
+            e.preventDefault();
+            proximo();
+            break;
+          case "ArrowLeft":
+          case "PageUp":
+          case "Backspace":
+            e.preventDefault();
+            anterior();
+            break;
+          case "Home":
+            ir(0);
+            break;
+          case "End":
+            ir(slides.length - 1);
+            break;
+          case "r":
+          case "R":
+            executarSlide();
+            break;
+          case "s":
+          case "S":
+            abrirNotas();
+            break;
+          case "f":
+          case "F":
+            if (document.fullscreenElement) document.exitFullscreen();
+            else
+              document.documentElement.requestFullscreen &&
+                document.documentElement.requestFullscreen();
+            break;
+        }
+      });
+
+      /* ---------- janela de notas do apresentador ---------- */
+      let nw = null,
+        t0 = 0,
+        timer = null;
+      function abrirNotas() {
+        nw = window.open("", "notas_aula", "width=900,height=720");
+        if (!nw) {
+          return;
+        }
+        nw.document.open();
+        nw.document.write(`<!doctype html><meta charset="utf-8"><title>Notas do apresentador</title>
+<style>body{margin:0;background:#111;color:#eee;font:22px/1.45 "Segoe UI",Arial,sans-serif;padding:22px 28px}
+h2{margin:0 0 6px;color:#00F5FD;font-size:30px}.m{color:#8A8F98;font-size:18px;margin-bottom:14px}
+.f{font-size:26px;margin:14px 0}.p{color:#FFCC00;font-size:24px;margin:10px 0}.n{color:#8A8F98;margin-top:22px;font-size:20px}
+.t{position:fixed;right:24px;top:16px;font:600 28px monospace;color:#97FF00}</style>
+<div class="t" id="t">00:00</div><div id="r"></div>`);
+        nw.document.close();
+        t0 = Date.now();
+        clearInterval(timer);
+        timer = setInterval(() => {
+          if (!nw || nw.closed) {
+            clearInterval(timer);
+            return;
+          }
+          const s = Math.floor((Date.now() - t0) / 1000);
+          nw.document.getElementById("t").textContent =
+            String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+        }, 1000);
+        atualizaNotas();
+      }
+      function atualizaNotas() {
+        if (!nw || nw.closed) return;
+        const d = NOTAS[cur],
+          prox = NOTAS[cur + 1];
+        const h = (x) => esc(x || "");
+        nw.document.getElementById("r").innerHTML =
+          `<div class="m">Slide ${cur + 1} / ${NOTAS.length} · Bloco: ${h(d.bloco)} (previsto ${d.min} min)</div>
+    <h2>${h(d.titulo)}</h2>
+    <div class="f">${h(d.fala)}</div>
+    ${d.pergunta ? `<div class="p">❓ ${h(d.pergunta)}</div>` : ""}
+    <div class="n">Próximo: ${prox ? h(prox.titulo) : "—"}</div>`;
+      }
+
+      /* ---------- início ---------- */
+      // Dentro de outra página (iframe), o Python só carrega na primeira execução.
+      let iniciado = false;
+      function garanteWorker() {
+        if (!iniciado) {
+          iniciado = true;
+          novoWorker();
+        }
+      }
+      if (window.self === window.top) garanteWorker();
+      else status("", "● Python: carrega ao executar");
+      const h0 = parseInt((location.hash || "").slice(1), 10);
+      ir(isNaN(h0) ? 0 : h0 - 1);
+    </script>
+  </body>
+</html>

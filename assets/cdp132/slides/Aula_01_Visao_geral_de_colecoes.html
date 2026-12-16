@@ -1,0 +1,2286 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CDP 132 - Aula 01 - Visão geral de coleções</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #07090c;
+        --surface: #0d1117;
+        --hair: rgba(255, 255, 255, 0.11);
+        --tcyan: #00f5fd;
+        --tyellow: #ffcc00;
+        --tgreen: #97ff00;
+        --torange: #ff8200;
+        --tred: #ff3131;
+        --twater: #00efb5;
+        --tgray: #ffffff;
+        --ttext: #ffffff;
+        --kw: #2bd1d8;
+        --cyanline: rgba(0, 245, 253, 0.38);
+        --sans: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+        --mono:
+          "IBM Plex Mono", "JetBrains Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono",
+          monospace;
+        --r: 10px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+      }
+      body {
+        font-family: var(--sans);
+        color: var(--ttext);
+        -webkit-font-smoothing: antialiased;
+      }
+      #stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1024px;
+        height: 768px;
+        background: var(--ink);
+        transform-origin: center center;
+        overflow: hidden;
+      }
+      .slide {
+        display: none;
+        position: absolute;
+        inset: 0;
+        padding: 30px 52px 58px 52px;
+        --bc: var(--tcyan);
+        isolation: isolate;
+        overflow: hidden;
+      }
+      /* fundo: grade de pontos que some para baixo e brilho da cor do bloco no canto */
+      .slide::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.13) 1.3px, transparent 1.6px) 0
+          0/34px 34px;
+        -webkit-mask-image: linear-gradient(
+          160deg,
+          #000 0%,
+          rgba(0, 0, 0, 0.55) 38%,
+          transparent 78%
+        );
+        mask-image: linear-gradient(160deg, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 78%);
+      }
+      .slide::after {
+        content: "";
+        position: absolute;
+        right: -220px;
+        top: -260px;
+        width: 760px;
+        height: 760px;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(
+          circle,
+          color-mix(in srgb, var(--bc) 24%, transparent) 0%,
+          color-mix(in srgb, var(--bc) 8%, transparent) 42%,
+          transparent 68%
+        );
+      }
+      .slide.on {
+        display: block;
+      }
+      .b-cyan {
+        --bc: var(--tcyan);
+      }
+      .b-orange {
+        --bc: var(--torange);
+      }
+      .b-green {
+        --bc: var(--tgreen);
+      }
+      .b-yellow {
+        --bc: var(--tyellow);
+      }
+      .b-water {
+        --bc: var(--twater);
+      }
+      h1.t {
+        margin: 0;
+        font-size: 46px;
+        line-height: 1.12;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: -0.015em;
+        padding-bottom: 14px;
+        position: relative;
+      }
+      h1.t::before {
+        content: ">>>";
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 0.72em;
+        color: var(--bc);
+        margin-right: 0.5em;
+        letter-spacing: -0.04em;
+      }
+      h1.t::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          var(--bc) 0,
+          var(--bc) 96px,
+          var(--hair) 96px,
+          transparent 100%
+        );
+      }
+      p.lead {
+        margin: 16px 0 26px 0;
+        font-size: 30px;
+        line-height: 1.3;
+        color: #fff;
+      }
+      code,
+      .m {
+        font-family: var(--mono);
+      }
+      em {
+        color: var(--torange);
+        font-style: normal;
+      }
+
+      /* rodapé: bloco atual e progresso */
+      .foot {
+        position: absolute;
+        left: 52px;
+        right: 52px;
+        bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 22px;
+        color: #fff;
+      }
+      .prog {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 4px;
+        background: var(--bc);
+      }
+
+      /* listas */
+      ul.it {
+        list-style: none;
+        margin: 6px 0 0 0;
+        padding: 0;
+      }
+      ul.it li {
+        position: relative;
+        padding-left: 38px;
+        margin: 0 0 30px 0;
+        font-size: 34px;
+        line-height: 1.28;
+      }
+      ul.it li::before {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 0.5em;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--torange);
+      }
+      ul.it.g li {
+        font-size: 40px;
+        margin-bottom: 32px;
+      }
+      ul.it.g li::before {
+        top: 0.52em;
+        width: 14px;
+        height: 14px;
+      }
+      ul.it code {
+        font-size: 0.84em;
+        color: #ffd84a;
+        background: rgba(255, 204, 0, 0.1);
+        border-radius: 7px;
+        padding: 1px 9px;
+      }
+
+      /* capa e divisores */
+      .capa,
+      .div {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100%;
+        padding-bottom: 20px;
+        position: relative;
+      }
+      .pr {
+        font-family: var(--mono);
+        color: var(--bc);
+        font-size: 34px;
+        margin-bottom: 26px;
+      }
+      .capa .l1 {
+        font-size: 34px;
+        color: var(--ttext);
+        margin-bottom: 4px;
+      }
+      .capa .l2 {
+        font-size: 30px;
+        color: var(--tgray);
+        margin-bottom: 54px;
+      }
+      .capa .tt {
+        font-size: 72px;
+        font-weight: 700;
+        color: var(--tyellow);
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+        margin-bottom: 26px;
+        position: relative;
+      }
+      .bar {
+        width: 120px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--bc);
+        margin-bottom: 26px;
+      }
+      .capa .st {
+        font-size: 32px;
+        color: var(--ttext);
+        max-width: 760px;
+        line-height: 1.3;
+      }
+      .capa .dica {
+        position: absolute;
+        left: 0;
+        bottom: 6px;
+        font-size: 24px;
+        color: var(--tgray);
+      }
+      .capa .ghost {
+        position: absolute;
+        right: -30px;
+        top: 6%;
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 330px;
+        line-height: 1;
+        letter-spacing: -0.06em;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--bc);
+        opacity: 0.3;
+      }
+      .div .tt {
+        font-size: 68px;
+        font-weight: 700;
+        color: var(--tyellow);
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+        margin-bottom: 22px;
+        max-width: 700px;
+        position: relative;
+      }
+      .div .st {
+        font-size: 34px;
+        color: #fff;
+        position: relative;
+      }
+      .div .big {
+        position: absolute;
+        right: -8px;
+        top: 50%;
+        transform: translateY(-54%);
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 430px;
+        line-height: 1;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--bc);
+        opacity: 0.34;
+      }
+      .capa::before,
+      .div::before {
+        content: "";
+        position: absolute;
+        left: -52px;
+        top: 50%;
+        width: 6px;
+        height: 46%;
+        transform: translateY(-50%);
+        background: var(--bc);
+      }
+
+      /* linhas de lista com marcador de cor (roteiro / próximos passos) */
+      .rl {
+        border-left: 6px solid var(--c);
+        padding: 4px 0 5px 24px;
+        margin: 0 0 22px 0;
+      }
+      .rl .a {
+        font-size: 32px;
+        font-weight: 600;
+        color: var(--c);
+        line-height: 1.2;
+      }
+      .rl .b {
+        font-size: 27px;
+        color: var(--ttext);
+        line-height: 1.3;
+        margin-top: 6px;
+      }
+      .c-cyan {
+        --c: var(--tcyan);
+      }
+      .c-orange {
+        --c: var(--torange);
+      }
+      .c-green {
+        --c: var(--tgreen);
+      }
+      .c-yellow {
+        --c: var(--tyellow);
+      }
+      .c-water {
+        --c: var(--twater);
+      }
+
+      /* diagrama */
+      .dg {
+        position: relative;
+        height: 470px;
+        margin-top: 6px;
+      }
+      .dg svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .bx {
+        position: absolute;
+        border: 2px solid var(--c);
+        border-radius: var(--r);
+        background: var(--surface);
+        padding: 14px 20px;
+        text-align: center;
+      }
+      .bx .a {
+        font-size: 38px;
+        font-weight: 600;
+        color: var(--c);
+      }
+      .bx .b {
+        font-size: 34px;
+        font-family: var(--mono);
+        color: var(--tyellow);
+        line-height: 1.35;
+      }
+      .bx .s {
+        font-size: 31px;
+        color: var(--ttext);
+        margin-top: 4px;
+      }
+      .legenda {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 6px;
+        text-align: center;
+        font-size: 34px;
+        color: var(--tgray);
+      }
+
+      /* tabela */
+      table.tb {
+        border-collapse: collapse;
+        margin-top: 4px;
+        width: 100%;
+      }
+      table.tb td {
+        font-family: var(--mono);
+        font-size: 31px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--hair);
+      }
+      table.tb td:first-child {
+        color: var(--ttext);
+        width: 46%;
+      }
+      table.tb td:last-child {
+        color: var(--tyellow);
+      }
+      table.tb td.sep {
+        color: var(--tcyan);
+        width: 6%;
+        text-align: center;
+      }
+
+      /* células de código no estilo notebook */
+      .cell {
+        margin: 0 0 14px 0;
+      }
+      .win {
+        background: var(--surface);
+        border: 1px solid var(--hair);
+        border-radius: var(--r);
+        overflow: hidden;
+      }
+      .win:focus-within {
+        border-color: var(--cyanline);
+      }
+      .wh {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 5px 12px 5px 16px;
+        border-bottom: 1px solid var(--hair);
+      }
+      .wh .lb {
+        font-size: 22px;
+        color: var(--tgray);
+        margin-right: auto;
+      }
+      .wh .hint {
+        font-size: 22px;
+        margin-right: 14px;
+        color: var(--tgray);
+      }
+      .wh button {
+        font-family: var(--sans);
+        font-size: 22px;
+        border-radius: 999px;
+        padding: 4px 18px;
+        cursor: pointer;
+        line-height: 1.3;
+      }
+      .wh .reset {
+        background: transparent;
+        border: 1px solid var(--hair);
+        color: var(--tgray);
+      }
+      .wh .reset:hover {
+        color: var(--ttext);
+        border-color: var(--tgray);
+      }
+      .wh .run {
+        background: var(--tcyan);
+        border: 1px solid var(--tcyan);
+        color: #021014;
+        font-weight: 600;
+      }
+      .wh .run:hover {
+        filter: brightness(1.12);
+      }
+      .wh button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .ed {
+        position: relative;
+      }
+      .ed pre,
+      .ed textarea {
+        margin: 0;
+        padding: 5px 16px;
+        font-family: var(--mono);
+        font-size: var(--fs, 24px);
+        line-height: calc(var(--fs, 24px) * 1.24);
+        tab-size: 4;
+        white-space: pre;
+        border: 0;
+        letter-spacing: 0;
+      }
+      .ed pre {
+        pointer-events: none;
+        color: var(--ttext);
+        overflow: hidden;
+      }
+      .ed textarea {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        color: transparent;
+        caret-color: #fff;
+        resize: none;
+        outline: none;
+        overflow: hidden;
+      }
+      .ed textarea::selection {
+        background: rgba(0, 245, 253, 0.35);
+        color: transparent;
+      }
+      .k {
+        color: var(--kw);
+      }
+      .s1 {
+        color: var(--tcyan);
+      }
+      .b1 {
+        color: var(--tyellow);
+      }
+      .hstr {
+        color: var(--torange);
+      }
+      .cm {
+        color: #fff;
+        font-style: normal;
+      }
+      .out {
+        display: none;
+        position: relative;
+        margin: 6px 0 0 0;
+        padding: 7px 16px 8px 18px;
+        background: var(--surface);
+        border: 0;
+        border-left: 4px solid var(--tgreen);
+        border-radius: 0 var(--r) var(--r) 0;
+        font-family: var(--mono);
+        font-size: min(var(--fs, 24px), 25px);
+        line-height: 1.28;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--tgreen);
+        max-height: 260px;
+        overflow: auto;
+      }
+      .out.on {
+        display: block;
+      }
+      .out.erro {
+        border-left-color: var(--tred);
+      }
+      .out::before {
+        content: "saída";
+        position: absolute;
+        right: 12px;
+        top: 3px;
+        font-family: var(--sans);
+        font-size: 22px;
+        color: #fff;
+      }
+      .out .e {
+        color: #ff5a5a;
+        display: block;
+      }
+      .out .w {
+        color: var(--tgray);
+      }
+
+      /* código só leitura e terminal */
+      .ro {
+        background: var(--surface);
+        border: 1px solid var(--hair);
+        border-radius: var(--r);
+        padding: 8px 16px;
+        margin: 0 0 10px 0;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 28px;
+        white-space: pre;
+      }
+      .term {
+        background: var(--surface);
+        border-left: 4px solid var(--tgreen);
+        border-radius: 0 var(--r) var(--r) 0;
+        padding: 6px 16px;
+        margin: 0 0 8px 0;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 29px;
+        white-space: pre;
+        color: var(--tgreen);
+      }
+      .term .p {
+        color: var(--tcyan);
+      }
+      .row2 {
+        display: flex;
+        gap: 16px;
+      }
+      .row2 > div {
+        flex: 1;
+      }
+
+      #status {
+        position: fixed;
+        right: 10px;
+        top: 8px;
+        font: 500 20px var(--sans);
+        color: #fff;
+        z-index: 9;
+        background: rgba(0, 0, 0, 0.65);
+        padding: 3px 11px;
+        border-radius: 999px;
+        cursor: default;
+        user-select: none;
+      }
+      #status.ok {
+        color: var(--tgreen);
+      }
+      #status.err {
+        color: var(--tred);
+      }
+      #status.run {
+        color: var(--tyellow);
+        cursor: pointer;
+      }
+      #status.hide {
+        opacity: 0;
+        transition: opacity 1.5s;
+      }
+
+      /* figuras: memória contígua e passos de inserção/remoção */
+      .mem {
+        display: grid;
+        grid-template-columns: 270px 210px 130px;
+        margin: 10px auto 0 auto;
+        width: max-content;
+      }
+      .mem .mh {
+        font-size: 26px;
+        color: #fff;
+        padding: 0 10px 16px 10px;
+      }
+      .mem .ad {
+        font: 500 30px var(--mono);
+        color: var(--tyellow);
+        height: 62px;
+        display: flex;
+        align-items: center;
+        padding-left: 10px;
+      }
+      .mem .cl {
+        height: 62px;
+        margin-top: -2px;
+        border: 2px solid var(--bc);
+        background: var(--surface);
+      }
+      .mem .ix {
+        font: 500 30px var(--mono);
+        height: 62px;
+        display: flex;
+        align-items: center;
+        padding-left: 46px;
+        color: var(--ttext);
+      }
+      .mem .hl {
+        background: color-mix(in srgb, var(--bc) 30%, transparent);
+      }
+      .nota {
+        font-size: 26px;
+        color: #fff;
+        text-align: center;
+        margin-top: 30px;
+      }
+      .stp {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .stp .col {
+        width: 128px;
+      }
+      .stp .lb2 {
+        font-size: 24px;
+        color: #fff;
+        text-align: center;
+        margin-top: 22px;
+        min-height: 56px;
+        line-height: 1.15;
+      }
+      .stp .sx {
+        height: 56px;
+        margin-top: -2px;
+        border: 2px solid #2a3140;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 30px var(--mono);
+        color: var(--ttext);
+      }
+      .stp .sx.n {
+        color: var(--tgreen);
+        border-color: var(--tgreen);
+      }
+      .stp .sx.v {
+        color: #fff;
+      }
+      .stp .ar {
+        font: 500 34px var(--mono);
+        color: var(--tgray);
+        align-self: center;
+        margin-top: -50px;
+      }
+      ul.it:not(.g) li {
+        margin-bottom: 22px;
+      }
+      p.lead + .cell {
+        margin-top: -20px;
+      }
+      ul.it.g li {
+        margin-bottom: 26px;
+      }
+      .hz {
+        display: flex;
+        justify-content: center;
+        gap: 0;
+        margin: 30px 0 0 0;
+      }
+      .hw {
+        text-align: center;
+      }
+      .hc {
+        min-width: 96px;
+        height: 68px;
+        margin-left: -2px;
+        border: 2px solid #2a3140;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 30px var(--mono);
+        color: #fff;
+        padding: 0 12px;
+      }
+      .hc.n {
+        border-color: var(--tgreen);
+        color: var(--tgreen);
+      }
+      .hi {
+        font: 500 26px var(--mono);
+        color: #fff;
+        margin-top: 12px;
+      }
+      .cap {
+        font-size: 28px;
+        color: #fff;
+        text-align: center;
+        margin-top: 26px;
+      }
+      svg.fig {
+        display: block;
+        margin: 10px auto 0 auto;
+        width: 100%;
+        max-height: 430px;
+      }
+      svg.fig .nd circle {
+        fill: #0e1116;
+        stroke: var(--bc);
+        stroke-width: 3.5;
+      }
+      svg.fig .nd text {
+        fill: #fff;
+        font: 500 28px var(--mono);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      svg.fig line {
+        stroke: #fff;
+        stroke-width: 3;
+        opacity: 0.65;
+      }
+      svg.fig .rt {
+        fill: #fff;
+        font: 500 26px var(--sans);
+        text-anchor: middle;
+      }
+      .fx {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-top: 12px;
+      }
+      .fx .rt3 {
+        font-size: 28px;
+        width: 250px;
+        flex: none;
+      }
+      .fx .hz {
+        margin: 0;
+        justify-content: flex-start;
+      }
+      .fx .hc {
+        min-width: 62px;
+        height: 54px;
+        font-size: 28px;
+      }
+      .fx .hi {
+        display: none;
+      }
+      .fy .hz {
+        margin: 34px 0 0 0;
+        justify-content: center;
+      }
+      .fy .hc {
+        min-width: 70px;
+        height: 60px;
+        font-size: 28px;
+      }
+      .out {
+        max-height: 330px;
+      }
+      svg.ll {
+        display: block;
+        margin: 12px auto 0 auto;
+        width: 100%;
+      }
+      svg.ll rect {
+        fill: #0e1116;
+        stroke: var(--bc);
+        stroke-width: 3;
+      }
+      svg.ll rect.v {
+        fill: rgba(151, 255, 0, 0.16);
+        stroke: var(--tgreen);
+      }
+      svg.ll text {
+        fill: #fff;
+        font: 500 26px var(--mono);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      svg.ll .lk {
+        fill: var(--torange);
+        stroke: none;
+      }
+      svg.ll path,
+      svg.ll line {
+        stroke: #fff;
+        stroke-width: 3;
+        fill: none;
+      }
+      svg.ll .tg {
+        fill: var(--tyellow);
+        font: 500 26px var(--sans);
+      }
+      table.tb th {
+        font: 600 28px var(--sans);
+        color: #fff;
+        text-align: left;
+        padding: 8px 14px;
+        border-bottom: 3px solid var(--bc);
+      }
+      table.tb.sm td {
+        font-size: 25px;
+        padding: 5px 12px;
+      }
+      table.tb.sm td:first-child {
+        width: 36%;
+      }
+      table.tb.sm td:nth-child(2) {
+        color: var(--ttext);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="status">● Python: carregando…</div>
+    <div id="stage">
+      <section class="slide b-cyan" data-n="1">
+        <div class="capa">
+          <div class="ghost">&gt;&gt;&gt;</div>
+          <div class="pr">&gt;&gt;&gt; # CDP 132</div>
+          <div class="l1">Programação e Estrutura de Dados I</div>
+          <div class="l2">Aula 1 · em Python</div>
+          <div class="tt">Visão geral<br />de coleções</div>
+          <div class="bar"></div>
+          <div class="st">O que é uma coleção, como classificá-la e o que fazemos com ela</div>
+          <div class="dica">Setas avançam. R executa o código. S abre as notas. F tela cheia.</div>
+        </div>
+      </section>
+      <section class="slide b-cyan" data-n="2">
+        <h1 class="t">Roteiro</h1>
+        <p class="lead">Quatro partes.</p>
+        <div class="rl c-cyan">
+          <div class="a">O que é uma coleção</div>
+          <div class="b">definição e tipos que já conhecemos</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">Classificação</div>
+          <div class="b">linear, hierárquica, grafo, não ordenada e ordenada</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Operações fundamentais</div>
+          <div class="b">len, in, for, str, ==, concatenar, converter</div>
+        </div>
+        <div class="rl c-green">
+          <div class="a">Cópias e funções</div>
+          <div class="b">clonar, cópia superficial e profunda, sum, map, filter</div>
+        </div>
+        <div class="foot"><span>Abertura</span><span>2 / 35</span></div>
+        <div class="prog" style="width: 5.7%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="3">
+        <div class="div">
+          <div class="big">1</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 1</div>
+          <div class="tt">O que é uma coleção</div>
+          <div class="bar"></div>
+          <div class="st">Definição e tipos</div>
+        </div>
+      </section>
+      <section class="slide b-cyan" data-n="4">
+        <h1 class="t">O que é uma coleção</h1>
+        <p class="lead">Uma estrutura que agrupa vários itens sob um único nome.</p>
+        <ul class="it g">
+          <li>Os itens são chamados de <b>elementos</b></li>
+          <li>Pode guardar números, textos ou outros objetos</li>
+          <li>Cada tipo define como acessar, inserir e remover</li>
+          <li>Escolher bem a coleção muda o custo do programa</li>
+        </ul>
+        <div class="foot"><span>O que é uma coleção</span><span>4 / 35</span></div>
+        <div class="prog" style="width: 11.4%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="5">
+        <h1 class="t">Tipos que já conhecemos</h1>
+        <p class="lead">Todos eles vieram prontos com o Python.</p>
+        <div class="rl c-cyan">
+          <div class="a">str</div>
+          <div class="b">sequência de caracteres</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">list e tuple</div>
+          <div class="b">sequências de itens, mutável e imutável</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">set</div>
+          <div class="b">conjunto sem repetição</div>
+        </div>
+        <div class="rl c-green">
+          <div class="a">dict</div>
+          <div class="b">pares chave-valor</div>
+        </div>
+        <div class="foot"><span>O que é uma coleção</span><span>5 / 35</span></div>
+        <div class="prog" style="width: 14.3%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="6">
+        <h1 class="t">Outros tipos de coleção</h1>
+        <p class="lead">Não vêm prontos, mas aparecem ao longo do curso.</p>
+        <ul class="it">
+          <li>Pilhas e filas</li>
+          <li>Filas de prioridade</li>
+          <li>Árvores</li>
+          <li>Grafos</li>
+          <li>Sacos (bags)</li>
+        </ul>
+        <div class="foot"><span>O que é uma coleção</span><span>6 / 35</span></div>
+        <div class="prog" style="width: 17.1%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="7">
+        <h1 class="t">Coleção heterogênea</h1>
+        <p class="lead">Os itens podem ter tipos diferentes.</p>
+        <div class="cell" data-grupo="col" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="3" wrap="off">
+itens = [10, "Ana", 3.5, True, [1, 2]]
+for item in itens:
+    print(type(item).__name__, item)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>O que é uma coleção</span><span>7 / 35</span></div>
+        <div class="prog" style="width: 20%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="8">
+        <h1 class="t">Homogênea ou heterogênea</h1>
+        <p class="lead">Dois critérios para descrever uma coleção.</p>
+        <ul class="it g">
+          <li><b>Homogênea</b>: todos os itens têm o mesmo tipo</li>
+          <li><b>Heterogênea</b>: tipos diferentes juntos</li>
+          <li><b>Dinâmica</b>: pode crescer e encolher</li>
+          <li><b>Estática</b>: tamanho fixo desde a criação</li>
+        </ul>
+        <div class="foot"><span>O que é uma coleção</span><span>8 / 35</span></div>
+        <div class="prog" style="width: 22.9%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="9">
+        <h1 class="t">Dinâmica ou estática</h1>
+        <p class="lead">A lista cresce. A tupla não.</p>
+        <div class="cell" data-grupo="col" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="6" wrap="off">
+lista = [1, 2, 3]
+lista.append(4)
+print(lista)
+
+tupla = (1, 2, 3)
+tupla.append(4)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>O que é uma coleção</span><span>9 / 35</span></div>
+        <div class="prog" style="width: 25.7%"></div>
+      </section>
+      <section class="slide b-orange" data-n="10">
+        <div class="div">
+          <div class="big">2</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 2</div>
+          <div class="tt">Classificação</div>
+          <div class="bar"></div>
+          <div class="st">Como os itens se organizam</div>
+        </div>
+      </section>
+      <section class="slide b-orange" data-n="11">
+        <h1 class="t">Cinco categorias</h1>
+        <p class="lead">A organização dos itens define a categoria.</p>
+        <div class="rl c-cyan">
+          <div class="a">Linear</div>
+          <div class="b">um item depois do outro</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">Hierárquica</div>
+          <div class="b">pai e filhos, como uma árvore</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Grafo</div>
+          <div class="b">itens ligados livremente</div>
+        </div>
+        <div class="rl c-green">
+          <div class="a">Não ordenada</div>
+          <div class="b">sem posição, como um saco</div>
+        </div>
+        <div class="rl c-water">
+          <div class="a">Ordenada</div>
+          <div class="b">itens em ordem de valor</div>
+        </div>
+        <div class="foot"><span>Classificação</span><span>11 / 35</span></div>
+        <div class="prog" style="width: 31.4%"></div>
+      </section>
+      <section class="slide b-orange" data-n="12">
+        <h1 class="t">Coleção linear</h1>
+        <p class="lead">Cada item tem um antecessor e um sucessor, menos as pontas.</p>
+        <div class="hz">
+          <div class="hw">
+            <div class="hc">D1</div>
+            <div class="hi">0</div>
+          </div>
+          <div class="hw">
+            <div class="hc">D2</div>
+            <div class="hi">1</div>
+          </div>
+          <div class="hw">
+            <div class="hc">D3</div>
+            <div class="hi">2</div>
+          </div>
+          <div class="hw">
+            <div class="hc">D4</div>
+            <div class="hi">3</div>
+          </div>
+          <div class="hw">
+            <div class="hc">D5</div>
+            <div class="hi">4</div>
+          </div>
+          <div class="hw">
+            <div class="hc">D6</div>
+            <div class="hi">5</div>
+          </div>
+        </div>
+        <div class="cap">Exemplos: lista, tupla, string, pilha, fila</div>
+        <div class="foot"><span>Classificação</span><span>12 / 35</span></div>
+        <div class="prog" style="width: 34.3%"></div>
+      </section>
+      <section class="slide b-orange" data-n="13">
+        <h1 class="t">Coleção hierárquica</h1>
+        <p class="lead">Cada item tem um pai e pode ter vários filhos.</p>
+        <svg class="fig" viewBox="0 0 920 340">
+          <line x1="460" y1="60" x2="260" y2="170" />
+          <line x1="460" y1="60" x2="660" y2="170" />
+          <line x1="260" y1="170" x2="160" y2="290" />
+          <line x1="660" y1="170" x2="560" y2="290" />
+          <line x1="660" y1="170" x2="760" y2="290" />
+          <g class="nd">
+            <circle cx="460" cy="60" r="36" />
+            <text x="460" y="60">D1</text>
+          </g>
+          <g class="nd">
+            <circle cx="260" cy="170" r="36" />
+            <text x="260" y="170">D2</text>
+          </g>
+          <g class="nd">
+            <circle cx="660" cy="170" r="36" />
+            <text x="660" y="170">D3</text>
+          </g>
+          <g class="nd">
+            <circle cx="160" cy="290" r="36" />
+            <text x="160" y="290">D4</text>
+          </g>
+          <g class="nd">
+            <circle cx="560" cy="290" r="36" />
+            <text x="560" y="290">D5</text>
+          </g>
+          <g class="nd">
+            <circle cx="760" cy="290" r="36" />
+            <text x="760" y="290">D6</text>
+          </g>
+        </svg>
+        <div class="foot"><span>Classificação</span><span>13 / 35</span></div>
+        <div class="prog" style="width: 37.1%"></div>
+      </section>
+      <section class="slide b-orange" data-n="14">
+        <h1 class="t">Coleção em grafo</h1>
+        <p class="lead">Qualquer item pode se ligar a qualquer outro.</p>
+        <svg class="fig" viewBox="0 0 920 350">
+          <line x1="460" y1="50" x2="460" y2="180" />
+          <line x1="180" y1="130" x2="460" y2="180" />
+          <line x1="760" y1="130" x2="460" y2="180" />
+          <line x1="260" y1="300" x2="460" y2="180" />
+          <line x1="680" y1="300" x2="460" y2="180" />
+          <line x1="460" y1="50" x2="180" y2="130" />
+          <line x1="260" y1="300" x2="680" y2="300" />
+          <g class="nd">
+            <circle cx="460" cy="50" r="36" />
+            <text x="460" y="50">D1</text>
+          </g>
+          <g class="nd">
+            <circle cx="180" cy="130" r="36" />
+            <text x="180" y="130">D2</text>
+          </g>
+          <g class="nd">
+            <circle cx="460" cy="180" r="36" />
+            <text x="460" y="180">D3</text>
+          </g>
+          <g class="nd">
+            <circle cx="760" cy="130" r="36" />
+            <text x="760" y="130">D4</text>
+          </g>
+          <g class="nd">
+            <circle cx="260" cy="300" r="36" />
+            <text x="260" y="300">D5</text>
+          </g>
+          <g class="nd">
+            <circle cx="680" cy="300" r="36" />
+            <text x="680" y="300">D6</text>
+          </g>
+        </svg>
+        <div class="foot"><span>Classificação</span><span>14 / 35</span></div>
+        <div class="prog" style="width: 40%"></div>
+      </section>
+      <section class="slide b-orange" data-n="15">
+        <h1 class="t">Coleção não ordenada</h1>
+        <p class="lead">Os itens não têm posição. Só importa se estão ou não na coleção.</p>
+        <div class="cap" style="font-size: 44px; margin-top: 70px; line-height: 1.7">
+          D3 &nbsp; D1 &nbsp; D6<br />D5 &nbsp; D2 &nbsp; D4
+        </div>
+        <div class="cap">Exemplos: set, dict (como saco de chaves), bag</div>
+        <div class="foot"><span>Classificação</span><span>15 / 35</span></div>
+        <div class="prog" style="width: 42.9%"></div>
+      </section>
+      <section class="slide b-orange" data-n="16">
+        <h1 class="t">Conjunto não tem índice</h1>
+        <p class="lead">Pedir a posição de um item do conjunto é erro.</p>
+        <div class="cell" data-grupo="col" style="--fs: 30px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="3" wrap="off">
+conjunto = {"D1", "D2", "D3"}
+print("D2" in conjunto)
+print(conjunto[0])</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Classificação</span><span>16 / 35</span></div>
+        <div class="prog" style="width: 45.7%"></div>
+      </section>
+      <section class="slide b-orange" data-n="17">
+        <h1 class="t">Duas ideias de ordem</h1>
+        <p class="lead">A palavra ordem tem dois sentidos.</p>
+        <ul class="it g">
+          <li><b>Posicional</b>: o item tem uma posição (lista, tupla)</li>
+          <li><b>Por valor</b>: os itens estão em ordem crescente ou decrescente</li>
+          <li>Não ordenada quer dizer <b>sem posição</b></li>
+          <li>Não quer dizer o oposto de ordenada por valor</li>
+        </ul>
+        <div class="foot"><span>Classificação</span><span>17 / 35</span></div>
+        <div class="prog" style="width: 48.6%"></div>
+      </section>
+      <section class="slide b-orange" data-n="18">
+        <h1 class="t">Ordenada por valor</h1>
+        <p class="lead">O sorted devolve uma lista com os itens em ordem natural.</p>
+        <div class="cell" data-grupo="col" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="3" wrap="off">
+conjunto = {30, 10, 20}
+print(sorted(conjunto))
+print(sorted(["Pedro", "Ana", "Bia"]))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Classificação</span><span>18 / 35</span></div>
+        <div class="prog" style="width: 51.4%"></div>
+      </section>
+      <section class="slide b-orange" data-n="19">
+        <h1 class="t">Resumo da classificação</h1>
+        <p class="lead">Exemplos de cada categoria.</p>
+        <div class="rl c-cyan">
+          <div class="a">Linear</div>
+          <div class="b">list, tuple, str, pilha, fila</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">Hierárquica</div>
+          <div class="b">árvores</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Grafo</div>
+          <div class="b">redes e mapas</div>
+        </div>
+        <div class="rl c-green">
+          <div class="a">Não ordenada</div>
+          <div class="b">set, bag</div>
+        </div>
+        <div class="rl c-water">
+          <div class="a">Ordenada</div>
+          <div class="b">sorted, fila de prioridade</div>
+        </div>
+        <div class="foot"><span>Classificação</span><span>19 / 35</span></div>
+        <div class="prog" style="width: 54.3%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="20">
+        <div class="div">
+          <div class="big">3</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 3</div>
+          <div class="tt">Operações fundamentais</div>
+          <div class="bar"></div>
+          <div class="st">O que quase toda coleção faz</div>
+        </div>
+      </section>
+      <section class="slide b-yellow" data-n="21">
+        <h1 class="t">len, in e for</h1>
+        <p class="lead">As três operações mais usadas.</p>
+        <div class="cell" data-grupo="col" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+D = ["D1", "D2", "D3"]
+print(len(D))
+print("D2" in D)
+for item in D:
+    print(item)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Operações fundamentais</span><span>21 / 35</span></div>
+        <div class="prog" style="width: 60%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="22">
+        <h1 class="t">Convertendo em texto</h1>
+        <p class="lead">O str devolve uma representação em texto da coleção.</p>
+        <div class="cell" data-grupo="col" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+D = ["D1", "D2", "D3"]
+texto = str(D)
+print(texto)
+print(type(texto).__name__, len(texto))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Operações fundamentais</span><span>22 / 35</span></div>
+        <div class="prog" style="width: 62.9%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="23">
+        <h1 class="t">Comparando com ==</h1>
+        <p class="lead">Mesmos itens, mesma posição.</p>
+        <div class="cell" data-grupo="col" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="3" wrap="off">
+print([1, 2, 3] == [1, 2, 3])
+print([1, 2, 3] == [3, 2, 1])
+print({1, 2, 3} == {3, 2, 1})</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Operações fundamentais</span><span>23 / 35</span></div>
+        <div class="prog" style="width: 65.7%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="24">
+        <h1 class="t">Concatenando</h1>
+        <p class="lead">Juntar duas coleções em uma nova.</p>
+        <div class="cell" data-grupo="col" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+print([1, 2] + [3, 4])
+print((1, 2) + (3,))
+print("Py" + "thon")
+print({1, 2} | {2, 3})</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Operações fundamentais</span><span>24 / 35</span></div>
+        <div class="prog" style="width: 68.6%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="25">
+        <h1 class="t">Alterando uma lista</h1>
+        <p class="lead">Inserir, remover, substituir e acessar.</p>
+        <div class="cell" data-grupo="col" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="7" wrap="off">
+D = ["D1", "D2", "D3"]
+D.insert(1, "D9")
+print(D)
+D.remove("D1")
+print(D)
+D[0] = "D7"
+print(D, D[1])</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Operações fundamentais</span><span>25 / 35</span></div>
+        <div class="prog" style="width: 71.4%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="26">
+        <h1 class="t">Convertendo entre tipos</h1>
+        <p class="lead">Uma coleção vira outra com o nome do tipo.</p>
+        <div class="cell" data-grupo="col" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+lista = [3, 1, 3, 2]
+print(tuple(lista))
+print(set(lista))
+print(list(range(4)))
+print(list("abc"))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Operações fundamentais</span><span>26 / 35</span></div>
+        <div class="prog" style="width: 74.3%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="27">
+        <h1 class="t">Criando um dicionário</h1>
+        <p class="lead">A partir de uma lista de pares.</p>
+        <div class="cell" data-grupo="col" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+pares = [("D1", 10), ("D2", 20)]
+d = dict(pares)
+print(d)
+print(dict([("D1", 10, 5)]))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Operações fundamentais</span><span>27 / 35</span></div>
+        <div class="prog" style="width: 77.1%"></div>
+      </section>
+      <section class="slide b-green" data-n="28">
+        <div class="div">
+          <div class="big">4</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 4</div>
+          <div class="tt">Cópias e funções</div>
+          <div class="bar"></div>
+          <div class="st">Clonar e processar coleções</div>
+        </div>
+      </section>
+      <section class="slide b-green" data-n="29">
+        <h1 class="t">Clonando uma lista</h1>
+        <p class="lead">Uma cópia tem os mesmos valores, mas é outro objeto.</p>
+        <div class="cell" data-grupo="col" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="6" wrap="off">
+lista1 = [1, 2, 3]
+lista2 = list(lista1)
+print(lista1 == lista2)
+print(lista1 is lista2)
+lista2.append(4)
+print(lista1, lista2)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Cópias e funções</span><span>29 / 35</span></div>
+        <div class="prog" style="width: 82.9%"></div>
+      </section>
+      <section class="slide b-green" data-n="30">
+        <h1 class="t">Cópia superficial</h1>
+        <p class="lead">A cópia de uma lista de listas ainda compartilha as listas de dentro.</p>
+        <div class="cell" data-grupo="col" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+notas = [["Ana", 7], ["Bia", 8]]
+copia = list(notas)
+copia[1][1] = 10
+print(notas)
+print(copia)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Cópias e funções</span><span>30 / 35</span></div>
+        <div class="prog" style="width: 85.7%"></div>
+      </section>
+      <section class="slide b-green" data-n="31">
+        <h1 class="t">Cópia profunda</h1>
+        <p class="lead">Copiamos cada lista de dentro também.</p>
+        <div class="cell" data-grupo="col" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+notas = [["Ana", 7], ["Bia", 8]]
+copia = [list(par) for par in notas]
+copia[1][1] = 10
+print(notas)
+print(copia)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Cópias e funções</span><span>31 / 35</span></div>
+        <div class="prog" style="width: 88.6%"></div>
+      </section>
+      <section class="slide b-green" data-n="32">
+        <h1 class="t">Funções sobre coleções</h1>
+        <p class="lead">Uma função recebe a coleção inteira.</p>
+        <div class="cell" data-grupo="col" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+notas = [7, 9, 4, 8]
+print(sum(notas), max(notas), min(notas))
+print(list(map(lambda n: n * 10, notas)))
+print(list(filter(lambda n: n &gt;= 7, notas)))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Cópias e funções</span><span>32 / 35</span></div>
+        <div class="prog" style="width: 91.4%"></div>
+      </section>
+      <section class="slide b-green" data-n="33">
+        <h1 class="t">reduce</h1>
+        <p class="lead">Combina todos os itens em um único valor.</p>
+        <div class="cell" data-grupo="col" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+from functools import reduce
+notas = [7, 9, 4, 8]
+total = reduce(lambda a, b: a + b, notas)
+print(total)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Cópias e funções</span><span>33 / 35</span></div>
+        <div class="prog" style="width: 94.3%"></div>
+      </section>
+      <section class="slide b-green" data-n="34">
+        <h1 class="t">O que vimos</h1>
+        <p class="lead">O mapa geral das coleções.</p>
+        <div class="rl c-cyan">
+          <div class="a">Definição</div>
+          <div class="b">agrupam elementos sob um nome</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">Classificação</div>
+          <div class="b">linear, hierárquica, grafo, não ordenada, ordenada</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Operações</div>
+          <div class="b">len, in, for, str, ==, +, conversões</div>
+        </div>
+        <div class="rl c-green">
+          <div class="a">Cópias e funções</div>
+          <div class="b">clonar, superficial, profunda, sum, map, filter</div>
+        </div>
+        <div class="foot"><span>Cópias e funções</span><span>34 / 35</span></div>
+        <div class="prog" style="width: 97.1%"></div>
+      </section>
+      <section class="slide b-green" data-n="35">
+        <div class="div">
+          <div class="pr">&gt;&gt;&gt; # fim</div>
+          <div class="tt">Dúvidas?</div>
+          <div class="st">Obrigado pela turma!</div>
+        </div>
+      </section>
+    </div>
+    <script>
+      const BASE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
+      const HELPER = `import sys, io, ast, json, traceback, linecache
+
+_ns = {}
+_n = [0]
+
+def limpar(grupo=None):
+    if grupo is None:
+        _ns.clear()
+    else:
+        _ns.pop(grupo, None)
+
+def rodar(codigo, grupo):
+    ns = _ns.setdefault(grupo, {"__name__": "__main__"})
+    _n[0] += 1
+    nome = f"<celula {_n[0]}>"
+    linecache.cache[nome] = (len(codigo), None, codigo.splitlines(True), nome)
+    buf = io.StringIO()
+    velho = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    erro = ""
+    try:
+        arvore = ast.parse(codigo, nome)
+        ultimo = None
+        if arvore.body and isinstance(arvore.body[-1], ast.Expr):
+            ultimo = ast.Expression(arvore.body.pop().value)
+        exec(compile(arvore, nome, "exec"), ns)
+        if ultimo is not None:
+            v = eval(compile(ultimo, nome, "eval"), ns)
+            if v is not None:
+                print(repr(v))
+    except BaseException as e:
+        tb = e.__traceback__.tb_next
+        if tb is None:
+            erro = "".join(traceback.format_exception_only(type(e), e))
+        else:
+            erro = "".join(traceback.format_exception(type(e), e, tb))
+    finally:
+        sys.stdout, sys.stderr = velho
+    linhas = [l for l in erro.split("\\n") if not (l.strip() and set(l.strip()) <= set("~^"))]
+    erro = "\\n".join(linhas)
+    return json.dumps({"saida": buf.getvalue(), "erro": erro.rstrip("\\n")})
+`;
+      const NOTAS = [
+        {
+          titulo: "Capa",
+          bloco: "Abertura",
+          min: 5,
+          fala: "Começamos o curso de Estruturas de Dados pelo mapa geral: o que é uma coleção, quais tipos existem e o que se faz com todas elas.",
+          pergunta: "",
+        },
+        {
+          titulo: "Roteiro",
+          bloco: "Abertura",
+          min: 5,
+          fala: "Tudo que aparecer em código pode ser executado aqui mesmo, na página. Vale editar e testar.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 1",
+          bloco: "O que é uma coleção",
+          min: 15,
+          fala: "Primeiro a definição, depois uma revisão dos tipos que o Python já traz.",
+          pergunta: "",
+        },
+        {
+          titulo: "O que é uma coleção",
+          bloco: "O que é uma coleção",
+          min: 15,
+          fala: "Coleção é o termo geral. Lista, tupla, conjunto e dicionário são coleções. Nesta disciplina vamos construir algumas delas do zero.",
+          pergunta: "",
+        },
+        {
+          titulo: "Tipos que já conhecemos",
+          bloco: "O que é uma coleção",
+          min: 15,
+          fala: "Hoje usamos os tipos nativos. Ao longo do curso veremos como construir coleções parecidas e outras que o Python não oferece.",
+          pergunta: "",
+        },
+        {
+          titulo: "Outros tipos de coleção",
+          bloco: "O que é uma coleção",
+          min: 15,
+          fala: "Esses tipos serão estudados nas próximas disciplinas. Aqui o objetivo é saber que existem e como se classificam.",
+          pergunta: "",
+        },
+        {
+          titulo: "Coleção heterogênea",
+          bloco: "O que é uma coleção",
+          min: 15,
+          fala: "Uma lista do Python aceita qualquer mistura. Em outras linguagens, a coleção costuma ser homogênea: todos os itens do mesmo tipo.",
+          pergunta: "Qual a vantagem de uma coleção homogênea?",
+        },
+        {
+          titulo: "Homogênea ou heterogênea",
+          bloco: "O que é uma coleção",
+          min: 15,
+          fala: "Uma lista do Python é heterogênea e dinâmica. Uma tupla é heterogênea e estática, porque não pode mudar depois de criada.",
+          pergunta: "",
+        },
+        {
+          titulo: "Dinâmica ou estática",
+          bloco: "O que é uma coleção",
+          min: 15,
+          fala: "A lista aceita append. A tupla tem tamanho fixo, então o Python levanta AttributeError.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 2",
+          bloco: "Classificação",
+          min: 25,
+          fala: "Agora a pergunta é como os itens se organizam entre si.",
+          pergunta: "",
+        },
+        {
+          titulo: "Cinco categorias",
+          bloco: "Classificação",
+          min: 25,
+          fala: "As quatro primeiras falam de posição e ligação. A última, de valor. Vamos ver cada uma.",
+          pergunta: "",
+        },
+        {
+          titulo: "Coleção linear",
+          bloco: "Classificação",
+          min: 25,
+          fala: "Os itens estão numa fila indexada por posição. Nas listas, o primeiro índice é zero.",
+          pergunta: "",
+        },
+        {
+          titulo: "Coleção hierárquica",
+          bloco: "Classificação",
+          min: 25,
+          fala: "É a estrutura de uma árvore. O sistema de pastas do computador é um exemplo.",
+          pergunta: "",
+        },
+        {
+          titulo: "Coleção em grafo",
+          bloco: "Classificação",
+          min: 25,
+          fala: "Redes sociais e mapas de estradas são grafos. Não existe primeiro nem último, só ligações.",
+          pergunta: "",
+        },
+        {
+          titulo: "Coleção não ordenada",
+          bloco: "Classificação",
+          min: 25,
+          fala: "Em um saco de compras, você não pergunta qual item é o segundo. Pergunta se o item está lá.",
+          pergunta: "",
+        },
+        {
+          titulo: "Conjunto não tem índice",
+          bloco: "Classificação",
+          min: 25,
+          fala: "Perguntar se D2 está no conjunto funciona. Pedir o item da posição zero não faz sentido, e o Python avisa com TypeError.",
+          pergunta: "",
+        },
+        {
+          titulo: "Duas ideias de ordem",
+          bloco: "Classificação",
+          min: 25,
+          fala: "Uma lista é posicional e pode estar fora de ordem de valor. Um conjunto não tem posição. Cuidado para não misturar os dois sentidos.",
+          pergunta: "",
+        },
+        {
+          titulo: "Ordenada por valor",
+          bloco: "Classificação",
+          min: 25,
+          fala: "O conjunto não guarda ordem. O sorted cria uma lista nova, ordenada pelo valor. Para texto, a ordem natural é a alfabética.",
+          pergunta: "",
+        },
+        {
+          titulo: "Resumo da classificação",
+          bloco: "Classificação",
+          min: 25,
+          fala: "Um mesmo tipo pode caber em mais de uma categoria. O importante é saber que a organização dos itens é uma escolha de projeto.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 3",
+          bloco: "Operações fundamentais",
+          min: 35,
+          fala: "Todas as coleções do Python compartilham um conjunto de operações. Vamos ver as principais.",
+          pergunta: "",
+        },
+        {
+          titulo: "len, in e for",
+          bloco: "Operações fundamentais",
+          min: 35,
+          fala: "len conta os itens, in procura um item e for percorre todos. Funcionam com lista, tupla, string, conjunto e dicionário.",
+          pergunta: "",
+        },
+        {
+          titulo: "Convertendo em texto",
+          bloco: "Operações fundamentais",
+          min: 35,
+          fala: "O resultado é uma string comum. Note que o len agora conta os caracteres do texto, não os itens da lista.",
+          pergunta: "",
+        },
+        {
+          titulo: "Comparando com ==",
+          bloco: "Operações fundamentais",
+          min: 35,
+          fala: "Em listas, a posição conta. Em conjuntos, não: só importa quais itens estão presentes.",
+          pergunta: "",
+        },
+        {
+          titulo: "Concatenando",
+          bloco: "Operações fundamentais",
+          min: 35,
+          fala: "O + junta sequências. No conjunto, a junção se chama união e usa a barra vertical.",
+          pergunta: "",
+        },
+        {
+          titulo: "Alterando uma lista",
+          bloco: "Operações fundamentais",
+          min: 35,
+          fala: "insert coloca na posição 1, remove tira pelo valor, a atribuição por índice substitui e o colchete acessa.",
+          pergunta: "",
+        },
+        {
+          titulo: "Convertendo entre tipos",
+          bloco: "Operações fundamentais",
+          min: 35,
+          fala: "Converter para conjunto elimina as repetições. range e string também viram lista.",
+          pergunta: "",
+        },
+        {
+          titulo: "Criando um dicionário",
+          bloco: "Operações fundamentais",
+          min: 35,
+          fala: "Cada par vira chave e valor. Se um item não tiver exatamente dois elementos, o Python levanta ValueError.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 4",
+          bloco: "Cópias e funções",
+          min: 20,
+          fala: "Fechamos com duas ideias: copiar uma coleção sem estragar a original e as funções que processam coleções inteiras.",
+          pergunta: "",
+        },
+        {
+          titulo: "Clonando uma lista",
+          bloco: "Cópias e funções",
+          min: 20,
+          fala: "O == diz que os conteúdos são iguais. O is diz que são objetos diferentes. Por isso alterar a cópia não altera a original.",
+          pergunta: "",
+        },
+        {
+          titulo: "Cópia superficial",
+          bloco: "Cópias e funções",
+          min: 20,
+          fala: "A lista externa é nova, mas as listas de dentro são as mesmas. Mudar a nota de Bia na cópia mudou também a original.",
+          pergunta: "Como copiar também as listas de dentro?",
+        },
+        {
+          titulo: "Cópia profunda",
+          bloco: "Cópias e funções",
+          min: 20,
+          fala: "Agora cada par é uma lista nova. A alteração fica só na cópia. Vamos revisitar o assunto com o módulo copy, em uma aula própria.",
+          pergunta: "",
+        },
+        {
+          titulo: "Funções sobre coleções",
+          bloco: "Cópias e funções",
+          min: 20,
+          fala: "sum, max e min resumem a coleção. map transforma cada item. filter mantém só os que passam no teste.",
+          pergunta: "",
+        },
+        {
+          titulo: "reduce",
+          bloco: "Cópias e funções",
+          min: 20,
+          fala: "reduce aplica a função aos dois primeiros itens, depois ao resultado e ao terceiro, e assim por diante.",
+          pergunta: "",
+        },
+        {
+          titulo: "O que vimos",
+          bloco: "Cópias e funções",
+          min: 20,
+          fala: "Na próxima aula vamos medir o custo de operar com coleções: a análise de complexidade.",
+          pergunta: "",
+        },
+        { titulo: "Fim", bloco: "Cópias e funções", min: 20, fala: "Dúvidas?", pergunta: "" },
+      ];
+
+      /* ---------- escala 4:3 ---------- */
+      const stage = document.getElementById("stage");
+      function ajusta() {
+        const s = Math.min(innerWidth / 1024, innerHeight / 768);
+        stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+      }
+      addEventListener("resize", ajusta);
+      ajusta();
+
+      /* ---------- destaque de sintaxe ---------- */
+      const KW = new Set(
+        "False None True and as assert break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(
+          " ",
+        ),
+      );
+      const BI = new Set(
+        "print len range type isinstance issubclass super sorted min max sum list dict set tuple str int float repr iter next bool getattr hasattr id enumerate zip map filter abs round open input".split(
+          " ",
+        ),
+      );
+      const RE =
+        /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[fF]?"(?:\\.|[^"\\\n])*"|[fF]?'(?:\\.|[^'\\\n])*')|([A-Za-z_]\w*)|([\s\S])/g;
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function hl(src) {
+        let out = "",
+          m;
+        RE.lastIndex = 0;
+        while ((m = RE.exec(src))) {
+          if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+          else if (m[2]) out += `<span class="hstr">${esc(m[2])}</span>`;
+          else if (m[3]) {
+            const w = m[3];
+            if (KW.has(w)) out += `<span class="k">${w}</span>`;
+            else if (w === "self" || w === "cls") out += `<span class="s1">${w}</span>`;
+            else if (/^__\w+__$/.test(w) || BI.has(w)) out += `<span class="b1">${w}</span>`;
+            else out += esc(w);
+          } else out += esc(m[4]);
+        }
+        return out + "\n";
+      }
+      function ajustaAltura(ed) {
+        const pre = ed.querySelector("pre");
+        ed.querySelector("textarea").style.height = pre.offsetHeight + "px";
+      }
+      document.querySelectorAll(".ro").forEach((el) => {
+        el.innerHTML = hl(el.textContent).replace(/\n$/, "");
+      });
+
+      /* ---------- worker com Pyodide ---------- */
+      const st = document.getElementById("status");
+      let modo = "worker",
+        py = null,
+        worker = null,
+        pronto = false,
+        esperaPronto = [],
+        pend = new Map(),
+        nid = 0,
+        fila = Promise.resolve();
+      let ran = new Set(),
+        ocupado = 0,
+        hideT = null;
+      function status(cls, txt) {
+        st.className = cls;
+        st.textContent = txt;
+        clearTimeout(hideT);
+        if (cls === "ok")
+          hideT = setTimeout(() => {
+            if (st.className === "ok") st.classList.add("hide");
+          }, 3500);
+      }
+      function novoWorker() {
+        pronto = false;
+        status("", "● Python: carregando…");
+        const src = `import {loadPyodide} from ${JSON.stringify(BASE + "pyodide.mjs")};
+const BASE=${JSON.stringify(BASE)};const HELPER=${JSON.stringify(HELPER)};
+const ready=(async()=>{const py=await loadPyodide({indexURL:BASE});py.runPython(HELPER);postMessage({t:"pronto",v:py.version});return py;})();
+ready.catch(e=>postMessage({t:"falha",m:String(e)}));
+onmessage=async(e)=>{const m=e.data;const py=await ready;
+ if(m.t==="rodar"){let r;try{r=py.globals.get("rodar")(m.codigo,m.grupo);}catch(err){r=JSON.stringify({saida:"",erro:String(err)});}postMessage({t:"res",id:m.id,r});}};`;
+        worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })), {
+          type: "module",
+        });
+        const w = worker;
+        w.onmessage = (e) => {
+          const m = e.data;
+          if (m.t === "pronto") {
+            pronto = true;
+            status("ok", "● Python " + m.v + " pronto");
+            esperaPronto.splice(0).forEach((f) => f());
+          } else if (m.t === "falha") {
+            status("err", "● Python não carregou (internet?)");
+          } else if (m.t === "res") {
+            const p = pend.get(m.id);
+            if (p) {
+              pend.delete(m.id);
+              p(JSON.parse(m.r));
+            }
+          }
+        };
+        w.onerror = () => {
+          if (!pronto && modo === "worker") {
+            w.terminate();
+            modo = "main";
+            iniciaMain();
+          } else status("err", "● Python não carregou (internet?)");
+        };
+      }
+      async function iniciaMain() {
+        status("", "● Python: carregando…");
+        try {
+          const m = await import(BASE + "pyodide.mjs");
+          py = await m.loadPyodide({ indexURL: BASE });
+          py.runPython(HELPER);
+          pronto = true;
+          status("ok", "● Python " + py.version + " pronto");
+          esperaPronto.splice(0).forEach((f) => f());
+        } catch (e) {
+          status("err", "● Python não carregou (internet?)");
+        }
+      }
+      async function rodaMain(codigo, grupo) {
+        await new Promise((r) => setTimeout(r, 30));
+        try {
+          return JSON.parse(py.globals.get("rodar")(codigo, grupo));
+        } catch (e) {
+          return { saida: "", erro: String(e) };
+        }
+      }
+      function aguardaPronto() {
+        return pronto ? Promise.resolve() : new Promise((r) => esperaPronto.push(r));
+      }
+      function reiniciar() {
+        if (modo === "main") return;
+        if (worker) worker.terminate();
+        pend.forEach((p) => p({ saida: "", erro: "(execução interrompida)" }));
+        pend.clear();
+        ran.clear();
+        ocupado = 0;
+        fila = Promise.resolve();
+        novoWorker();
+      }
+      st.addEventListener("click", () => {
+        if (modo === "worker" && st.classList.contains("run")) reiniciar();
+      });
+
+      function mostra(cell, res) {
+        const out = cell.querySelector(".out");
+        out.textContent = "";
+        if (res.saida) {
+          const s = document.createElement("span");
+          s.textContent = res.saida.replace(/\n$/, "");
+          out.appendChild(s);
+        }
+        if (res.erro) {
+          const e = document.createElement("span");
+          e.className = "e";
+          e.textContent = res.erro;
+          out.appendChild(e);
+        }
+        if (!res.saida && !res.erro) {
+          const e = document.createElement("span");
+          e.className = "w";
+          e.textContent = "(sem saída)";
+          out.appendChild(e);
+        }
+        out.classList.toggle("erro", !!res.erro);
+        out.classList.add("on");
+      }
+      async function rodaUma(cell) {
+        const btn = cell.querySelector(".run");
+        btn.disabled = true;
+        garanteWorker();
+        await aguardaPronto();
+        const codigo = cell.querySelector("textarea").value;
+        const id = ++nid;
+        ocupado++;
+        status("run", modo === "worker" ? "● executando… (clique para parar)" : "● executando…");
+        const res =
+          modo === "main"
+            ? await rodaMain(codigo, cell.dataset.grupo)
+            : await new Promise((r) => {
+                pend.set(id, r);
+                worker.postMessage({ t: "rodar", id, codigo, grupo: cell.dataset.grupo });
+              });
+        ocupado = Math.max(0, ocupado - 1);
+        if (!ocupado) status("ok", "● Python pronto");
+        mostra(cell, res);
+        ran.add(cell);
+        btn.disabled = false;
+      }
+      function executar(cell) {
+        fila = fila.then(async () => {
+          const todas = [...document.querySelectorAll(`.cell[data-grupo="${cell.dataset.grupo}"]`)];
+          const i = todas.indexOf(cell);
+          for (const c of todas.slice(0, i)) if (c.dataset.def && !ran.has(c)) await rodaUma(c);
+          await rodaUma(cell);
+        });
+        return fila;
+      }
+      document.querySelectorAll(".cell").forEach((cell) => {
+        const ta = cell.querySelector("textarea"),
+          pre = cell.querySelector("pre"),
+          ed = cell.querySelector(".ed");
+        cell.dataset.orig = ta.value;
+        const atual = () => {
+          pre.innerHTML = hl(ta.value);
+          ajustaAltura(ed);
+        };
+        ta.addEventListener("input", atual);
+        ta.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.shiftKey) && e.key === "Enter") {
+            e.preventDefault();
+            executar(cell);
+            return;
+          }
+          if (e.key === "Escape") {
+            ta.blur();
+            return;
+          }
+          if (e.key === "Tab") {
+            e.preventDefault();
+            document.execCommand("insertText", false, "    ");
+            return;
+          }
+          if (e.key === "Enter") {
+            const v = ta.value,
+              p = ta.selectionStart;
+            const ini = v.lastIndexOf("\n", p - 1) + 1;
+            const lin = v.slice(ini, p);
+            let ind = (lin.match(/^ */) || [""])[0];
+            if (/:\s*$/.test(lin)) ind += "    ";
+            e.preventDefault();
+            document.execCommand("insertText", false, "\n" + ind);
+          }
+        });
+        cell.querySelector(".run").addEventListener("click", () => executar(cell));
+        cell.querySelector(".reset").addEventListener("click", () => {
+          ta.value = cell.dataset.orig;
+          atual();
+          cell.querySelector(".out").classList.remove("on");
+        });
+        atual();
+      });
+      window.addEventListener("load", () =>
+        document.querySelectorAll(".cell .ed").forEach(ajustaAltura),
+      );
+      if (document.fonts && document.fonts.ready)
+        document.fonts.ready.then(() =>
+          document.querySelectorAll(".cell .ed").forEach(ajustaAltura),
+        );
+
+      /* ---------- navegação ---------- */
+      const slides = [...document.querySelectorAll(".slide")];
+      let cur = 0;
+      function ir(n) {
+        cur = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach((s, i) => s.classList.toggle("on", i === cur));
+        document.querySelectorAll(".slide.on .cell .ed").forEach(ajustaAltura);
+        try {
+          history.replaceState(null, "", "#" + (cur + 1));
+        } catch (e) {}
+        atualizaNotas();
+      }
+      function proximo() {
+        ir(cur + 1);
+      }
+      function anterior() {
+        ir(cur - 1);
+      }
+      function executarSlide() {
+        const cs = [...slides[cur].querySelectorAll(".cell")];
+        (async () => {
+          for (const c of cs) await executar(c);
+        })();
+      }
+      addEventListener("keydown", (e) => {
+        const t = e.target;
+        if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT")) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        switch (e.key) {
+          case "ArrowRight":
+          case "PageDown":
+          case " ":
+          case "Enter":
+            e.preventDefault();
+            proximo();
+            break;
+          case "ArrowLeft":
+          case "PageUp":
+          case "Backspace":
+            e.preventDefault();
+            anterior();
+            break;
+          case "Home":
+            ir(0);
+            break;
+          case "End":
+            ir(slides.length - 1);
+            break;
+          case "r":
+          case "R":
+            executarSlide();
+            break;
+          case "s":
+          case "S":
+            abrirNotas();
+            break;
+          case "f":
+          case "F":
+            if (document.fullscreenElement) document.exitFullscreen();
+            else
+              document.documentElement.requestFullscreen &&
+                document.documentElement.requestFullscreen();
+            break;
+        }
+      });
+
+      /* ---------- janela de notas do apresentador ---------- */
+      let nw = null,
+        t0 = 0,
+        timer = null;
+      function abrirNotas() {
+        nw = window.open("", "notas_aula", "width=900,height=720");
+        if (!nw) {
+          return;
+        }
+        nw.document.open();
+        nw.document.write(`<!doctype html><meta charset="utf-8"><title>Notas do apresentador</title>
+<style>body{margin:0;background:#111;color:#eee;font:22px/1.45 "Segoe UI",Arial,sans-serif;padding:22px 28px}
+h2{margin:0 0 6px;color:#00F5FD;font-size:30px}.m{color:#8A8F98;font-size:18px;margin-bottom:14px}
+.f{font-size:26px;margin:14px 0}.p{color:#FFCC00;font-size:24px;margin:10px 0}.n{color:#8A8F98;margin-top:22px;font-size:20px}
+.t{position:fixed;right:24px;top:16px;font:600 28px monospace;color:#97FF00}</style>
+<div class="t" id="t">00:00</div><div id="r"></div>`);
+        nw.document.close();
+        t0 = Date.now();
+        clearInterval(timer);
+        timer = setInterval(() => {
+          if (!nw || nw.closed) {
+            clearInterval(timer);
+            return;
+          }
+          const s = Math.floor((Date.now() - t0) / 1000);
+          nw.document.getElementById("t").textContent =
+            String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+        }, 1000);
+        atualizaNotas();
+      }
+      function atualizaNotas() {
+        if (!nw || nw.closed) return;
+        const d = NOTAS[cur],
+          prox = NOTAS[cur + 1];
+        const h = (x) => esc(x || "");
+        nw.document.getElementById("r").innerHTML =
+          `<div class="m">Slide ${cur + 1} / ${NOTAS.length} · Bloco: ${h(d.bloco)} (previsto ${d.min} min)</div>
+    <h2>${h(d.titulo)}</h2>
+    <div class="f">${h(d.fala)}</div>
+    ${d.pergunta ? `<div class="p">❓ ${h(d.pergunta)}</div>` : ""}
+    <div class="n">Próximo: ${prox ? h(prox.titulo) : "—"}</div>`;
+      }
+
+      /* ---------- início ---------- */
+      // Dentro de outra página (iframe), o Python só carrega na primeira execução.
+      let iniciado = false;
+      function garanteWorker() {
+        if (!iniciado) {
+          iniciado = true;
+          novoWorker();
+        }
+      }
+      if (window.self === window.top) garanteWorker();
+      else status("", "● Python: carrega ao executar");
+      const h0 = parseInt((location.hash || "").slice(1), 10);
+      ir(isNaN(h0) ? 0 : h0 - 1);
+    </script>
+  </body>
+</html>

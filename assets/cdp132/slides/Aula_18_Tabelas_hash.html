@@ -1,0 +1,2251 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CDP 132 - Aula 18 - Tabelas hash</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #07090c;
+        --surface: #0d1117;
+        --hair: rgba(255, 255, 255, 0.11);
+        --tcyan: #00f5fd;
+        --tyellow: #ffcc00;
+        --tgreen: #97ff00;
+        --torange: #ff8200;
+        --tred: #ff3131;
+        --twater: #00efb5;
+        --tgray: #ffffff;
+        --ttext: #ffffff;
+        --kw: #2bd1d8;
+        --cyanline: rgba(0, 245, 253, 0.38);
+        --sans: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+        --mono:
+          "IBM Plex Mono", "JetBrains Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono",
+          monospace;
+        --r: 10px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+      }
+      body {
+        font-family: var(--sans);
+        color: var(--ttext);
+        -webkit-font-smoothing: antialiased;
+      }
+      #stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1024px;
+        height: 768px;
+        background: var(--ink);
+        transform-origin: center center;
+        overflow: hidden;
+      }
+      .slide {
+        display: none;
+        position: absolute;
+        inset: 0;
+        padding: 30px 52px 58px 52px;
+        --bc: var(--tcyan);
+        isolation: isolate;
+        overflow: hidden;
+      }
+      /* fundo: grade de pontos que some para baixo e brilho da cor do bloco no canto */
+      .slide::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.13) 1.3px, transparent 1.6px) 0
+          0/34px 34px;
+        -webkit-mask-image: linear-gradient(
+          160deg,
+          #000 0%,
+          rgba(0, 0, 0, 0.55) 38%,
+          transparent 78%
+        );
+        mask-image: linear-gradient(160deg, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 78%);
+      }
+      .slide::after {
+        content: "";
+        position: absolute;
+        right: -220px;
+        top: -260px;
+        width: 760px;
+        height: 760px;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(
+          circle,
+          color-mix(in srgb, var(--bc) 24%, transparent) 0%,
+          color-mix(in srgb, var(--bc) 8%, transparent) 42%,
+          transparent 68%
+        );
+      }
+      .slide.on {
+        display: block;
+      }
+      .b-cyan {
+        --bc: var(--tcyan);
+      }
+      .b-orange {
+        --bc: var(--torange);
+      }
+      .b-green {
+        --bc: var(--tgreen);
+      }
+      .b-yellow {
+        --bc: var(--tyellow);
+      }
+      .b-water {
+        --bc: var(--twater);
+      }
+      h1.t {
+        margin: 0;
+        font-size: 46px;
+        line-height: 1.12;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: -0.015em;
+        padding-bottom: 14px;
+        position: relative;
+      }
+      h1.t::before {
+        content: ">>>";
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 0.72em;
+        color: var(--bc);
+        margin-right: 0.5em;
+        letter-spacing: -0.04em;
+      }
+      h1.t::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          var(--bc) 0,
+          var(--bc) 96px,
+          var(--hair) 96px,
+          transparent 100%
+        );
+      }
+      p.lead {
+        margin: 16px 0 26px 0;
+        font-size: 30px;
+        line-height: 1.3;
+        color: #fff;
+      }
+      code,
+      .m {
+        font-family: var(--mono);
+      }
+      em {
+        color: var(--torange);
+        font-style: normal;
+      }
+
+      /* rodapé: bloco atual e progresso */
+      .foot {
+        position: absolute;
+        left: 52px;
+        right: 52px;
+        bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 22px;
+        color: #fff;
+      }
+      .prog {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 4px;
+        background: var(--bc);
+      }
+
+      /* listas */
+      ul.it {
+        list-style: none;
+        margin: 6px 0 0 0;
+        padding: 0;
+      }
+      ul.it li {
+        position: relative;
+        padding-left: 38px;
+        margin: 0 0 30px 0;
+        font-size: 34px;
+        line-height: 1.28;
+      }
+      ul.it li::before {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 0.5em;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--torange);
+      }
+      ul.it.g li {
+        font-size: 40px;
+        margin-bottom: 32px;
+      }
+      ul.it.g li::before {
+        top: 0.52em;
+        width: 14px;
+        height: 14px;
+      }
+      ul.it code {
+        font-size: 0.84em;
+        color: #ffd84a;
+        background: rgba(255, 204, 0, 0.1);
+        border-radius: 7px;
+        padding: 1px 9px;
+      }
+
+      /* capa e divisores */
+      .capa,
+      .div {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100%;
+        padding-bottom: 20px;
+        position: relative;
+      }
+      .pr {
+        font-family: var(--mono);
+        color: var(--bc);
+        font-size: 34px;
+        margin-bottom: 26px;
+      }
+      .capa .l1 {
+        font-size: 34px;
+        color: var(--ttext);
+        margin-bottom: 4px;
+      }
+      .capa .l2 {
+        font-size: 30px;
+        color: var(--tgray);
+        margin-bottom: 54px;
+      }
+      .capa .tt {
+        font-size: 72px;
+        font-weight: 700;
+        color: var(--tyellow);
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+        margin-bottom: 26px;
+        position: relative;
+      }
+      .bar {
+        width: 120px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--bc);
+        margin-bottom: 26px;
+      }
+      .capa .st {
+        font-size: 32px;
+        color: var(--ttext);
+        max-width: 760px;
+        line-height: 1.3;
+      }
+      .capa .dica {
+        position: absolute;
+        left: 0;
+        bottom: 6px;
+        font-size: 24px;
+        color: var(--tgray);
+      }
+      .capa .ghost {
+        position: absolute;
+        right: -30px;
+        top: 6%;
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 330px;
+        line-height: 1;
+        letter-spacing: -0.06em;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--bc);
+        opacity: 0.3;
+      }
+      .div .tt {
+        font-size: 68px;
+        font-weight: 700;
+        color: var(--tyellow);
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+        margin-bottom: 22px;
+        max-width: 700px;
+        position: relative;
+      }
+      .div .st {
+        font-size: 34px;
+        color: #fff;
+        position: relative;
+      }
+      .div .big {
+        position: absolute;
+        right: -8px;
+        top: 50%;
+        transform: translateY(-54%);
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 430px;
+        line-height: 1;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--bc);
+        opacity: 0.34;
+      }
+      .capa::before,
+      .div::before {
+        content: "";
+        position: absolute;
+        left: -52px;
+        top: 50%;
+        width: 6px;
+        height: 46%;
+        transform: translateY(-50%);
+        background: var(--bc);
+      }
+
+      /* linhas de lista com marcador de cor (roteiro / próximos passos) */
+      .rl {
+        border-left: 6px solid var(--c);
+        padding: 4px 0 5px 24px;
+        margin: 0 0 22px 0;
+      }
+      .rl .a {
+        font-size: 32px;
+        font-weight: 600;
+        color: var(--c);
+        line-height: 1.2;
+      }
+      .rl .b {
+        font-size: 27px;
+        color: var(--ttext);
+        line-height: 1.3;
+        margin-top: 6px;
+      }
+      .c-cyan {
+        --c: var(--tcyan);
+      }
+      .c-orange {
+        --c: var(--torange);
+      }
+      .c-green {
+        --c: var(--tgreen);
+      }
+      .c-yellow {
+        --c: var(--tyellow);
+      }
+      .c-water {
+        --c: var(--twater);
+      }
+
+      /* diagrama */
+      .dg {
+        position: relative;
+        height: 470px;
+        margin-top: 6px;
+      }
+      .dg svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .bx {
+        position: absolute;
+        border: 2px solid var(--c);
+        border-radius: var(--r);
+        background: var(--surface);
+        padding: 14px 20px;
+        text-align: center;
+      }
+      .bx .a {
+        font-size: 38px;
+        font-weight: 600;
+        color: var(--c);
+      }
+      .bx .b {
+        font-size: 34px;
+        font-family: var(--mono);
+        color: var(--tyellow);
+        line-height: 1.35;
+      }
+      .bx .s {
+        font-size: 31px;
+        color: var(--ttext);
+        margin-top: 4px;
+      }
+      .legenda {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 6px;
+        text-align: center;
+        font-size: 34px;
+        color: var(--tgray);
+      }
+
+      /* tabela */
+      table.tb {
+        border-collapse: collapse;
+        margin-top: 4px;
+        width: 100%;
+      }
+      table.tb td {
+        font-family: var(--mono);
+        font-size: 31px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--hair);
+      }
+      table.tb td:first-child {
+        color: var(--ttext);
+        width: 46%;
+      }
+      table.tb td:last-child {
+        color: var(--tyellow);
+      }
+      table.tb td.sep {
+        color: var(--tcyan);
+        width: 6%;
+        text-align: center;
+      }
+
+      /* células de código no estilo notebook */
+      .cell {
+        margin: 0 0 14px 0;
+      }
+      .win {
+        background: var(--surface);
+        border: 1px solid var(--hair);
+        border-radius: var(--r);
+        overflow: hidden;
+      }
+      .win:focus-within {
+        border-color: var(--cyanline);
+      }
+      .wh {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 5px 12px 5px 16px;
+        border-bottom: 1px solid var(--hair);
+      }
+      .wh .lb {
+        font-size: 22px;
+        color: var(--tgray);
+        margin-right: auto;
+      }
+      .wh .hint {
+        font-size: 22px;
+        margin-right: 14px;
+        color: var(--tgray);
+      }
+      .wh button {
+        font-family: var(--sans);
+        font-size: 22px;
+        border-radius: 999px;
+        padding: 4px 18px;
+        cursor: pointer;
+        line-height: 1.3;
+      }
+      .wh .reset {
+        background: transparent;
+        border: 1px solid var(--hair);
+        color: var(--tgray);
+      }
+      .wh .reset:hover {
+        color: var(--ttext);
+        border-color: var(--tgray);
+      }
+      .wh .run {
+        background: var(--tcyan);
+        border: 1px solid var(--tcyan);
+        color: #021014;
+        font-weight: 600;
+      }
+      .wh .run:hover {
+        filter: brightness(1.12);
+      }
+      .wh button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .ed {
+        position: relative;
+      }
+      .ed pre,
+      .ed textarea {
+        margin: 0;
+        padding: 5px 16px;
+        font-family: var(--mono);
+        font-size: var(--fs, 24px);
+        line-height: calc(var(--fs, 24px) * 1.24);
+        tab-size: 4;
+        white-space: pre;
+        border: 0;
+        letter-spacing: 0;
+      }
+      .ed pre {
+        pointer-events: none;
+        color: var(--ttext);
+        overflow: hidden;
+      }
+      .ed textarea {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        color: transparent;
+        caret-color: #fff;
+        resize: none;
+        outline: none;
+        overflow: hidden;
+      }
+      .ed textarea::selection {
+        background: rgba(0, 245, 253, 0.35);
+        color: transparent;
+      }
+      .k {
+        color: var(--kw);
+      }
+      .s1 {
+        color: var(--tcyan);
+      }
+      .b1 {
+        color: var(--tyellow);
+      }
+      .hstr {
+        color: var(--torange);
+      }
+      .cm {
+        color: #fff;
+        font-style: normal;
+      }
+      .out {
+        display: none;
+        position: relative;
+        margin: 6px 0 0 0;
+        padding: 7px 16px 8px 18px;
+        background: var(--surface);
+        border: 0;
+        border-left: 4px solid var(--tgreen);
+        border-radius: 0 var(--r) var(--r) 0;
+        font-family: var(--mono);
+        font-size: min(var(--fs, 24px), 25px);
+        line-height: 1.28;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--tgreen);
+        max-height: 260px;
+        overflow: auto;
+      }
+      .out.on {
+        display: block;
+      }
+      .out.erro {
+        border-left-color: var(--tred);
+      }
+      .out::before {
+        content: "saída";
+        position: absolute;
+        right: 12px;
+        top: 3px;
+        font-family: var(--sans);
+        font-size: 22px;
+        color: #fff;
+      }
+      .out .e {
+        color: #ff5a5a;
+        display: block;
+      }
+      .out .w {
+        color: var(--tgray);
+      }
+
+      /* código só leitura e terminal */
+      .ro {
+        background: var(--surface);
+        border: 1px solid var(--hair);
+        border-radius: var(--r);
+        padding: 8px 16px;
+        margin: 0 0 10px 0;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 28px;
+        white-space: pre;
+      }
+      .term {
+        background: var(--surface);
+        border-left: 4px solid var(--tgreen);
+        border-radius: 0 var(--r) var(--r) 0;
+        padding: 6px 16px;
+        margin: 0 0 8px 0;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 29px;
+        white-space: pre;
+        color: var(--tgreen);
+      }
+      .term .p {
+        color: var(--tcyan);
+      }
+      .row2 {
+        display: flex;
+        gap: 16px;
+      }
+      .row2 > div {
+        flex: 1;
+      }
+
+      #status {
+        position: fixed;
+        right: 10px;
+        top: 8px;
+        font: 500 20px var(--sans);
+        color: #fff;
+        z-index: 9;
+        background: rgba(0, 0, 0, 0.65);
+        padding: 3px 11px;
+        border-radius: 999px;
+        cursor: default;
+        user-select: none;
+      }
+      #status.ok {
+        color: var(--tgreen);
+      }
+      #status.err {
+        color: var(--tred);
+      }
+      #status.run {
+        color: var(--tyellow);
+        cursor: pointer;
+      }
+      #status.hide {
+        opacity: 0;
+        transition: opacity 1.5s;
+      }
+
+      /* figuras: memória contígua e passos de inserção/remoção */
+      .mem {
+        display: grid;
+        grid-template-columns: 270px 210px 130px;
+        margin: 10px auto 0 auto;
+        width: max-content;
+      }
+      .mem .mh {
+        font-size: 26px;
+        color: #fff;
+        padding: 0 10px 16px 10px;
+      }
+      .mem .ad {
+        font: 500 30px var(--mono);
+        color: var(--tyellow);
+        height: 62px;
+        display: flex;
+        align-items: center;
+        padding-left: 10px;
+      }
+      .mem .cl {
+        height: 62px;
+        margin-top: -2px;
+        border: 2px solid var(--bc);
+        background: var(--surface);
+      }
+      .mem .ix {
+        font: 500 30px var(--mono);
+        height: 62px;
+        display: flex;
+        align-items: center;
+        padding-left: 46px;
+        color: var(--ttext);
+      }
+      .mem .hl {
+        background: color-mix(in srgb, var(--bc) 30%, transparent);
+      }
+      .nota {
+        font-size: 26px;
+        color: #fff;
+        text-align: center;
+        margin-top: 30px;
+      }
+      .stp {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .stp .col {
+        width: 128px;
+      }
+      .stp .lb2 {
+        font-size: 24px;
+        color: #fff;
+        text-align: center;
+        margin-top: 22px;
+        min-height: 56px;
+        line-height: 1.15;
+      }
+      .stp .sx {
+        height: 56px;
+        margin-top: -2px;
+        border: 2px solid #2a3140;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 30px var(--mono);
+        color: var(--ttext);
+      }
+      .stp .sx.n {
+        color: var(--tgreen);
+        border-color: var(--tgreen);
+      }
+      .stp .sx.v {
+        color: #fff;
+      }
+      .stp .ar {
+        font: 500 34px var(--mono);
+        color: var(--tgray);
+        align-self: center;
+        margin-top: -50px;
+      }
+      ul.it:not(.g) li {
+        margin-bottom: 22px;
+      }
+      p.lead + .cell {
+        margin-top: -20px;
+      }
+      ul.it.g li {
+        margin-bottom: 26px;
+      }
+      .hz {
+        display: flex;
+        justify-content: center;
+        gap: 0;
+        margin: 30px 0 0 0;
+      }
+      .hw {
+        text-align: center;
+      }
+      .hc {
+        min-width: 96px;
+        height: 68px;
+        margin-left: -2px;
+        border: 2px solid #2a3140;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 30px var(--mono);
+        color: #fff;
+        padding: 0 12px;
+      }
+      .hc.n {
+        border-color: var(--tgreen);
+        color: var(--tgreen);
+      }
+      .hi {
+        font: 500 26px var(--mono);
+        color: #fff;
+        margin-top: 12px;
+      }
+      .cap {
+        font-size: 28px;
+        color: #fff;
+        text-align: center;
+        margin-top: 26px;
+      }
+      svg.fig {
+        display: block;
+        margin: 10px auto 0 auto;
+        width: 100%;
+        max-height: 430px;
+      }
+      svg.fig .nd circle {
+        fill: #0e1116;
+        stroke: var(--bc);
+        stroke-width: 3.5;
+      }
+      svg.fig .nd text {
+        fill: #fff;
+        font: 500 28px var(--mono);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      svg.fig line {
+        stroke: #fff;
+        stroke-width: 3;
+        opacity: 0.65;
+      }
+      svg.fig .rt {
+        fill: #fff;
+        font: 500 26px var(--sans);
+        text-anchor: middle;
+      }
+      .fx {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-top: 12px;
+      }
+      .fx .rt3 {
+        font-size: 28px;
+        width: 250px;
+        flex: none;
+      }
+      .fx .hz {
+        margin: 0;
+        justify-content: flex-start;
+      }
+      .fx .hc {
+        min-width: 62px;
+        height: 54px;
+        font-size: 28px;
+      }
+      .fx .hi {
+        display: none;
+      }
+      .fy .hz {
+        margin: 34px 0 0 0;
+        justify-content: center;
+      }
+      .fy .hc {
+        min-width: 70px;
+        height: 60px;
+        font-size: 28px;
+      }
+      .out {
+        max-height: 330px;
+      }
+      svg.ll {
+        display: block;
+        margin: 12px auto 0 auto;
+        width: 100%;
+      }
+      svg.ll rect {
+        fill: #0e1116;
+        stroke: var(--bc);
+        stroke-width: 3;
+      }
+      svg.ll rect.v {
+        fill: rgba(151, 255, 0, 0.16);
+        stroke: var(--tgreen);
+      }
+      svg.ll text {
+        fill: #fff;
+        font: 500 26px var(--mono);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      svg.ll .lk {
+        fill: var(--torange);
+        stroke: none;
+      }
+      svg.ll path,
+      svg.ll line {
+        stroke: #fff;
+        stroke-width: 3;
+        fill: none;
+      }
+      svg.ll .tg {
+        fill: var(--tyellow);
+        font: 500 26px var(--sans);
+      }
+      table.tb th {
+        font: 600 28px var(--sans);
+        color: #fff;
+        text-align: left;
+        padding: 8px 14px;
+        border-bottom: 3px solid var(--bc);
+      }
+      table.tb.sm td {
+        font-size: 25px;
+        padding: 5px 12px;
+      }
+      table.tb.sm td:first-child {
+        width: 36%;
+      }
+      table.tb.sm td:nth-child(2) {
+        color: var(--ttext);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="status">● Python: carregando…</div>
+    <div id="stage">
+      <section class="slide b-cyan" data-n="1">
+        <div class="capa">
+          <div class="ghost">&gt;&gt;&gt;</div>
+          <div class="pr">&gt;&gt;&gt; # CDP 132</div>
+          <div class="l1">Programação e Estrutura de Dados I</div>
+          <div class="l2">Aula 18 · em Python</div>
+          <div class="tt">Tabelas<br />hash</div>
+          <div class="bar"></div>
+          <div class="st">Dicionários, conjuntos, função hash e objetos hasheáveis</div>
+          <div class="dica">Setas avançam. R executa o código. S abre as notas. F tela cheia.</div>
+        </div>
+      </section>
+      <section class="slide b-cyan" data-n="2">
+        <h1 class="t">Roteiro</h1>
+        <p class="lead">Quatro partes.</p>
+        <div class="rl c-cyan">
+          <div class="a">Dicionários e conjuntos</div>
+          <div class="b">o que fazem e por que são rápidos</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">Como a tabela funciona</div>
+          <div class="b">índice calculado, colisões e baldes</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Objetos hasheáveis</div>
+          <div class="b">eq e hash coerentes, imutabilidade</div>
+        </div>
+        <div class="rl c-green">
+          <div class="a">Fechamento</div>
+          <div class="b">o objeto também é um dicionário</div>
+        </div>
+        <div class="foot"><span>Abertura</span><span>2 / 33</span></div>
+        <div class="prog" style="width: 6.1%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="3">
+        <div class="div">
+          <div class="big">1</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 1</div>
+          <div class="tt">Dicionários e conjuntos</div>
+          <div class="bar"></div>
+          <div class="st">Chave e valor, só chave</div>
+        </div>
+      </section>
+      <section class="slide b-cyan" data-n="4">
+        <h1 class="t">Buscar um alvo: lista ou conjunto</h1>
+        <p class="lead">Procurando o último elemento. Os tempos variam por máquina.</p>
+        <div class="cell" data-grupo="hs" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="9" wrap="off">
+import timeit
+
+n = 200_000
+lista = list(range(n))
+conjunto = set(lista)
+t = timeit.timeit
+tl = t(lambda: (n - 1) in lista, number=20) / 20
+ts = t(lambda: (n - 1) in conjunto, number=20000) / 20000
+print("Lista mais de mil vezes mais lenta?", tl &gt; 1000 * ts)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Dicionários e conjuntos</span><span>4 / 33</span></div>
+        <div class="prog" style="width: 12.1%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="5">
+        <h1 class="t">Mesma pergunta, custos diferentes</h1>
+        <p class="lead"><code>x in colecao</code></p>
+        <ul class="it g">
+          <li><b>Lista</b>: compara elemento a elemento, <i>O</i>(n)</li>
+          <li><b>Conjunto ou dicionário</b>: vai direto à posição, <i>O</i>(1) em média</li>
+          <li>A posição é <b>calculada</b> a partir da própria chave</li>
+          <li>A estrutura que faz isso é a <b>tabela hash</b></li>
+        </ul>
+        <div class="foot"><span>Dicionários e conjuntos</span><span>5 / 33</span></div>
+        <div class="prog" style="width: 15.2%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="6">
+        <h1 class="t">Dicionário: chave e valor</h1>
+        <p class="lead">O in testa as chaves, não os valores.</p>
+        <div class="cell" data-grupo="hs" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+d = {"a": 1, "b": 2}
+print("a" in d, 1 in d, 1 in d.values())
+d["c"] = 3
+print(list(d))
+d["z"]</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Dicionários e conjuntos</span><span>6 / 33</span></div>
+        <div class="prog" style="width: 18.2%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="7">
+        <h1 class="t">Conjunto: só chaves</h1>
+        <p class="lead">Sem repetição e sem posição.</p>
+        <div class="cell" data-grupo="hs" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+A = {1, 2, 3, 4}
+B = {3, 4, 5}
+print(A | B, A &amp; B, A - B)
+A[0]</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Dicionários e conjuntos</span><span>7 / 33</span></div>
+        <div class="prog" style="width: 21.2%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="8">
+        <h1 class="t">Contador de palavras</h1>
+        <p class="lead">Cada palavra é uma chave; a consulta é O(1).</p>
+        <div class="cell" data-grupo="hs" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="6" wrap="off">
+texto = "a casa a porta a casa".split()
+contagem = {}
+for palavra in texto:
+    contagem[palavra] = contagem.get(palavra, 0) + 1
+print(contagem)
+print(sorted(set(texto)))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Dicionários e conjuntos</span><span>8 / 33</span></div>
+        <div class="prog" style="width: 24.2%"></div>
+      </section>
+      <section class="slide b-orange" data-n="9">
+        <div class="div">
+          <div class="big">2</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 2</div>
+          <div class="tt">Como a tabela funciona</div>
+          <div class="bar"></div>
+          <div class="st">Índice calculado, colisões e baldes</div>
+        </div>
+      </section>
+      <section class="slide b-orange" data-n="10">
+        <h1 class="t">O vetor tem posições</h1>
+        <p class="lead">O array dá acesso em <i>O</i>(1) porque o índice é uma conta.</p>
+        <ul class="it g">
+          <li>Mas queremos chaves como <code>"João"</code>, <code>(0, 2)</code> ou um objeto</li>
+          <li>Essas chaves <b>não são</b> números de 0 a n − 1</li>
+          <li>Ideia central: transformar a chave num número e usá-lo como índice</li>
+        </ul>
+        <div class="foot"><span>Como a tabela funciona</span><span>10 / 33</span></div>
+        <div class="prog" style="width: 30.3%"></div>
+      </section>
+      <section class="slide b-orange" data-n="11">
+        <h1 class="t">índice = hash(chave) % capacidade</h1>
+        <p class="lead">A posição é calculada a partir da chave.</p>
+        <table class="tb sm">
+          <tr>
+            <th></th>
+            <th>Lista</th>
+            <th>Tabela hash</th>
+          </tr>
+          <tr>
+            <td>Posição</td>
+            <td>ordem de inserção</td>
+            <td>calculada a partir da chave</td>
+          </tr>
+          <tr>
+            <td>Encontrar</td>
+            <td>percorre as posições</td>
+            <td>recalcula e vai direto</td>
+          </tr>
+          <tr>
+            <td>in</td>
+            <td><i>O</i>(n)</td>
+            <td><i>O</i>(1) em média</td>
+          </tr>
+        </table>
+        <div class="foot"><span>Como a tabela funciona</span><span>11 / 33</span></div>
+        <div class="prog" style="width: 33.3%"></div>
+      </section>
+      <section class="slide b-orange" data-n="12">
+        <h1 class="t">Índices com capacidade 8</h1>
+        <p class="lead">Para inteiros, hash(k) é o próprio k.</p>
+        <div class="cell" data-grupo="hs" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="2" wrap="off">
+for k in (0, 1, 7, 8, 10, 18, 26):
+    print(k, hash(k) % 8)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Como a tabela funciona</span><span>12 / 33</span></div>
+        <div class="prog" style="width: 36.4%"></div>
+      </section>
+      <section class="slide b-orange" data-n="13">
+        <h1 class="t">Colisões</h1>
+        <p class="lead">Chaves diferentes podem gerar o mesmo índice.</p>
+        <ul class="it g">
+          <li>Poucas posições, infinitas chaves: colisões são <b>inevitáveis</b></li>
+          <li><b>Encadeamento</b>: cada posição é um balde, com uma pequena lista</li>
+          <li>
+            <b>Endereçamento aberto</b>: procura outra posição por uma regra (usado no CPython)
+          </li>
+          <li>Poucas colisões: <i>O</i>(1). Muitas: <i>O</i>(n)</li>
+        </ul>
+        <div class="foot"><span>Como a tabela funciona</span><span>13 / 33</span></div>
+        <div class="prog" style="width: 39.4%"></div>
+      </section>
+      <section class="slide b-orange" data-n="14">
+        <h1 class="t">Um conjunto hash por encadeamento</h1>
+        <p class="lead">Uma lista de baldes. Cada balde é uma lista.</p>
+        <div class="cell" data-grupo="hs" data-def="1" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="13" wrap="off">
+class ConjuntoHash:
+    def __init__(self, capacidade=8):
+        self._baldes = [[] for _ in range(capacidade)]
+
+    def _balde(self, x):
+        return self._baldes[hash(x) % len(self._baldes)]
+
+    def adicionar(self, x):
+        if x not in self._balde(x):
+            self._balde(x).append(x)
+
+    def __contains__(self, x):
+        return x in self._balde(x)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Como a tabela funciona</span><span>14 / 33</span></div>
+        <div class="prog" style="width: 42.4%"></div>
+      </section>
+      <section class="slide b-orange" data-n="15">
+        <h1 class="t">Usando o ConjuntoHash</h1>
+        <p class="lead">Os baldes mostram as colisões.</p>
+        <div class="cell" data-grupo="hs" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+c = ConjuntoHash()
+for k in (1, 10, 18, 26, 10):
+    c.adicionar(k)
+print([b for b in c._baldes if b])
+print(18 in c, 19 in c)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Como a tabela funciona</span><span>15 / 33</span></div>
+        <div class="prog" style="width: 45.5%"></div>
+      </section>
+      <section class="slide b-orange" data-n="16">
+        <h1 class="t">O que é uma função hash</h1>
+        <p class="lead">Converte um objeto em um número inteiro: <code>hash(obj)</code>.</p>
+        <ul class="it">
+          <li><b>Determinística</b>: mesma entrada, mesma saída</li>
+          <li><b>Consistente com a igualdade</b>: a == b implica hash(a) == hash(b)</li>
+          <li><b>Boa dispersão</b>: espalha bem pela tabela</li>
+          <li><b>Barata</b>: não custa mais que a busca</li>
+          <li>A recíproca não vale: hashes iguais não significam objetos iguais</li>
+        </ul>
+        <div class="foot"><span>Como a tabela funciona</span><span>16 / 33</span></div>
+        <div class="prog" style="width: 48.5%"></div>
+      </section>
+      <section class="slide b-orange" data-n="17">
+        <h1 class="t">hash() na prática</h1>
+        <p class="lead">1, 1.0 e True são iguais, então têm o mesmo hash.</p>
+        <div class="cell" data-grupo="hs" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="3" wrap="off">
+print(hash(42), hash(-1), hash(True), hash(1.0))
+print(hash(1) == hash(1.0) == hash(True))
+print({1, 1.0, True})</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Como a tabela funciona</span><span>17 / 33</span></div>
+        <div class="prog" style="width: 51.5%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="18">
+        <div class="div">
+          <div class="big">3</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 3</div>
+          <div class="tt">Objetos hasheáveis</div>
+          <div class="bar"></div>
+          <div class="st">Igualdade e hash coerentes</div>
+        </div>
+      </section>
+      <section class="slide b-yellow" data-n="19">
+        <h1 class="t">Objeto hasheável</h1>
+        <p class="lead">Tem um hash que <b>nunca muda</b> e pode ser comparado com ==.</p>
+        <ul class="it g">
+          <li><b>Hasheáveis</b>: int, float, bool, str, bytes, None, frozenset</li>
+          <li><code>tuple</code>: só se todos os elementos forem</li>
+          <li><b>Não hasheáveis</b>: list, dict, set, bytearray</li>
+          <li>Regra prática: imutável é hasheável, mutável não é</li>
+        </ul>
+        <div class="foot"><span>Objetos hasheáveis</span><span>19 / 33</span></div>
+        <div class="prog" style="width: 57.6%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="20">
+        <h1 class="t">Erros típicos</h1>
+        <p class="lead">Cada tentativa falha com uma mensagem.</p>
+        <div class="cell" data-grupo="hs" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+for objeto in ([1], {1: 2}, ([1], 2), (1, 2)):
+    try:
+        print(hash(objeto) is not None)
+    except TypeError as erro:
+        print(erro)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Objetos hasheáveis</span><span>20 / 33</span></div>
+        <div class="prog" style="width: 60.6%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="21">
+        <h1 class="t">Chave composta: grade esparsa</h1>
+        <p class="lead">A tupla (linha, coluna) é hasheável.</p>
+        <div class="cell" data-grupo="hs" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+g = {}
+g[(0, 2)] = 5
+g[(3, 1)] = 7
+print(g.get((0, 2), 0), g.get((1, 1), 0), len(g))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Objetos hasheáveis</span><span>21 / 33</span></div>
+        <div class="prog" style="width: 63.6%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="22">
+        <h1 class="t">Chave mutável: o risco</h1>
+        <p class="lead">Mudar o objeto depois de inseri-lo o perde.</p>
+        <div class="cell" data-grupo="hs" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="12" wrap="off">
+class Mut:
+    def __init__(self, x):
+        self.x = x
+    def __eq__(self, o):
+        return self.x == o.x
+    def __hash__(self):
+        return hash(self.x)
+
+m = Mut(1)
+S = {m}
+m.x = 2
+print(m in S, Mut(2) in S, Mut(1) in S, len(S))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Objetos hasheáveis</span><span>22 / 33</span></div>
+        <div class="prog" style="width: 66.7%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="23">
+        <h1 class="t">Função hash ruim</h1>
+        <p class="lead">Um hash constante é válido, mas todas as chaves colidem.</p>
+        <div class="cell" data-grupo="hs" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="15" wrap="off">
+import timeit
+class Ruim:
+    def __init__(self, v):
+        self.v = v
+    def __eq__(self, o):
+        return self.v == o.v
+    def __hash__(self):
+        return 1
+class Bom(Ruim):
+    def __hash__(self):
+        return hash(self.v)
+t = timeit.timeit
+tr = t(lambda: {Ruim(i) for i in range(1500)}, number=1)
+tb = t(lambda: {Bom(i) for i in range(1500)}, number=1)
+print("Hash ruim mais de 10 vezes mais lento?", tr &gt; 10 * tb)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Objetos hasheáveis</span><span>23 / 33</span></div>
+        <div class="prog" style="width: 69.7%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="24">
+        <h1 class="t">Padrão: igualdade por identidade</h1>
+        <p class="lead">Sem __eq__ nem __hash__, o objeto é comparado pela identidade.</p>
+        <div class="cell" data-grupo="hs" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="7" wrap="off">
+class P0:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+a, b = P0(1, 2), P0(1, 2)
+print(a == b, hash(a) == hash(b))
+print(len({a, b}))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Objetos hasheáveis</span><span>24 / 33</span></div>
+        <div class="prog" style="width: 72.7%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="25">
+        <h1 class="t">Definiu __eq__? O hash some</h1>
+        <p class="lead">Por segurança, o Python põe __hash__ = None.</p>
+        <div class="cell" data-grupo="hs" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="8" wrap="off">
+class P1:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+    def __eq__(self, o):
+        return (self.x, self.y) == (o.x, o.y)
+
+print(P1.__hash__)
+{P1(1, 2)}</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Objetos hasheáveis</span><span>25 / 33</span></div>
+        <div class="prog" style="width: 75.8%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="26">
+        <h1 class="t">Classe hasheável: o Ponto</h1>
+        <p class="lead">Atributos privados sem setter, eq e hash sobre os mesmos atributos.</p>
+        <div class="cell" data-grupo="pt" data-def="1" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="15" wrap="off">
+class Ponto:
+    __slots__ = ("_x", "_y")
+    def __init__(self, x, y):
+        self._x, self._y = x, y
+    @property
+    def x(self):
+        return self._x
+    def __eq__(self, o):
+        if not isinstance(o, Ponto):
+            return NotImplemented
+        return (self._x, self._y) == (o._x, o._y)
+    def __hash__(self):
+        return hash((self._x, self._y))
+    def __repr__(self):
+        return f"Ponto({self._x}, {self._y})"</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Objetos hasheáveis</span><span>26 / 33</span></div>
+        <div class="prog" style="width: 78.8%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="27">
+        <h1 class="t">Usando o Ponto como chave</h1>
+        <p class="lead">Pontos iguais viram uma só chave.</p>
+        <div class="cell" data-grupo="pt" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="4" wrap="off">
+p = Ponto(1, 2)
+print(Ponto(1, 2) in {p})
+print(len({p, Ponto(1, 2), Ponto(3, 4)}))
+print({p: "origem"}[Ponto(1, 2)])</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Objetos hasheáveis</span><span>27 / 33</span></div>
+        <div class="prog" style="width: 81.8%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="28">
+        <h1 class="t">Hash sobre parte dos atributos</h1>
+        <p class="lead">O hash pode usar menos atributos que o eq, desde que sejam imutáveis.</p>
+        <div class="cell" data-grupo="rg" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="12" wrap="off">
+class Registro:
+    def __init__(self, matricula, nome):
+        self._matricula, self.nome = matricula, nome
+    def __eq__(self, o):
+        return self._matricula == o._matricula
+    def __hash__(self):
+        return hash(self._matricula)
+
+r1 = Registro(202601, "Ana")
+r2 = Registro(202601, "Ana Silva")
+turma = {r1}
+print(r2 in turma, len(turma | {r2}))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Objetos hasheáveis</span><span>28 / 33</span></div>
+        <div class="prog" style="width: 84.8%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="29">
+        <h1 class="t">Atalho: dataclass(frozen=True)</h1>
+        <div class="cell" data-grupo="dc" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="10" wrap="off">
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Q:
+    x: int
+    y: int
+
+q = Q(1, 2)
+print(q, hash(q) == hash(Q(1, 2)), len({q, Q(1, 2)}))
+q.x = 5</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Objetos hasheáveis</span><span>29 / 33</span></div>
+        <div class="prog" style="width: 87.9%"></div>
+      </section>
+      <section class="slide b-green" data-n="30">
+        <div class="div">
+          <div class="big">4</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 4</div>
+          <div class="tt">Fechamento</div>
+          <div class="bar"></div>
+          <div class="st">O objeto também é um dicionário</div>
+        </div>
+      </section>
+      <section class="slide b-green" data-n="31">
+        <h1 class="t">O objeto também é um dicionário</h1>
+        <p class="lead">Os atributos de cada instância ficam num dict.</p>
+        <div class="cell" data-grupo="fm" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="7" wrap="off">
+class P:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+a = P(1, 2)
+print(a.__dict__)
+print(a.__dict__["x"], a.x)</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Fechamento</span><span>31 / 33</span></div>
+        <div class="prog" style="width: 93.9%"></div>
+      </section>
+      <section class="slide b-green" data-n="32">
+        <h1 class="t">O que vimos</h1>
+        <p class="lead">A estrutura por trás de dict e set.</p>
+        <div class="rl c-cyan">
+          <div class="a">Tabela hash</div>
+          <div class="b">índice calculado: O(1) em média</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">Colisões</div>
+          <div class="b">baldes; hash ruim vira O(n)</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Hasheáveis</div>
+          <div class="b">imutáveis, com __eq__ e __hash__ coerentes</div>
+        </div>
+        <div class="rl c-green">
+          <div class="a">Receita</div>
+          <div class="b">frozen dataclass ou eq e hash sobre os mesmos atributos</div>
+        </div>
+        <div class="foot"><span>Fechamento</span><span>32 / 33</span></div>
+        <div class="prog" style="width: 97%"></div>
+      </section>
+      <section class="slide b-green" data-n="33">
+        <div class="div">
+          <div class="pr">&gt;&gt;&gt; # fim</div>
+          <div class="tt">Dúvidas?</div>
+          <div class="st">Obrigado pela turma!</div>
+        </div>
+      </section>
+    </div>
+    <script>
+      const BASE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
+      const HELPER = `import sys, io, ast, json, traceback, linecache
+
+_ns = {}
+_n = [0]
+
+def limpar(grupo=None):
+    if grupo is None:
+        _ns.clear()
+    else:
+        _ns.pop(grupo, None)
+
+def rodar(codigo, grupo):
+    ns = _ns.setdefault(grupo, {"__name__": "__main__"})
+    _n[0] += 1
+    nome = f"<celula {_n[0]}>"
+    linecache.cache[nome] = (len(codigo), None, codigo.splitlines(True), nome)
+    buf = io.StringIO()
+    velho = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    erro = ""
+    try:
+        arvore = ast.parse(codigo, nome)
+        ultimo = None
+        if arvore.body and isinstance(arvore.body[-1], ast.Expr):
+            ultimo = ast.Expression(arvore.body.pop().value)
+        exec(compile(arvore, nome, "exec"), ns)
+        if ultimo is not None:
+            v = eval(compile(ultimo, nome, "eval"), ns)
+            if v is not None:
+                print(repr(v))
+    except BaseException as e:
+        tb = e.__traceback__.tb_next
+        if tb is None:
+            erro = "".join(traceback.format_exception_only(type(e), e))
+        else:
+            erro = "".join(traceback.format_exception(type(e), e, tb))
+    finally:
+        sys.stdout, sys.stderr = velho
+    linhas = [l for l in erro.split("\\n") if not (l.strip() and set(l.strip()) <= set("~^"))]
+    erro = "\\n".join(linhas)
+    return json.dumps({"saida": buf.getvalue(), "erro": erro.rstrip("\\n")})
+`;
+      const NOTAS = [
+        {
+          titulo: "Capa",
+          bloco: "Abertura",
+          min: 5,
+          fala: "Fechamos a sequência com a estrutura que está por trás de dicionários e conjuntos: a tabela hash, e com o que um objeto precisa ter para ser usado como chave.",
+          pergunta: "",
+        },
+        {
+          titulo: "Roteiro",
+          bloco: "Abertura",
+          min: 5,
+          fala: "Vamos construir uma pequena tabela hash para ver o mecanismo funcionando.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 1",
+          bloco: "Dicionários e conjuntos",
+          min: 15,
+          fala: "Primeiro, relembrar o que eles oferecem.",
+          pergunta: "",
+        },
+        {
+          titulo: "Buscar um alvo: lista ou conjunto",
+          bloco: "Dicionários e conjuntos",
+          min: 15,
+          fala: "Na lista, o in compara elemento a elemento: O de n. No conjunto, vai direto à posição. Imprimimos só a comparação porque os tempos variam, mas teste imprimir tl e ts, e depois dobrar n.",
+          pergunta: "Como é possível ir direto à posição sem saber onde o item está?",
+        },
+        {
+          titulo: "Mesma pergunta, custos diferentes",
+          bloco: "Dicionários e conjuntos",
+          min: 15,
+          fala: "A resposta está nas próximas partes.",
+          pergunta: "",
+        },
+        {
+          titulo: "Dicionário: chave e valor",
+          bloco: "Dicionários e conjuntos",
+          min: 15,
+          fala: "Uma chave ausente com colchetes levanta KeyError. Desde o Python 3.7, a ordem de inserção é preservada.",
+          pergunta: "",
+        },
+        {
+          titulo: "Conjunto: só chaves",
+          bloco: "Dicionários e conjuntos",
+          min: 15,
+          fala: "Um conjunto é, na prática, um dicionário sem valores. Por isso não existe A de zero.",
+          pergunta: "",
+        },
+        {
+          titulo: "Contador de palavras",
+          bloco: "Dicionários e conjuntos",
+          min: 15,
+          fala: "Com uma lista de pares, cada consulta percorreria a lista toda. O sorted foi usado para a saída do conjunto ter sempre a mesma ordem.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 2",
+          bloco: "Como a tabela funciona",
+          min: 25,
+          fala: "Agora o mecanismo.",
+          pergunta: "",
+        },
+        {
+          titulo: "O vetor tem posições",
+          bloco: "Como a tabela funciona",
+          min: 25,
+          fala: "É a mesma ideia do Array e do Grid: o acesso é uma conta, não uma busca.",
+          pergunta: "",
+        },
+        {
+          titulo: "índice = hash(chave) % capacidade",
+          bloco: "Como a tabela funciona",
+          min: 25,
+          fala: "Na lista, a posição de um item depende da ordem em que foi inserido. Na tabela hash, depende só da chave.",
+          pergunta: "",
+        },
+        {
+          titulo: "Índices com capacidade 8",
+          bloco: "Como a tabela funciona",
+          min: 25,
+          fala: "O índice não segue a ordem de inserção. E 10, 18 e 26 caem na mesma posição, a 2.",
+          pergunta: "",
+        },
+        {
+          titulo: "Colisões",
+          bloco: "Como a tabela funciona",
+          min: 25,
+          fala: "Com colisão, só as chaves do mesmo balde são comparadas com o igual-igual. Vamos construir a versão com encadeamento.",
+          pergunta: "",
+        },
+        {
+          titulo: "Um conjunto hash por encadeamento",
+          bloco: "Como a tabela funciona",
+          min: 25,
+          fala: "_balde calcula o índice e devolve o balde. adicionar evita duplicatas comparando só dentro do balde. O in também só olha o balde.",
+          pergunta: "",
+        },
+        {
+          titulo: "Usando o ConjuntoHash",
+          bloco: "Como a tabela funciona",
+          min: 25,
+          fala: "O segundo 10 não duplicou. Os números 10, 18 e 26 dividem um balde. Para achar o 18, só é preciso olhar três itens, não a tabela toda.",
+          pergunta: "",
+        },
+        {
+          titulo: "O que é uma função hash",
+          bloco: "Como a tabela funciona",
+          min: 25,
+          fala: "Hashes iguais com objetos diferentes é justamente a colisão.",
+          pergunta: "",
+        },
+        {
+          titulo: "hash() na prática",
+          bloco: "Como a tabela funciona",
+          min: 25,
+          fala: "Para inteiros pequenos, o hash é o próprio valor, exceto o menos 1, que o CPython reserva e troca por menos 2. Como 1, 1.0 e True são iguais, ocupam uma só posição no conjunto.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 3",
+          bloco: "Objetos hasheáveis",
+          min: 30,
+          fala: "Quais objetos podem ser chaves, e como fazer os nossos serem.",
+          pergunta: "",
+        },
+        {
+          titulo: "Objeto hasheável",
+          bloco: "Objetos hasheáveis",
+          min: 30,
+          fala: "Se o valor muda, o hash muda, e o objeto fica no balde errado.",
+          pergunta: "",
+        },
+        {
+          titulo: "Erros típicos",
+          bloco: "Objetos hasheáveis",
+          min: 30,
+          fala: "A tupla (1, 2) funciona. A tupla ([1], 2) falha, porque contém uma lista. Para usar uma lista como chave, converta antes com tuple.",
+          pergunta: "",
+        },
+        {
+          titulo: "Chave composta: grade esparsa",
+          bloco: "Objetos hasheáveis",
+          min: 30,
+          fala: "Só as células usadas ocupam memória, diferente do Grid, que aloca todas. Células ausentes valem zero, graças ao get.",
+          pergunta: "",
+        },
+        {
+          titulo: "Chave mutável: o risco",
+          bloco: "Objetos hasheáveis",
+          min: 30,
+          fala: "O objeto continua no conjunto, que tem tamanho 1, mas nenhuma busca o acha: ele está no balde do hash antigo. É uma falha silenciosa.",
+          pergunta: "Por que Mut(1) in S também dá False?",
+        },
+        {
+          titulo: "Função hash ruim",
+          bloco: "Objetos hasheáveis",
+          min: 30,
+          fala: "Com tudo no mesmo balde, a tabela degenera numa lista: O de n por inserção. Dobrar n multiplica o tempo por quatro.",
+          pergunta: "",
+        },
+        {
+          titulo: "Padrão: igualdade por identidade",
+          bloco: "Objetos hasheáveis",
+          min: 30,
+          fala: "Duas instâncias com o mesmo conteúdo são tratadas como diferentes. O padrão é útil para identidade, não para valor.",
+          pergunta: "",
+        },
+        {
+          titulo: "Definiu __eq__? O hash some",
+          bloco: "Objetos hasheáveis",
+          min: 30,
+          fala: "O contrato é: se a é igual a b, então os hashes são iguais. Ao mudar o igual, o Python não sabe mais qual hash é coerente, e remove o hash.",
+          pergunta: "",
+        },
+        {
+          titulo: "Classe hasheável: o Ponto",
+          bloco: "Objetos hasheáveis",
+          min: 30,
+          fala: "Esta é a receita: imutável, eq comparando os atributos, hash sobre a tupla desses mesmos atributos.",
+          pergunta: "",
+        },
+        {
+          titulo: "Usando o Ponto como chave",
+          bloco: "Objetos hasheáveis",
+          min: 30,
+          fala: "Um ponto novo, com o mesmo conteúdo, encontra o antigo no conjunto e no dicionário.",
+          pergunta: "",
+        },
+        {
+          titulo: "Hash sobre parte dos atributos",
+          bloco: "Objetos hasheáveis",
+          min: 30,
+          fala: "Dois registros com a mesma matrícula são o mesmo aluno, mesmo com nomes diferentes. O hash depende só da matrícula, que não muda, e é coerente com o eq.",
+          pergunta: "",
+        },
+        {
+          titulo: "Atalho: dataclass(frozen=True)",
+          bloco: "Objetos hasheáveis",
+          min: 30,
+          fala: "O dataclass congelado dá a receita completa em poucas linhas. A tentativa de alterar um campo levanta erro.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 4",
+          bloco: "Fechamento",
+          min: 5,
+          fala: "Uma última observação.",
+          pergunta: "",
+        },
+        {
+          titulo: "O objeto também é um dicionário",
+          bloco: "Fechamento",
+          min: 5,
+          fala: "Consultar a.x é, no fundo, consultar a chave x numa tabela hash. Por isso o __slots__, que elimina o dicionário, troca flexibilidade por memória.",
+          pergunta: "",
+        },
+        {
+          titulo: "O que vimos",
+          bloco: "Fechamento",
+          min: 5,
+          fala: "A última aula, a Ponte, reúne tudo o que será usado em Estruturas de Dados.",
+          pergunta: "",
+        },
+        { titulo: "Fim", bloco: "Fechamento", min: 5, fala: "Dúvidas?", pergunta: "" },
+      ];
+
+      /* ---------- escala 4:3 ---------- */
+      const stage = document.getElementById("stage");
+      function ajusta() {
+        const s = Math.min(innerWidth / 1024, innerHeight / 768);
+        stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+      }
+      addEventListener("resize", ajusta);
+      ajusta();
+
+      /* ---------- destaque de sintaxe ---------- */
+      const KW = new Set(
+        "False None True and as assert break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(
+          " ",
+        ),
+      );
+      const BI = new Set(
+        "print len range type isinstance issubclass super sorted min max sum list dict set tuple str int float repr iter next bool getattr hasattr id enumerate zip map filter abs round open input".split(
+          " ",
+        ),
+      );
+      const RE =
+        /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[fF]?"(?:\\.|[^"\\\n])*"|[fF]?'(?:\\.|[^'\\\n])*')|([A-Za-z_]\w*)|([\s\S])/g;
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function hl(src) {
+        let out = "",
+          m;
+        RE.lastIndex = 0;
+        while ((m = RE.exec(src))) {
+          if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+          else if (m[2]) out += `<span class="hstr">${esc(m[2])}</span>`;
+          else if (m[3]) {
+            const w = m[3];
+            if (KW.has(w)) out += `<span class="k">${w}</span>`;
+            else if (w === "self" || w === "cls") out += `<span class="s1">${w}</span>`;
+            else if (/^__\w+__$/.test(w) || BI.has(w)) out += `<span class="b1">${w}</span>`;
+            else out += esc(w);
+          } else out += esc(m[4]);
+        }
+        return out + "\n";
+      }
+      function ajustaAltura(ed) {
+        const pre = ed.querySelector("pre");
+        ed.querySelector("textarea").style.height = pre.offsetHeight + "px";
+      }
+      document.querySelectorAll(".ro").forEach((el) => {
+        el.innerHTML = hl(el.textContent).replace(/\n$/, "");
+      });
+
+      /* ---------- worker com Pyodide ---------- */
+      const st = document.getElementById("status");
+      let modo = "worker",
+        py = null,
+        worker = null,
+        pronto = false,
+        esperaPronto = [],
+        pend = new Map(),
+        nid = 0,
+        fila = Promise.resolve();
+      let ran = new Set(),
+        ocupado = 0,
+        hideT = null;
+      function status(cls, txt) {
+        st.className = cls;
+        st.textContent = txt;
+        clearTimeout(hideT);
+        if (cls === "ok")
+          hideT = setTimeout(() => {
+            if (st.className === "ok") st.classList.add("hide");
+          }, 3500);
+      }
+      function novoWorker() {
+        pronto = false;
+        status("", "● Python: carregando…");
+        const src = `import {loadPyodide} from ${JSON.stringify(BASE + "pyodide.mjs")};
+const BASE=${JSON.stringify(BASE)};const HELPER=${JSON.stringify(HELPER)};
+const ready=(async()=>{const py=await loadPyodide({indexURL:BASE});py.runPython(HELPER);postMessage({t:"pronto",v:py.version});return py;})();
+ready.catch(e=>postMessage({t:"falha",m:String(e)}));
+onmessage=async(e)=>{const m=e.data;const py=await ready;
+ if(m.t==="rodar"){let r;try{r=py.globals.get("rodar")(m.codigo,m.grupo);}catch(err){r=JSON.stringify({saida:"",erro:String(err)});}postMessage({t:"res",id:m.id,r});}};`;
+        worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })), {
+          type: "module",
+        });
+        const w = worker;
+        w.onmessage = (e) => {
+          const m = e.data;
+          if (m.t === "pronto") {
+            pronto = true;
+            status("ok", "● Python " + m.v + " pronto");
+            esperaPronto.splice(0).forEach((f) => f());
+          } else if (m.t === "falha") {
+            status("err", "● Python não carregou (internet?)");
+          } else if (m.t === "res") {
+            const p = pend.get(m.id);
+            if (p) {
+              pend.delete(m.id);
+              p(JSON.parse(m.r));
+            }
+          }
+        };
+        w.onerror = () => {
+          if (!pronto && modo === "worker") {
+            w.terminate();
+            modo = "main";
+            iniciaMain();
+          } else status("err", "● Python não carregou (internet?)");
+        };
+      }
+      async function iniciaMain() {
+        status("", "● Python: carregando…");
+        try {
+          const m = await import(BASE + "pyodide.mjs");
+          py = await m.loadPyodide({ indexURL: BASE });
+          py.runPython(HELPER);
+          pronto = true;
+          status("ok", "● Python " + py.version + " pronto");
+          esperaPronto.splice(0).forEach((f) => f());
+        } catch (e) {
+          status("err", "● Python não carregou (internet?)");
+        }
+      }
+      async function rodaMain(codigo, grupo) {
+        await new Promise((r) => setTimeout(r, 30));
+        try {
+          return JSON.parse(py.globals.get("rodar")(codigo, grupo));
+        } catch (e) {
+          return { saida: "", erro: String(e) };
+        }
+      }
+      function aguardaPronto() {
+        return pronto ? Promise.resolve() : new Promise((r) => esperaPronto.push(r));
+      }
+      function reiniciar() {
+        if (modo === "main") return;
+        if (worker) worker.terminate();
+        pend.forEach((p) => p({ saida: "", erro: "(execução interrompida)" }));
+        pend.clear();
+        ran.clear();
+        ocupado = 0;
+        fila = Promise.resolve();
+        novoWorker();
+      }
+      st.addEventListener("click", () => {
+        if (modo === "worker" && st.classList.contains("run")) reiniciar();
+      });
+
+      function mostra(cell, res) {
+        const out = cell.querySelector(".out");
+        out.textContent = "";
+        if (res.saida) {
+          const s = document.createElement("span");
+          s.textContent = res.saida.replace(/\n$/, "");
+          out.appendChild(s);
+        }
+        if (res.erro) {
+          const e = document.createElement("span");
+          e.className = "e";
+          e.textContent = res.erro;
+          out.appendChild(e);
+        }
+        if (!res.saida && !res.erro) {
+          const e = document.createElement("span");
+          e.className = "w";
+          e.textContent = "(sem saída)";
+          out.appendChild(e);
+        }
+        out.classList.toggle("erro", !!res.erro);
+        out.classList.add("on");
+      }
+      async function rodaUma(cell) {
+        const btn = cell.querySelector(".run");
+        btn.disabled = true;
+        garanteWorker();
+        await aguardaPronto();
+        const codigo = cell.querySelector("textarea").value;
+        const id = ++nid;
+        ocupado++;
+        status("run", modo === "worker" ? "● executando… (clique para parar)" : "● executando…");
+        const res =
+          modo === "main"
+            ? await rodaMain(codigo, cell.dataset.grupo)
+            : await new Promise((r) => {
+                pend.set(id, r);
+                worker.postMessage({ t: "rodar", id, codigo, grupo: cell.dataset.grupo });
+              });
+        ocupado = Math.max(0, ocupado - 1);
+        if (!ocupado) status("ok", "● Python pronto");
+        mostra(cell, res);
+        ran.add(cell);
+        btn.disabled = false;
+      }
+      function executar(cell) {
+        fila = fila.then(async () => {
+          const todas = [...document.querySelectorAll(`.cell[data-grupo="${cell.dataset.grupo}"]`)];
+          const i = todas.indexOf(cell);
+          for (const c of todas.slice(0, i)) if (c.dataset.def && !ran.has(c)) await rodaUma(c);
+          await rodaUma(cell);
+        });
+        return fila;
+      }
+      document.querySelectorAll(".cell").forEach((cell) => {
+        const ta = cell.querySelector("textarea"),
+          pre = cell.querySelector("pre"),
+          ed = cell.querySelector(".ed");
+        cell.dataset.orig = ta.value;
+        const atual = () => {
+          pre.innerHTML = hl(ta.value);
+          ajustaAltura(ed);
+        };
+        ta.addEventListener("input", atual);
+        ta.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.shiftKey) && e.key === "Enter") {
+            e.preventDefault();
+            executar(cell);
+            return;
+          }
+          if (e.key === "Escape") {
+            ta.blur();
+            return;
+          }
+          if (e.key === "Tab") {
+            e.preventDefault();
+            document.execCommand("insertText", false, "    ");
+            return;
+          }
+          if (e.key === "Enter") {
+            const v = ta.value,
+              p = ta.selectionStart;
+            const ini = v.lastIndexOf("\n", p - 1) + 1;
+            const lin = v.slice(ini, p);
+            let ind = (lin.match(/^ */) || [""])[0];
+            if (/:\s*$/.test(lin)) ind += "    ";
+            e.preventDefault();
+            document.execCommand("insertText", false, "\n" + ind);
+          }
+        });
+        cell.querySelector(".run").addEventListener("click", () => executar(cell));
+        cell.querySelector(".reset").addEventListener("click", () => {
+          ta.value = cell.dataset.orig;
+          atual();
+          cell.querySelector(".out").classList.remove("on");
+        });
+        atual();
+      });
+      window.addEventListener("load", () =>
+        document.querySelectorAll(".cell .ed").forEach(ajustaAltura),
+      );
+      if (document.fonts && document.fonts.ready)
+        document.fonts.ready.then(() =>
+          document.querySelectorAll(".cell .ed").forEach(ajustaAltura),
+        );
+
+      /* ---------- navegação ---------- */
+      const slides = [...document.querySelectorAll(".slide")];
+      let cur = 0;
+      function ir(n) {
+        cur = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach((s, i) => s.classList.toggle("on", i === cur));
+        document.querySelectorAll(".slide.on .cell .ed").forEach(ajustaAltura);
+        try {
+          history.replaceState(null, "", "#" + (cur + 1));
+        } catch (e) {}
+        atualizaNotas();
+      }
+      function proximo() {
+        ir(cur + 1);
+      }
+      function anterior() {
+        ir(cur - 1);
+      }
+      function executarSlide() {
+        const cs = [...slides[cur].querySelectorAll(".cell")];
+        (async () => {
+          for (const c of cs) await executar(c);
+        })();
+      }
+      addEventListener("keydown", (e) => {
+        const t = e.target;
+        if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT")) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        switch (e.key) {
+          case "ArrowRight":
+          case "PageDown":
+          case " ":
+          case "Enter":
+            e.preventDefault();
+            proximo();
+            break;
+          case "ArrowLeft":
+          case "PageUp":
+          case "Backspace":
+            e.preventDefault();
+            anterior();
+            break;
+          case "Home":
+            ir(0);
+            break;
+          case "End":
+            ir(slides.length - 1);
+            break;
+          case "r":
+          case "R":
+            executarSlide();
+            break;
+          case "s":
+          case "S":
+            abrirNotas();
+            break;
+          case "f":
+          case "F":
+            if (document.fullscreenElement) document.exitFullscreen();
+            else
+              document.documentElement.requestFullscreen &&
+                document.documentElement.requestFullscreen();
+            break;
+        }
+      });
+
+      /* ---------- janela de notas do apresentador ---------- */
+      let nw = null,
+        t0 = 0,
+        timer = null;
+      function abrirNotas() {
+        nw = window.open("", "notas_aula", "width=900,height=720");
+        if (!nw) {
+          return;
+        }
+        nw.document.open();
+        nw.document.write(`<!doctype html><meta charset="utf-8"><title>Notas do apresentador</title>
+<style>body{margin:0;background:#111;color:#eee;font:22px/1.45 "Segoe UI",Arial,sans-serif;padding:22px 28px}
+h2{margin:0 0 6px;color:#00F5FD;font-size:30px}.m{color:#8A8F98;font-size:18px;margin-bottom:14px}
+.f{font-size:26px;margin:14px 0}.p{color:#FFCC00;font-size:24px;margin:10px 0}.n{color:#8A8F98;margin-top:22px;font-size:20px}
+.t{position:fixed;right:24px;top:16px;font:600 28px monospace;color:#97FF00}</style>
+<div class="t" id="t">00:00</div><div id="r"></div>`);
+        nw.document.close();
+        t0 = Date.now();
+        clearInterval(timer);
+        timer = setInterval(() => {
+          if (!nw || nw.closed) {
+            clearInterval(timer);
+            return;
+          }
+          const s = Math.floor((Date.now() - t0) / 1000);
+          nw.document.getElementById("t").textContent =
+            String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+        }, 1000);
+        atualizaNotas();
+      }
+      function atualizaNotas() {
+        if (!nw || nw.closed) return;
+        const d = NOTAS[cur],
+          prox = NOTAS[cur + 1];
+        const h = (x) => esc(x || "");
+        nw.document.getElementById("r").innerHTML =
+          `<div class="m">Slide ${cur + 1} / ${NOTAS.length} · Bloco: ${h(d.bloco)} (previsto ${d.min} min)</div>
+    <h2>${h(d.titulo)}</h2>
+    <div class="f">${h(d.fala)}</div>
+    ${d.pergunta ? `<div class="p">❓ ${h(d.pergunta)}</div>` : ""}
+    <div class="n">Próximo: ${prox ? h(prox.titulo) : "—"}</div>`;
+      }
+
+      /* ---------- início ---------- */
+      // Dentro de outra página (iframe), o Python só carrega na primeira execução.
+      let iniciado = false;
+      function garanteWorker() {
+        if (!iniciado) {
+          iniciado = true;
+          novoWorker();
+        }
+      }
+      if (window.self === window.top) garanteWorker();
+      else status("", "● Python: carrega ao executar");
+      const h0 = parseInt((location.hash || "").slice(1), 10);
+      ir(isNaN(h0) ? 0 : h0 - 1);
+    </script>
+  </body>
+</html>

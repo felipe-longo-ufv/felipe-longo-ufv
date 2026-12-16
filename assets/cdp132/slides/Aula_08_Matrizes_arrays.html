@@ -1,0 +1,2156 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CDP 132 - Aula 08 - Matrizes (arrays)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #07090c;
+        --surface: #0d1117;
+        --hair: rgba(255, 255, 255, 0.11);
+        --tcyan: #00f5fd;
+        --tyellow: #ffcc00;
+        --tgreen: #97ff00;
+        --torange: #ff8200;
+        --tred: #ff3131;
+        --twater: #00efb5;
+        --tgray: #ffffff;
+        --ttext: #ffffff;
+        --kw: #2bd1d8;
+        --cyanline: rgba(0, 245, 253, 0.38);
+        --sans: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+        --mono:
+          "IBM Plex Mono", "JetBrains Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono",
+          monospace;
+        --r: 10px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+      }
+      body {
+        font-family: var(--sans);
+        color: var(--ttext);
+        -webkit-font-smoothing: antialiased;
+      }
+      #stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1024px;
+        height: 768px;
+        background: var(--ink);
+        transform-origin: center center;
+        overflow: hidden;
+      }
+      .slide {
+        display: none;
+        position: absolute;
+        inset: 0;
+        padding: 30px 52px 58px 52px;
+        --bc: var(--tcyan);
+        isolation: isolate;
+        overflow: hidden;
+      }
+      /* fundo: grade de pontos que some para baixo e brilho da cor do bloco no canto */
+      .slide::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.13) 1.3px, transparent 1.6px) 0
+          0/34px 34px;
+        -webkit-mask-image: linear-gradient(
+          160deg,
+          #000 0%,
+          rgba(0, 0, 0, 0.55) 38%,
+          transparent 78%
+        );
+        mask-image: linear-gradient(160deg, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 78%);
+      }
+      .slide::after {
+        content: "";
+        position: absolute;
+        right: -220px;
+        top: -260px;
+        width: 760px;
+        height: 760px;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(
+          circle,
+          color-mix(in srgb, var(--bc) 24%, transparent) 0%,
+          color-mix(in srgb, var(--bc) 8%, transparent) 42%,
+          transparent 68%
+        );
+      }
+      .slide.on {
+        display: block;
+      }
+      .b-cyan {
+        --bc: var(--tcyan);
+      }
+      .b-orange {
+        --bc: var(--torange);
+      }
+      .b-green {
+        --bc: var(--tgreen);
+      }
+      .b-yellow {
+        --bc: var(--tyellow);
+      }
+      .b-water {
+        --bc: var(--twater);
+      }
+      h1.t {
+        margin: 0;
+        font-size: 46px;
+        line-height: 1.12;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: -0.015em;
+        padding-bottom: 14px;
+        position: relative;
+      }
+      h1.t::before {
+        content: ">>>";
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 0.72em;
+        color: var(--bc);
+        margin-right: 0.5em;
+        letter-spacing: -0.04em;
+      }
+      h1.t::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          var(--bc) 0,
+          var(--bc) 96px,
+          var(--hair) 96px,
+          transparent 100%
+        );
+      }
+      p.lead {
+        margin: 16px 0 26px 0;
+        font-size: 30px;
+        line-height: 1.3;
+        color: #fff;
+      }
+      code,
+      .m {
+        font-family: var(--mono);
+      }
+      em {
+        color: var(--torange);
+        font-style: normal;
+      }
+
+      /* rodapé: bloco atual e progresso */
+      .foot {
+        position: absolute;
+        left: 52px;
+        right: 52px;
+        bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 22px;
+        color: #fff;
+      }
+      .prog {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 4px;
+        background: var(--bc);
+      }
+
+      /* listas */
+      ul.it {
+        list-style: none;
+        margin: 6px 0 0 0;
+        padding: 0;
+      }
+      ul.it li {
+        position: relative;
+        padding-left: 38px;
+        margin: 0 0 30px 0;
+        font-size: 34px;
+        line-height: 1.28;
+      }
+      ul.it li::before {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 0.5em;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--torange);
+      }
+      ul.it.g li {
+        font-size: 40px;
+        margin-bottom: 32px;
+      }
+      ul.it.g li::before {
+        top: 0.52em;
+        width: 14px;
+        height: 14px;
+      }
+      ul.it code {
+        font-size: 0.84em;
+        color: #ffd84a;
+        background: rgba(255, 204, 0, 0.1);
+        border-radius: 7px;
+        padding: 1px 9px;
+      }
+
+      /* capa e divisores */
+      .capa,
+      .div {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100%;
+        padding-bottom: 20px;
+        position: relative;
+      }
+      .pr {
+        font-family: var(--mono);
+        color: var(--bc);
+        font-size: 34px;
+        margin-bottom: 26px;
+      }
+      .capa .l1 {
+        font-size: 34px;
+        color: var(--ttext);
+        margin-bottom: 4px;
+      }
+      .capa .l2 {
+        font-size: 30px;
+        color: var(--tgray);
+        margin-bottom: 54px;
+      }
+      .capa .tt {
+        font-size: 72px;
+        font-weight: 700;
+        color: var(--tyellow);
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+        margin-bottom: 26px;
+        position: relative;
+      }
+      .bar {
+        width: 120px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--bc);
+        margin-bottom: 26px;
+      }
+      .capa .st {
+        font-size: 32px;
+        color: var(--ttext);
+        max-width: 760px;
+        line-height: 1.3;
+      }
+      .capa .dica {
+        position: absolute;
+        left: 0;
+        bottom: 6px;
+        font-size: 24px;
+        color: var(--tgray);
+      }
+      .capa .ghost {
+        position: absolute;
+        right: -30px;
+        top: 6%;
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 330px;
+        line-height: 1;
+        letter-spacing: -0.06em;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--bc);
+        opacity: 0.3;
+      }
+      .div .tt {
+        font-size: 68px;
+        font-weight: 700;
+        color: var(--tyellow);
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+        margin-bottom: 22px;
+        max-width: 700px;
+        position: relative;
+      }
+      .div .st {
+        font-size: 34px;
+        color: #fff;
+        position: relative;
+      }
+      .div .big {
+        position: absolute;
+        right: -8px;
+        top: 50%;
+        transform: translateY(-54%);
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 430px;
+        line-height: 1;
+        color: transparent;
+        -webkit-text-stroke: 2px var(--bc);
+        opacity: 0.34;
+      }
+      .capa::before,
+      .div::before {
+        content: "";
+        position: absolute;
+        left: -52px;
+        top: 50%;
+        width: 6px;
+        height: 46%;
+        transform: translateY(-50%);
+        background: var(--bc);
+      }
+
+      /* linhas de lista com marcador de cor (roteiro / próximos passos) */
+      .rl {
+        border-left: 6px solid var(--c);
+        padding: 4px 0 5px 24px;
+        margin: 0 0 22px 0;
+      }
+      .rl .a {
+        font-size: 32px;
+        font-weight: 600;
+        color: var(--c);
+        line-height: 1.2;
+      }
+      .rl .b {
+        font-size: 27px;
+        color: var(--ttext);
+        line-height: 1.3;
+        margin-top: 6px;
+      }
+      .c-cyan {
+        --c: var(--tcyan);
+      }
+      .c-orange {
+        --c: var(--torange);
+      }
+      .c-green {
+        --c: var(--tgreen);
+      }
+      .c-yellow {
+        --c: var(--tyellow);
+      }
+      .c-water {
+        --c: var(--twater);
+      }
+
+      /* diagrama */
+      .dg {
+        position: relative;
+        height: 470px;
+        margin-top: 6px;
+      }
+      .dg svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .bx {
+        position: absolute;
+        border: 2px solid var(--c);
+        border-radius: var(--r);
+        background: var(--surface);
+        padding: 14px 20px;
+        text-align: center;
+      }
+      .bx .a {
+        font-size: 38px;
+        font-weight: 600;
+        color: var(--c);
+      }
+      .bx .b {
+        font-size: 34px;
+        font-family: var(--mono);
+        color: var(--tyellow);
+        line-height: 1.35;
+      }
+      .bx .s {
+        font-size: 31px;
+        color: var(--ttext);
+        margin-top: 4px;
+      }
+      .legenda {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 6px;
+        text-align: center;
+        font-size: 34px;
+        color: var(--tgray);
+      }
+
+      /* tabela */
+      table.tb {
+        border-collapse: collapse;
+        margin-top: 4px;
+        width: 100%;
+      }
+      table.tb td {
+        font-family: var(--mono);
+        font-size: 31px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--hair);
+      }
+      table.tb td:first-child {
+        color: var(--ttext);
+        width: 46%;
+      }
+      table.tb td:last-child {
+        color: var(--tyellow);
+      }
+      table.tb td.sep {
+        color: var(--tcyan);
+        width: 6%;
+        text-align: center;
+      }
+
+      /* células de código no estilo notebook */
+      .cell {
+        margin: 0 0 14px 0;
+      }
+      .win {
+        background: var(--surface);
+        border: 1px solid var(--hair);
+        border-radius: var(--r);
+        overflow: hidden;
+      }
+      .win:focus-within {
+        border-color: var(--cyanline);
+      }
+      .wh {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 5px 12px 5px 16px;
+        border-bottom: 1px solid var(--hair);
+      }
+      .wh .lb {
+        font-size: 22px;
+        color: var(--tgray);
+        margin-right: auto;
+      }
+      .wh .hint {
+        font-size: 22px;
+        margin-right: 14px;
+        color: var(--tgray);
+      }
+      .wh button {
+        font-family: var(--sans);
+        font-size: 22px;
+        border-radius: 999px;
+        padding: 4px 18px;
+        cursor: pointer;
+        line-height: 1.3;
+      }
+      .wh .reset {
+        background: transparent;
+        border: 1px solid var(--hair);
+        color: var(--tgray);
+      }
+      .wh .reset:hover {
+        color: var(--ttext);
+        border-color: var(--tgray);
+      }
+      .wh .run {
+        background: var(--tcyan);
+        border: 1px solid var(--tcyan);
+        color: #021014;
+        font-weight: 600;
+      }
+      .wh .run:hover {
+        filter: brightness(1.12);
+      }
+      .wh button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .ed {
+        position: relative;
+      }
+      .ed pre,
+      .ed textarea {
+        margin: 0;
+        padding: 5px 16px;
+        font-family: var(--mono);
+        font-size: var(--fs, 24px);
+        line-height: calc(var(--fs, 24px) * 1.24);
+        tab-size: 4;
+        white-space: pre;
+        border: 0;
+        letter-spacing: 0;
+      }
+      .ed pre {
+        pointer-events: none;
+        color: var(--ttext);
+        overflow: hidden;
+      }
+      .ed textarea {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        color: transparent;
+        caret-color: #fff;
+        resize: none;
+        outline: none;
+        overflow: hidden;
+      }
+      .ed textarea::selection {
+        background: rgba(0, 245, 253, 0.35);
+        color: transparent;
+      }
+      .k {
+        color: var(--kw);
+      }
+      .s1 {
+        color: var(--tcyan);
+      }
+      .b1 {
+        color: var(--tyellow);
+      }
+      .hstr {
+        color: var(--torange);
+      }
+      .cm {
+        color: #fff;
+        font-style: normal;
+      }
+      .out {
+        display: none;
+        position: relative;
+        margin: 6px 0 0 0;
+        padding: 7px 16px 8px 18px;
+        background: var(--surface);
+        border: 0;
+        border-left: 4px solid var(--tgreen);
+        border-radius: 0 var(--r) var(--r) 0;
+        font-family: var(--mono);
+        font-size: min(var(--fs, 24px), 25px);
+        line-height: 1.28;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--tgreen);
+        max-height: 260px;
+        overflow: auto;
+      }
+      .out.on {
+        display: block;
+      }
+      .out.erro {
+        border-left-color: var(--tred);
+      }
+      .out::before {
+        content: "saída";
+        position: absolute;
+        right: 12px;
+        top: 3px;
+        font-family: var(--sans);
+        font-size: 22px;
+        color: #fff;
+      }
+      .out .e {
+        color: #ff5a5a;
+        display: block;
+      }
+      .out .w {
+        color: var(--tgray);
+      }
+
+      /* código só leitura e terminal */
+      .ro {
+        background: var(--surface);
+        border: 1px solid var(--hair);
+        border-radius: var(--r);
+        padding: 8px 16px;
+        margin: 0 0 10px 0;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 28px;
+        white-space: pre;
+      }
+      .term {
+        background: var(--surface);
+        border-left: 4px solid var(--tgreen);
+        border-radius: 0 var(--r) var(--r) 0;
+        padding: 6px 16px;
+        margin: 0 0 8px 0;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 29px;
+        white-space: pre;
+        color: var(--tgreen);
+      }
+      .term .p {
+        color: var(--tcyan);
+      }
+      .row2 {
+        display: flex;
+        gap: 16px;
+      }
+      .row2 > div {
+        flex: 1;
+      }
+
+      #status {
+        position: fixed;
+        right: 10px;
+        top: 8px;
+        font: 500 20px var(--sans);
+        color: #fff;
+        z-index: 9;
+        background: rgba(0, 0, 0, 0.65);
+        padding: 3px 11px;
+        border-radius: 999px;
+        cursor: default;
+        user-select: none;
+      }
+      #status.ok {
+        color: var(--tgreen);
+      }
+      #status.err {
+        color: var(--tred);
+      }
+      #status.run {
+        color: var(--tyellow);
+        cursor: pointer;
+      }
+      #status.hide {
+        opacity: 0;
+        transition: opacity 1.5s;
+      }
+
+      /* figuras: memória contígua e passos de inserção/remoção */
+      .mem {
+        display: grid;
+        grid-template-columns: 270px 210px 130px;
+        margin: 10px auto 0 auto;
+        width: max-content;
+      }
+      .mem .mh {
+        font-size: 26px;
+        color: #fff;
+        padding: 0 10px 16px 10px;
+      }
+      .mem .ad {
+        font: 500 30px var(--mono);
+        color: var(--tyellow);
+        height: 62px;
+        display: flex;
+        align-items: center;
+        padding-left: 10px;
+      }
+      .mem .cl {
+        height: 62px;
+        margin-top: -2px;
+        border: 2px solid var(--bc);
+        background: var(--surface);
+      }
+      .mem .ix {
+        font: 500 30px var(--mono);
+        height: 62px;
+        display: flex;
+        align-items: center;
+        padding-left: 46px;
+        color: var(--ttext);
+      }
+      .mem .hl {
+        background: color-mix(in srgb, var(--bc) 30%, transparent);
+      }
+      .nota {
+        font-size: 26px;
+        color: #fff;
+        text-align: center;
+        margin-top: 30px;
+      }
+      .stp {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .stp .col {
+        width: 128px;
+      }
+      .stp .lb2 {
+        font-size: 24px;
+        color: #fff;
+        text-align: center;
+        margin-top: 22px;
+        min-height: 56px;
+        line-height: 1.15;
+      }
+      .stp .sx {
+        height: 56px;
+        margin-top: -2px;
+        border: 2px solid #2a3140;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 30px var(--mono);
+        color: var(--ttext);
+      }
+      .stp .sx.n {
+        color: var(--tgreen);
+        border-color: var(--tgreen);
+      }
+      .stp .sx.v {
+        color: #fff;
+      }
+      .stp .ar {
+        font: 500 34px var(--mono);
+        color: var(--tgray);
+        align-self: center;
+        margin-top: -50px;
+      }
+      ul.it:not(.g) li {
+        margin-bottom: 22px;
+      }
+      p.lead + .cell {
+        margin-top: -20px;
+      }
+      ul.it.g li {
+        margin-bottom: 26px;
+      }
+      .hz {
+        display: flex;
+        justify-content: center;
+        gap: 0;
+        margin: 30px 0 0 0;
+      }
+      .hw {
+        text-align: center;
+      }
+      .hc {
+        min-width: 96px;
+        height: 68px;
+        margin-left: -2px;
+        border: 2px solid #2a3140;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 30px var(--mono);
+        color: #fff;
+        padding: 0 12px;
+      }
+      .hc.n {
+        border-color: var(--tgreen);
+        color: var(--tgreen);
+      }
+      .hi {
+        font: 500 26px var(--mono);
+        color: #fff;
+        margin-top: 12px;
+      }
+      .cap {
+        font-size: 28px;
+        color: #fff;
+        text-align: center;
+        margin-top: 26px;
+      }
+      svg.fig {
+        display: block;
+        margin: 10px auto 0 auto;
+        width: 100%;
+        max-height: 430px;
+      }
+      svg.fig .nd circle {
+        fill: #0e1116;
+        stroke: var(--bc);
+        stroke-width: 3.5;
+      }
+      svg.fig .nd text {
+        fill: #fff;
+        font: 500 28px var(--mono);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      svg.fig line {
+        stroke: #fff;
+        stroke-width: 3;
+        opacity: 0.65;
+      }
+      svg.fig .rt {
+        fill: #fff;
+        font: 500 26px var(--sans);
+        text-anchor: middle;
+      }
+      .fx {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-top: 12px;
+      }
+      .fx .rt3 {
+        font-size: 28px;
+        width: 250px;
+        flex: none;
+      }
+      .fx .hz {
+        margin: 0;
+        justify-content: flex-start;
+      }
+      .fx .hc {
+        min-width: 62px;
+        height: 54px;
+        font-size: 28px;
+      }
+      .fx .hi {
+        display: none;
+      }
+      .fy .hz {
+        margin: 34px 0 0 0;
+        justify-content: center;
+      }
+      .fy .hc {
+        min-width: 70px;
+        height: 60px;
+        font-size: 28px;
+      }
+      .out {
+        max-height: 330px;
+      }
+      svg.ll {
+        display: block;
+        margin: 12px auto 0 auto;
+        width: 100%;
+      }
+      svg.ll rect {
+        fill: #0e1116;
+        stroke: var(--bc);
+        stroke-width: 3;
+      }
+      svg.ll rect.v {
+        fill: rgba(151, 255, 0, 0.16);
+        stroke: var(--tgreen);
+      }
+      svg.ll text {
+        fill: #fff;
+        font: 500 26px var(--mono);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      svg.ll .lk {
+        fill: var(--torange);
+        stroke: none;
+      }
+      svg.ll path,
+      svg.ll line {
+        stroke: #fff;
+        stroke-width: 3;
+        fill: none;
+      }
+      svg.ll .tg {
+        fill: var(--tyellow);
+        font: 500 26px var(--sans);
+      }
+      table.tb th {
+        font: 600 28px var(--sans);
+        color: #fff;
+        text-align: left;
+        padding: 8px 14px;
+        border-bottom: 3px solid var(--bc);
+      }
+      table.tb.sm td {
+        font-size: 25px;
+        padding: 5px 12px;
+      }
+      table.tb.sm td:first-child {
+        width: 36%;
+      }
+      table.tb.sm td:nth-child(2) {
+        color: var(--ttext);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="status">● Python: carregando…</div>
+    <div id="stage">
+      <section class="slide b-cyan" data-n="1">
+        <div class="capa">
+          <div class="ghost">&gt;&gt;&gt;</div>
+          <div class="pr">&gt;&gt;&gt; # CDP 132</div>
+          <div class="l1">Programação e Estrutura de Dados I</div>
+          <div class="l2">Aula 8 · em Python</div>
+          <div class="tt">Matrizes<br />(arrays)</div>
+          <div class="bar"></div>
+          <div class="st">Uma sequência de posições e como ela fica guardada na memória</div>
+          <div class="dica">Setas avançam. R executa o código. S abre as notas. F tela cheia.</div>
+        </div>
+      </section>
+      <section class="slide b-cyan" data-n="2">
+        <h1 class="t">Roteiro</h1>
+        <p class="lead">
+          Quatro partes, indo do conceito até as operações que escrevemos nós mesmos.
+        </p>
+        <div class="rl c-cyan">
+          <div class="a">O que é um array</div>
+          <div class="b">uma sequência acessada por índice</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">Arrays na memória</div>
+          <div class="b">por que o acesso é tão rápido</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Tamanho físico e lógico</div>
+          <div class="b">quando precisa crescer ou diminuir</div>
+        </div>
+        <div class="rl c-green">
+          <div class="a">Operações em arrays</div>
+          <div class="b">inserir e remover itens</div>
+        </div>
+        <div class="foot"><span>Abertura</span><span>2 / 29</span></div>
+        <div class="prog" style="width: 6.9%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="3">
+        <div class="div">
+          <div class="big">1</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 1</div>
+          <div class="tt">O que é um array</div>
+          <div class="bar"></div>
+          <div class="st">uma sequência acessada por índice</div>
+        </div>
+      </section>
+      <section class="slide b-cyan" data-n="4">
+        <h1 class="t">Estrutura de dados</h1>
+        <p class="lead">Antes do array: como os dados de uma coleção ficam guardados.</p>
+        <ul class="it g">
+          <li>Representação interna dos dados das coleções</li>
+          <li>Mais usadas: matrizes (arrays) e estruturas ligadas</li>
+          <li>Cada abordagem guarda e acessa os dados de um jeito</li>
+          <li>Essa escolha influencia os algoritmos que usam a coleção</li>
+        </ul>
+        <div class="foot"><span>O que é um array</span><span>4 / 29</span></div>
+        <div class="prog" style="width: 13.8%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="5">
+        <h1 class="t">Matrizes (arrays)</h1>
+        <p class="lead">Uma sequência de itens, cada um numa posição numerada.</p>
+        <ul class="it">
+          <li>Itens acessados ou substituídos por índice</li>
+          <li>É a estrutura por trás de cada lista do Python</li>
+          <li>Mais restrito: não ganha nem perde posições</li>
+          <li>Aqui, um recurso didático: a nossa classe <code>Array</code></li>
+          <li>Em projetos reais: pacotes <code>array</code> e <code>numpy</code></li>
+        </ul>
+        <div class="foot"><span>O que é um array</span><span>5 / 29</span></div>
+        <div class="prog" style="width: 17.2%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="6">
+        <h1 class="t">A classe Array</h1>
+        <p class="lead">Arquivo arrays.py: cada método especial liga um operador.</p>
+        <div class="cell" data-grupo="arr" data-def="1" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="15" wrap="off">
+class Array(object):
+    def __init__(self, capacity, fillValue=None):
+        self.items = list()
+        for count in range(capacity):
+            self.items.append(fillValue)
+    def __len__(self):
+        return len(self.items)
+    def __str__(self):
+        return str(self.items)
+    def __iter__(self):
+        return iter(self.items)
+    def __getitem__(self, index):
+        return self.items[index]
+    def __setitem__(self, index, newItem):
+        self.items[index] = newItem</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>O que é um array</span><span>6 / 29</span></div>
+        <div class="prog" style="width: 20.7%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="7">
+        <h1 class="t">Usando o Array</h1>
+        <p class="lead">Criar, escrever por índice, mostrar e percorrer.</p>
+        <div class="cell" data-grupo="arr" style="--fs: 30px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="7" wrap="off">
+a = Array(5)
+print(a, len(a))
+a[0] = "D1"
+a[4] = "D5"
+print(a)
+for item in a:
+    print(item, end=" ")</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>O que é um array</span><span>7 / 29</span></div>
+        <div class="prog" style="width: 24.1%"></div>
+      </section>
+      <section class="slide b-cyan" data-n="8">
+        <h1 class="t">O array não cresce</h1>
+        <p class="lead">Escrever além da última posição gera um erro.</p>
+        <div class="cell" data-grupo="arr" style="--fs: 26px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="2" wrap="off">
+a = Array(3)
+a[3] = "novo"</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>O que é um array</span><span>8 / 29</span></div>
+        <div class="prog" style="width: 27.6%"></div>
+      </section>
+      <section class="slide b-orange" data-n="9">
+        <div class="div">
+          <div class="big">2</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 2</div>
+          <div class="tt">Arrays na memória</div>
+          <div class="bar"></div>
+          <div class="st">por que o acesso é tão rápido</div>
+        </div>
+      </section>
+      <section class="slide b-orange" data-n="10">
+        <h1 class="t">Acesso aleatório</h1>
+        <p class="lead">Ler ou escrever na posição i leva sempre o mesmo tempo.</p>
+        <ul class="it g">
+          <li>A indexação facilita guardar e retirar um item</li>
+          <li>Isso se chama <em>acesso aleatório</em></li>
+          <li>O computador chega ao i-ésimo item em um número constante de passos</li>
+          <li>O primeiro e o último item levam o mesmo tempo</li>
+        </ul>
+        <div class="foot"><span>Arrays na memória</span><span>10 / 29</span></div>
+        <div class="prog" style="width: 34.5%"></div>
+      </section>
+      <section class="slide b-orange" data-n="11">
+        <h1 class="t">Alocação contígua de memória</h1>
+        <p class="lead">Os itens ficam lado a lado, em células de endereços consecutivos.</p>
+        <div class="mem">
+          <div class="mh">Endereço (8 bits)</div>
+          <div class="mh">Bloco contíguo</div>
+          <div class="mh">Índice</div>
+          <div class="ad">10011101</div>
+          <div class="cl"></div>
+          <div class="ix">0</div>
+          <div class="ad">10011110</div>
+          <div class="cl"></div>
+          <div class="ix">1</div>
+          <div class="ad">10011111</div>
+          <div class="cl"></div>
+          <div class="ix">2</div>
+          <div class="ad">10100000</div>
+          <div class="cl"></div>
+          <div class="ix">3</div>
+          <div class="ad">10100001</div>
+          <div class="cl"></div>
+          <div class="ix">4</div>
+        </div>
+        <div class="nota">Por simplicidade, cada item ocupa uma célula.</div>
+        <div class="foot"><span>Arrays na memória</span><span>11 / 29</span></div>
+        <div class="prog" style="width: 37.9%"></div>
+      </section>
+      <section class="slide b-orange" data-n="12">
+        <h1 class="t">Calculando o endereço</h1>
+        <p class="lead">Dois valores bastam para achar qualquer item.</p>
+        <ul class="it g">
+          <li><b>Endereço base</b>: onde está o primeiro item</li>
+          <li><b>Deslocamento</b>: índice vezes o tamanho de um item</li>
+          <li>Em Python, o tamanho de um item é sempre 1</li>
+          <li>Endereço do item = base + índice</li>
+        </ul>
+        <div class="foot"><span>Arrays na memória</span><span>12 / 29</span></div>
+        <div class="prog" style="width: 41.4%"></div>
+      </section>
+      <section class="slide b-orange" data-n="13">
+        <h1 class="t">O cálculo na prática</h1>
+        <p class="lead">Base 10011101 e item de índice 2.</p>
+        <div class="cell" data-grupo="end" style="--fs: 27px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="5" wrap="off">
+base = 0b10011101
+indice = 2
+endereco = base + indice
+print(format(base, "08b"), "+", format(indice, "08b"))
+print("=", format(endereco, "08b"))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Arrays na memória</span><span>13 / 29</span></div>
+        <div class="prog" style="width: 44.8%"></div>
+      </section>
+      <section class="slide b-orange" data-n="14">
+        <h1 class="t">Memória estática</h1>
+        <p class="lead">Em linguagens mais antigas, como FORTRAN e Pascal.</p>
+        <ul class="it g">
+          <li>O tamanho é fixado antes de executar o programa</li>
+          <li>É preciso prever o maior número de itens necessário</li>
+          <li>Consequência: desperdício de memória</li>
+          <li>Pior ainda: se faltar espaço, o programa dá erro</li>
+        </ul>
+        <div class="foot"><span>Arrays na memória</span><span>14 / 29</span></div>
+        <div class="prog" style="width: 48.3%"></div>
+      </section>
+      <section class="slide b-orange" data-n="15">
+        <h1 class="t">Memória dinâmica</h1>
+        <p class="lead">Em linguagens modernas, como Java e C++.</p>
+        <ul class="it">
+          <li>Também usa um bloco contíguo e permite acesso aleatório</li>
+          <li>O tamanho não precisa ser calculado antes</li>
+          <li>Cheio: cria um array maior e copia os dados</li>
+          <li>Muito vazio: cria um array menor e copia os dados</li>
+          <li>As listas do Python fazem isso automaticamente</li>
+        </ul>
+        <div class="foot"><span>Arrays na memória</span><span>15 / 29</span></div>
+        <div class="prog" style="width: 51.7%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="16">
+        <div class="div">
+          <div class="big">3</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 3</div>
+          <div class="tt">Tamanho físico e lógico</div>
+          <div class="bar"></div>
+          <div class="st">quanto cabe e quanto está em uso</div>
+        </div>
+      </section>
+      <section class="slide b-yellow" data-n="17">
+        <h1 class="t">Tamanho físico e lógico</h1>
+        <p class="lead">Duas medidas diferentes para o mesmo array.</p>
+        <ul class="it">
+          <li><b>Físico</b>: total de células, a capacidade do array</li>
+          <li><b>Lógico</b>: quantos itens estão de fato em uso</li>
+          <li>Lógico = 0: o array está vazio</li>
+          <li>Caso contrário, o último item fica em lógico - 1</li>
+          <li>Lógico = físico: não há mais espaço</li>
+        </ul>
+        <div class="foot"><span>Tamanho físico e lógico</span><span>17 / 29</span></div>
+        <div class="prog" style="width: 58.6%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="18">
+        <h1 class="t">Os dois tamanhos em código</h1>
+        <p class="lead">O array guarda o tamanho físico. O lógico fica numa variável.</p>
+        <div class="cell" data-grupo="arr" style="--fs: 30px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="7" wrap="off">
+capacidade = 5
+tamanho_logico = 0
+a = Array(capacidade)
+for item in ("D1", "D2", "D3"):
+    a[tamanho_logico] = item
+    tamanho_logico += 1
+print(a, tamanho_logico, len(a))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Tamanho físico e lógico</span><span>18 / 29</span></div>
+        <div class="prog" style="width: 62.1%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="19">
+        <h1 class="t">Aumentando o tamanho</h1>
+        <p class="lead">O array não cresce: criamos um maior e copiamos os dados.</p>
+        <div class="cell" data-grupo="arr" data-def="1" style="--fs: 27px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="10" wrap="off">
+def aumentar(array):
+    novo = Array(len(array) + 1)
+    for i in range(len(array)):
+        novo[i] = array[i]
+    return novo
+
+a = Array(3)
+a[0], a[1], a[2] = "A", "B", "C"
+a = aumentar(a)
+print(a, len(a))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Tamanho físico e lógico</span><span>19 / 29</span></div>
+        <div class="prog" style="width: 65.5%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="20">
+        <h1 class="t">Quanto custa crescer?</h1>
+        <p class="lead">
+          Contamos as cópias ao adicionar 1000 itens, crescendo de 1 em 1 ou dobrando.
+        </p>
+        <div class="cell" data-grupo="custo" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="12" wrap="off">
+def copias(n, dobrando):
+    capacidade, total = 1, 0
+    for tamanho in range(n):
+        if tamanho == capacidade:
+            total += capacidade
+            if dobrando:
+                capacidade = capacidade * 2
+            else:
+                capacidade = capacidade + 1
+    return total
+
+print(copias(1000, False), copias(1000, True))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Tamanho físico e lógico</span><span>20 / 29</span></div>
+        <div class="prog" style="width: 69%"></div>
+      </section>
+      <section class="slide b-yellow" data-n="21">
+        <h1 class="t">Diminuindo o tamanho</h1>
+        <p class="lead">Mesma ideia, ao contrário: copiar para um array menor.</p>
+        <div class="cell" data-grupo="arr" data-def="1" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="11" wrap="off">
+def diminuir(array, tamanho_logico):
+    novo = Array(tamanho_logico)
+    for i in range(tamanho_logico):
+        novo[i] = array[i]
+    return novo
+
+b = Array(5)
+for i in range(3):
+    b[i] = i * 10
+b = diminuir(b, 3)
+print(b, len(b))</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Tamanho físico e lógico</span><span>21 / 29</span></div>
+        <div class="prog" style="width: 72.4%"></div>
+      </section>
+      <section class="slide b-green" data-n="22">
+        <div class="div">
+          <div class="big">4</div>
+          <div class="pr">&gt;&gt;&gt; # Parte 4</div>
+          <div class="tt">Operações em arrays</div>
+          <div class="bar"></div>
+          <div class="st">inserir e remover itens</div>
+        </div>
+      </section>
+      <section class="slide b-green" data-n="23">
+        <h1 class="t">Inserindo itens</h1>
+        <p class="lead">
+          Diferente de substituir: aqui os itens depois da posição precisam se mover.
+        </p>
+        <ul class="it g">
+          <li>Se não houver espaço, aumentar o tamanho</li>
+          <li>Mover os itens, da posição alvo em diante, uma casa à frente</li>
+          <li>Colocar o novo item na posição</li>
+          <li>Aumentar o tamanho lógico em 1</li>
+        </ul>
+        <div class="foot"><span>Operações em arrays</span><span>23 / 29</span></div>
+        <div class="prog" style="width: 79.3%"></div>
+      </section>
+      <section class="slide b-green" data-n="24">
+        <h1 class="t">Inserindo D5 na posição 1</h1>
+        <p class="lead">
+          Os itens se movem do último para o primeiro. Em verde, o que acabou de mudar.
+        </p>
+        <div class="stp">
+          <div class="col">
+            <div class="sx">D1</div>
+            <div class="sx">D2</div>
+            <div class="sx">D3</div>
+            <div class="sx">D4</div>
+            <div class="sx v">__</div>
+            <div class="lb2">início</div>
+          </div>
+          <div class="ar">→</div>
+          <div class="col">
+            <div class="sx">D1</div>
+            <div class="sx">D2</div>
+            <div class="sx">D3</div>
+            <div class="sx">D4</div>
+            <div class="sx n">D4</div>
+            <div class="lb2">move D4</div>
+          </div>
+          <div class="ar">→</div>
+          <div class="col">
+            <div class="sx">D1</div>
+            <div class="sx">D2</div>
+            <div class="sx">D3</div>
+            <div class="sx n">D3</div>
+            <div class="sx">D4</div>
+            <div class="lb2">move D3</div>
+          </div>
+          <div class="ar">→</div>
+          <div class="col">
+            <div class="sx">D1</div>
+            <div class="sx">D2</div>
+            <div class="sx n">D2</div>
+            <div class="sx">D3</div>
+            <div class="sx">D4</div>
+            <div class="lb2">move D2</div>
+          </div>
+          <div class="ar">→</div>
+          <div class="col">
+            <div class="sx">D1</div>
+            <div class="sx n">D5</div>
+            <div class="sx">D2</div>
+            <div class="sx">D3</div>
+            <div class="sx">D4</div>
+            <div class="lb2">insere D5</div>
+          </div>
+        </div>
+        <div class="foot"><span>Operações em arrays</span><span>24 / 29</span></div>
+        <div class="prog" style="width: 82.8%"></div>
+      </section>
+      <section class="slide b-green" data-n="25">
+        <h1 class="t">O código de inserir</h1>
+        <p class="lead">A função mostra o array a cada passo, igual à figura.</p>
+        <div class="cell" data-grupo="arr" data-def="1" style="--fs: 22px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="12" wrap="off">
+def inserir(a, n, pos, item):
+    if n == len(a):
+        a = aumentar(a)
+    for i in range(n, pos, -1):
+        a[i] = a[i - 1]
+        print(a)
+    a[pos] = item
+    print(a)
+    return a, n + 1
+a = Array(5)
+a[0], a[1], a[2], a[3] = "D1", "D2", "D3", "D4"
+a, n = inserir(a, 4, 1, "D5")</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Operações em arrays</span><span>25 / 29</span></div>
+        <div class="prog" style="width: 86.2%"></div>
+      </section>
+      <section class="slide b-green" data-n="26">
+        <h1 class="t">Removendo itens</h1>
+        <p class="lead">O inverso da inserção: puxar os itens para fechar o buraco.</p>
+        <ul class="it g">
+          <li>Mover para trás, uma casa, os itens depois da posição alvo</li>
+          <li>Diminuir o tamanho lógico em 1</li>
+        </ul>
+        <div class="foot"><span>Operações em arrays</span><span>26 / 29</span></div>
+        <div class="prog" style="width: 89.7%"></div>
+      </section>
+      <section class="slide b-green" data-n="27">
+        <h1 class="t">Removendo D2 da posição 1</h1>
+        <p class="lead">Agora os itens se movem do primeiro para o último.</p>
+        <div class="stp">
+          <div class="col">
+            <div class="sx">D1</div>
+            <div class="sx">D2</div>
+            <div class="sx">D3</div>
+            <div class="sx">D4</div>
+            <div class="sx">D5</div>
+            <div class="lb2">início</div>
+          </div>
+          <div class="ar">→</div>
+          <div class="col">
+            <div class="sx">D1</div>
+            <div class="sx n">D3</div>
+            <div class="sx">D3</div>
+            <div class="sx">D4</div>
+            <div class="sx">D5</div>
+            <div class="lb2">D3 sobe</div>
+          </div>
+          <div class="ar">→</div>
+          <div class="col">
+            <div class="sx">D1</div>
+            <div class="sx">D3</div>
+            <div class="sx n">D4</div>
+            <div class="sx">D4</div>
+            <div class="sx">D5</div>
+            <div class="lb2">D4 sobe</div>
+          </div>
+          <div class="ar">→</div>
+          <div class="col">
+            <div class="sx">D1</div>
+            <div class="sx">D3</div>
+            <div class="sx">D4</div>
+            <div class="sx n">D5</div>
+            <div class="sx">D5</div>
+            <div class="lb2">D5 sobe</div>
+          </div>
+          <div class="ar">→</div>
+          <div class="col">
+            <div class="sx">D1</div>
+            <div class="sx">D3</div>
+            <div class="sx">D4</div>
+            <div class="sx">D5</div>
+            <div class="sx v">__</div>
+            <div class="lb2">n = 4</div>
+          </div>
+        </div>
+        <div class="foot"><span>Operações em arrays</span><span>27 / 29</span></div>
+        <div class="prog" style="width: 93.1%"></div>
+      </section>
+      <section class="slide b-green" data-n="28">
+        <h1 class="t">O código de remover</h1>
+        <p class="lead">O tamanho lógico passa a 4, e a última célula fica fora dele.</p>
+        <div class="cell" data-grupo="arr" data-def="1" style="--fs: 24px">
+          <div class="win">
+            <div class="wh">
+              <span class="lb">Python</span><span class="hint">Ctrl+Enter executa</span
+              ><button class="reset">Restaurar</button><button class="run">▶ Executar</button>
+            </div>
+            <div class="ed">
+              <pre aria-hidden="true"></pre>
+              <textarea spellcheck="false" rows="11" wrap="off">
+def remover(a, n, pos):
+    for i in range(pos, n - 1):
+        a[i] = a[i + 1]
+        print(a)
+    return n - 1
+
+a = Array(5)
+for i in range(5):
+    a[i] = "D" + str(i + 1)
+n = remover(a, 5, 1)
+print(n, list(a)[:n])</textarea>
+            </div>
+          </div>
+          <pre class="out"></pre>
+        </div>
+        <div class="foot"><span>Operações em arrays</span><span>28 / 29</span></div>
+        <div class="prog" style="width: 96.6%"></div>
+      </section>
+      <section class="slide b-green" data-n="29">
+        <h1 class="t">Custo das operações</h1>
+        <p class="lead">Resumo do que o array faz bem e do que faz mal.</p>
+        <div class="rl c-cyan">
+          <div class="a">Acessar ou substituir</div>
+          <div class="b">um passo, em qualquer posição</div>
+        </div>
+        <div class="rl c-orange">
+          <div class="a">Inserir ou remover no meio</div>
+          <div class="b">mover itens: cresce com o tamanho</div>
+        </div>
+        <div class="rl c-yellow">
+          <div class="a">Aumentar ou diminuir</div>
+          <div class="b">copiar o array inteiro</div>
+        </div>
+        <div class="rl c-green">
+          <div class="a">Aumentar de 1 em 1</div>
+          <div class="b">muito caro: melhor dobrar a capacidade</div>
+        </div>
+        <div class="foot"><span>Operações em arrays</span><span>29 / 29</span></div>
+        <div class="prog" style="width: 100%"></div>
+      </section>
+    </div>
+    <script>
+      const BASE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
+      const HELPER = `import sys, io, ast, json, traceback, linecache
+
+_ns = {}
+_n = [0]
+
+def limpar(grupo=None):
+    if grupo is None:
+        _ns.clear()
+    else:
+        _ns.pop(grupo, None)
+
+def rodar(codigo, grupo):
+    ns = _ns.setdefault(grupo, {"__name__": "__main__"})
+    _n[0] += 1
+    nome = f"<celula {_n[0]}>"
+    linecache.cache[nome] = (len(codigo), None, codigo.splitlines(True), nome)
+    buf = io.StringIO()
+    velho = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    erro = ""
+    try:
+        arvore = ast.parse(codigo, nome)
+        ultimo = None
+        if arvore.body and isinstance(arvore.body[-1], ast.Expr):
+            ultimo = ast.Expression(arvore.body.pop().value)
+        exec(compile(arvore, nome, "exec"), ns)
+        if ultimo is not None:
+            v = eval(compile(ultimo, nome, "eval"), ns)
+            if v is not None:
+                print(repr(v))
+    except BaseException as e:
+        tb = e.__traceback__.tb_next
+        if tb is None:
+            erro = "".join(traceback.format_exception_only(type(e), e))
+        else:
+            erro = "".join(traceback.format_exception(type(e), e, tb))
+    finally:
+        sys.stdout, sys.stderr = velho
+    linhas = [l for l in erro.split("\\n") if not (l.strip() and set(l.strip()) <= set("~^"))]
+    erro = "\\n".join(linhas)
+    return json.dumps({"saida": buf.getvalue(), "erro": erro.rstrip("\\n")})
+`;
+      const NOTAS = [
+        {
+          titulo: "Capa",
+          bloco: "Abertura",
+          min: 5,
+          fala: "Hoje o array deixa de ser só uma ideia e passa a ser uma classe nossa. Tudo que está nos slides pode ser executado aqui: a tecla R roda as células do slide.",
+          pergunta: "",
+        },
+        {
+          titulo: "Roteiro",
+          bloco: "Abertura",
+          min: 5,
+          fala: "Primeiro o conceito, depois a memória, depois o tamanho, e por fim as operações. A classe Array usa métodos especiais que vimos na aula de POO.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 1",
+          bloco: "O que é um array",
+          min: 10,
+          fala: "Começamos pelo conceito, e pela estrutura de dados em geral.",
+          pergunta: "",
+        },
+        {
+          titulo: "Estrutura de dados",
+          bloco: "O que é um array",
+          min: 10,
+          fala: "Estrutura de dados é a forma como a coleção é guardada na memória. As duas mais usadas são o array e as estruturas ligadas. Hoje vemos o array.",
+          pergunta: "Uma lista do Python é um array ou uma estrutura ligada?",
+        },
+        {
+          titulo: "Matrizes (arrays)",
+          bloco: "O que é um array",
+          min: 10,
+          fala: "O array é uma sequência de posições numeradas. Diferente da lista, ele não aumenta nem diminui sozinho. Para estudar, vamos escrever a nossa própria classe Array.",
+          pergunta: "",
+        },
+        {
+          titulo: "A classe Array",
+          bloco: "O que é um array",
+          min: 10,
+          fala: "Esta é a classe. O construtor cria uma lista com a capacidade pedida, preenchida com None. Os outros métodos permitem usar len, print, for, colchetes para ler e colchetes para escrever. Só falta o que o array não faz: crescer.",
+          pergunta: "",
+        },
+        {
+          titulo: "Usando o Array",
+          bloco: "O que é um array",
+          min: 10,
+          fala: "Criamos um array de 5 posições, todas vazias (None). Escrevemos nas posições 0 e 4. O for percorre todas as posições, inclusive as vazias.",
+          pergunta: "",
+        },
+        {
+          titulo: "O array não cresce",
+          bloco: "O que é um array",
+          min: 10,
+          fala: "Um array tem tamanho fixo. A posição 3 não existe num array de 3 posições, então dá IndexError. Para ter mais espaço é preciso criar outro array, e é isso que fazemos adiante.",
+          pergunta: "Com uma lista do Python, o que aconteceria com a[3] = 'novo'?",
+        },
+        {
+          titulo: "Parte 2",
+          bloco: "Arrays na memória",
+          min: 15,
+          fala: "Agora o que acontece por baixo: onde os itens ficam na memória.",
+          pergunta: "",
+        },
+        {
+          titulo: "Acesso aleatório",
+          bloco: "Arrays na memória",
+          min: 15,
+          fala: "Acesso aleatório quer dizer que o tempo não depende da posição nem do tamanho do array. Para entender por quê, olhamos a memória.",
+          pergunta: "",
+        },
+        {
+          titulo: "Alocação contígua de memória",
+          bloco: "Arrays na memória",
+          min: 15,
+          fala: "Cada linha é uma célula de memória, com seu endereço. Como elas são consecutivas, o endereço de qualquer item pode ser calculado.",
+          pergunta: "",
+        },
+        {
+          titulo: "Calculando o endereço",
+          bloco: "Arrays na memória",
+          min: 15,
+          fala: "Conhecendo o endereço do primeiro item e o índice, uma soma dá o endereço procurado. Uma única conta, não importa o tamanho do array.",
+          pergunta: "",
+        },
+        {
+          titulo: "O cálculo na prática",
+          bloco: "Arrays na memória",
+          min: 15,
+          fala: "Este é o exemplo da figura: base mais 2 dá 10011111, o endereço do item de índice 2.",
+          pergunta: "",
+        },
+        {
+          titulo: "Memória estática",
+          bloco: "Arrays na memória",
+          min: 15,
+          fala: "Nessas linguagens o tamanho do array era uma constante. Quem não sabia quantos itens teria reservava o máximo e desperdiçava memória.",
+          pergunta: "",
+        },
+        {
+          titulo: "Memória dinâmica",
+          bloco: "Arrays na memória",
+          min: 15,
+          fala: "O array dinâmico começa com um tamanho razoável. Quando enche, cria outro maior e transfere os dados. Quando sobra espaço demais, faz o contrário. A lista do Python funciona assim, só que o processo é automático.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 3",
+          bloco: "Tamanho físico e lógico",
+          min: 15,
+          fala: "Esse reajuste depende de saber quanto espaço existe e quanto está sendo usado.",
+          pergunta: "",
+        },
+        {
+          titulo: "Tamanho físico e lógico",
+          bloco: "Tamanho físico e lógico",
+          min: 15,
+          fala: "O tamanho físico é o que reservamos. O lógico é o que usamos. O último item sempre está na posição lógico menos um.",
+          pergunta: "",
+        },
+        {
+          titulo: "Os dois tamanhos em código",
+          bloco: "Tamanho físico e lógico",
+          min: 15,
+          fala: "len(a) é o tamanho físico, 5. A variável tamanho_logico conta os itens usados, 3. As duas últimas posições estão livres.",
+          pergunta: "Em que posição entra o próximo item?",
+        },
+        {
+          titulo: "Aumentando o tamanho",
+          bloco: "Tamanho físico e lógico",
+          min: 15,
+          fala: "Três etapas: criar o array maior, copiar os dados e passar a usar o novo no lugar do antigo. Observe que a variável a passa a apontar para outro objeto.",
+          pergunta: "",
+        },
+        {
+          titulo: "Quanto custa crescer?",
+          bloco: "Tamanho físico e lógico",
+          min: 15,
+          fala: "Crescer de um em um copia tudo a cada novo item: o custo total é de ordem n ao quadrado. Dobrar a capacidade copia muito menos: de ordem n. Por isso o Python usa um tamanho maior que o necessário.",
+          pergunta: "Por que dobrar é tão mais barato?",
+        },
+        {
+          titulo: "Diminuindo o tamanho",
+          bloco: "Tamanho físico e lógico",
+          min: 15,
+          fala: "Quando sobra memória sem uso, criamos um array do tamanho lógico e copiamos só os itens em uso.",
+          pergunta: "",
+        },
+        {
+          titulo: "Parte 4",
+          bloco: "Operações em arrays",
+          min: 20,
+          fala: "Por fim, as duas operações que mexem no meio do array.",
+          pergunta: "",
+        },
+        {
+          titulo: "Inserindo itens",
+          bloco: "Operações em arrays",
+          min: 20,
+          fala: "Substituir não muda a quantidade de itens. Inserir muda, então é preciso abrir espaço, movendo do fim para o começo para não sobrescrever nada.",
+          pergunta: "",
+        },
+        {
+          titulo: "Inserindo D5 na posição 1",
+          bloco: "Operações em arrays",
+          min: 20,
+          fala: "Primeiro o último item vai para a casa livre. Depois o anterior, e assim por diante, até abrir a posição 1. Só então D5 entra.",
+          pergunta: "",
+        },
+        {
+          titulo: "O código de inserir",
+          bloco: "Operações em arrays",
+          min: 20,
+          fala: "O laço vai de n até pos, de trás para a frente. O resultado de cada passo aparece na saída e coincide com a figura. A função devolve o array, que pode ter sido trocado, e o novo tamanho lógico.",
+          pergunta: "O que acontece se o laço andar do começo para o fim?",
+        },
+        {
+          titulo: "Removendo itens",
+          bloco: "Operações em arrays",
+          min: 20,
+          fala: "Na remoção os itens se movem do começo para o fim, cobrindo o item removido. No final, o tamanho lógico diminui em um.",
+          pergunta: "",
+        },
+        {
+          titulo: "Removendo D2 da posição 1",
+          bloco: "Operações em arrays",
+          min: 20,
+          fala: "Cada item depois do removido sobe uma posição. A última célula continua com o valor antigo, mas fica fora do tamanho lógico, então é como se não existisse.",
+          pergunta: "",
+        },
+        {
+          titulo: "O código de remover",
+          bloco: "Operações em arrays",
+          min: 20,
+          fala: "Os itens sobem um a um. O print final mostra só as n primeiras posições, os itens válidos. O último D5 que sobra no fim é lixo fora do tamanho lógico.",
+          pergunta: "",
+        },
+        {
+          titulo: "Custo das operações",
+          bloco: "Operações em arrays",
+          min: 20,
+          fala: "O array é imbatível para acessar por posição e custa caro quando muda de tamanho ou quando mexemos no meio. Isso motiva as estruturas ligadas, o próximo assunto.",
+          pergunta: "",
+        },
+      ];
+
+      /* ---------- escala 4:3 ---------- */
+      const stage = document.getElementById("stage");
+      function ajusta() {
+        const s = Math.min(innerWidth / 1024, innerHeight / 768);
+        stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+      }
+      addEventListener("resize", ajusta);
+      ajusta();
+
+      /* ---------- destaque de sintaxe ---------- */
+      const KW = new Set(
+        "False None True and as assert break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(
+          " ",
+        ),
+      );
+      const BI = new Set(
+        "print len range type isinstance issubclass super sorted min max sum list dict set tuple str int float repr iter next bool getattr hasattr id enumerate zip map filter abs round open input".split(
+          " ",
+        ),
+      );
+      const RE =
+        /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[fF]?"(?:\\.|[^"\\\n])*"|[fF]?'(?:\\.|[^'\\\n])*')|([A-Za-z_]\w*)|([\s\S])/g;
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function hl(src) {
+        let out = "",
+          m;
+        RE.lastIndex = 0;
+        while ((m = RE.exec(src))) {
+          if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+          else if (m[2]) out += `<span class="hstr">${esc(m[2])}</span>`;
+          else if (m[3]) {
+            const w = m[3];
+            if (KW.has(w)) out += `<span class="k">${w}</span>`;
+            else if (w === "self" || w === "cls") out += `<span class="s1">${w}</span>`;
+            else if (/^__\w+__$/.test(w) || BI.has(w)) out += `<span class="b1">${w}</span>`;
+            else out += esc(w);
+          } else out += esc(m[4]);
+        }
+        return out + "\n";
+      }
+      function ajustaAltura(ed) {
+        const pre = ed.querySelector("pre");
+        ed.querySelector("textarea").style.height = pre.offsetHeight + "px";
+      }
+      document.querySelectorAll(".ro").forEach((el) => {
+        el.innerHTML = hl(el.textContent).replace(/\n$/, "");
+      });
+
+      /* ---------- worker com Pyodide ---------- */
+      const st = document.getElementById("status");
+      let modo = "worker",
+        py = null,
+        worker = null,
+        pronto = false,
+        esperaPronto = [],
+        pend = new Map(),
+        nid = 0,
+        fila = Promise.resolve();
+      let ran = new Set(),
+        ocupado = 0,
+        hideT = null;
+      function status(cls, txt) {
+        st.className = cls;
+        st.textContent = txt;
+        clearTimeout(hideT);
+        if (cls === "ok")
+          hideT = setTimeout(() => {
+            if (st.className === "ok") st.classList.add("hide");
+          }, 3500);
+      }
+      function novoWorker() {
+        pronto = false;
+        status("", "● Python: carregando…");
+        const src = `import {loadPyodide} from ${JSON.stringify(BASE + "pyodide.mjs")};
+const BASE=${JSON.stringify(BASE)};const HELPER=${JSON.stringify(HELPER)};
+const ready=(async()=>{const py=await loadPyodide({indexURL:BASE});py.runPython(HELPER);postMessage({t:"pronto",v:py.version});return py;})();
+ready.catch(e=>postMessage({t:"falha",m:String(e)}));
+onmessage=async(e)=>{const m=e.data;const py=await ready;
+ if(m.t==="rodar"){let r;try{r=py.globals.get("rodar")(m.codigo,m.grupo);}catch(err){r=JSON.stringify({saida:"",erro:String(err)});}postMessage({t:"res",id:m.id,r});}};`;
+        worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })), {
+          type: "module",
+        });
+        const w = worker;
+        w.onmessage = (e) => {
+          const m = e.data;
+          if (m.t === "pronto") {
+            pronto = true;
+            status("ok", "● Python " + m.v + " pronto");
+            esperaPronto.splice(0).forEach((f) => f());
+          } else if (m.t === "falha") {
+            status("err", "● Python não carregou (internet?)");
+          } else if (m.t === "res") {
+            const p = pend.get(m.id);
+            if (p) {
+              pend.delete(m.id);
+              p(JSON.parse(m.r));
+            }
+          }
+        };
+        w.onerror = () => {
+          if (!pronto && modo === "worker") {
+            w.terminate();
+            modo = "main";
+            iniciaMain();
+          } else status("err", "● Python não carregou (internet?)");
+        };
+      }
+      async function iniciaMain() {
+        status("", "● Python: carregando…");
+        try {
+          const m = await import(BASE + "pyodide.mjs");
+          py = await m.loadPyodide({ indexURL: BASE });
+          py.runPython(HELPER);
+          pronto = true;
+          status("ok", "● Python " + py.version + " pronto");
+          esperaPronto.splice(0).forEach((f) => f());
+        } catch (e) {
+          status("err", "● Python não carregou (internet?)");
+        }
+      }
+      async function rodaMain(codigo, grupo) {
+        await new Promise((r) => setTimeout(r, 30));
+        try {
+          return JSON.parse(py.globals.get("rodar")(codigo, grupo));
+        } catch (e) {
+          return { saida: "", erro: String(e) };
+        }
+      }
+      function aguardaPronto() {
+        return pronto ? Promise.resolve() : new Promise((r) => esperaPronto.push(r));
+      }
+      function reiniciar() {
+        if (modo === "main") return;
+        if (worker) worker.terminate();
+        pend.forEach((p) => p({ saida: "", erro: "(execução interrompida)" }));
+        pend.clear();
+        ran.clear();
+        ocupado = 0;
+        fila = Promise.resolve();
+        novoWorker();
+      }
+      st.addEventListener("click", () => {
+        if (modo === "worker" && st.classList.contains("run")) reiniciar();
+      });
+
+      function mostra(cell, res) {
+        const out = cell.querySelector(".out");
+        out.textContent = "";
+        if (res.saida) {
+          const s = document.createElement("span");
+          s.textContent = res.saida.replace(/\n$/, "");
+          out.appendChild(s);
+        }
+        if (res.erro) {
+          const e = document.createElement("span");
+          e.className = "e";
+          e.textContent = res.erro;
+          out.appendChild(e);
+        }
+        if (!res.saida && !res.erro) {
+          const e = document.createElement("span");
+          e.className = "w";
+          e.textContent = "(sem saída)";
+          out.appendChild(e);
+        }
+        out.classList.toggle("erro", !!res.erro);
+        out.classList.add("on");
+      }
+      async function rodaUma(cell) {
+        const btn = cell.querySelector(".run");
+        btn.disabled = true;
+        garanteWorker();
+        await aguardaPronto();
+        const codigo = cell.querySelector("textarea").value;
+        const id = ++nid;
+        ocupado++;
+        status("run", modo === "worker" ? "● executando… (clique para parar)" : "● executando…");
+        const res =
+          modo === "main"
+            ? await rodaMain(codigo, cell.dataset.grupo)
+            : await new Promise((r) => {
+                pend.set(id, r);
+                worker.postMessage({ t: "rodar", id, codigo, grupo: cell.dataset.grupo });
+              });
+        ocupado = Math.max(0, ocupado - 1);
+        if (!ocupado) status("ok", "● Python pronto");
+        mostra(cell, res);
+        ran.add(cell);
+        btn.disabled = false;
+      }
+      function executar(cell) {
+        fila = fila.then(async () => {
+          const todas = [...document.querySelectorAll(`.cell[data-grupo="${cell.dataset.grupo}"]`)];
+          const i = todas.indexOf(cell);
+          for (const c of todas.slice(0, i)) if (c.dataset.def && !ran.has(c)) await rodaUma(c);
+          await rodaUma(cell);
+        });
+        return fila;
+      }
+      document.querySelectorAll(".cell").forEach((cell) => {
+        const ta = cell.querySelector("textarea"),
+          pre = cell.querySelector("pre"),
+          ed = cell.querySelector(".ed");
+        cell.dataset.orig = ta.value;
+        const atual = () => {
+          pre.innerHTML = hl(ta.value);
+          ajustaAltura(ed);
+        };
+        ta.addEventListener("input", atual);
+        ta.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.shiftKey) && e.key === "Enter") {
+            e.preventDefault();
+            executar(cell);
+            return;
+          }
+          if (e.key === "Escape") {
+            ta.blur();
+            return;
+          }
+          if (e.key === "Tab") {
+            e.preventDefault();
+            document.execCommand("insertText", false, "    ");
+            return;
+          }
+          if (e.key === "Enter") {
+            const v = ta.value,
+              p = ta.selectionStart;
+            const ini = v.lastIndexOf("\n", p - 1) + 1;
+            const lin = v.slice(ini, p);
+            let ind = (lin.match(/^ */) || [""])[0];
+            if (/:\s*$/.test(lin)) ind += "    ";
+            e.preventDefault();
+            document.execCommand("insertText", false, "\n" + ind);
+          }
+        });
+        cell.querySelector(".run").addEventListener("click", () => executar(cell));
+        cell.querySelector(".reset").addEventListener("click", () => {
+          ta.value = cell.dataset.orig;
+          atual();
+          cell.querySelector(".out").classList.remove("on");
+        });
+        atual();
+      });
+      window.addEventListener("load", () =>
+        document.querySelectorAll(".cell .ed").forEach(ajustaAltura),
+      );
+      if (document.fonts && document.fonts.ready)
+        document.fonts.ready.then(() =>
+          document.querySelectorAll(".cell .ed").forEach(ajustaAltura),
+        );
+
+      /* ---------- navegação ---------- */
+      const slides = [...document.querySelectorAll(".slide")];
+      let cur = 0;
+      function ir(n) {
+        cur = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach((s, i) => s.classList.toggle("on", i === cur));
+        document.querySelectorAll(".slide.on .cell .ed").forEach(ajustaAltura);
+        try {
+          history.replaceState(null, "", "#" + (cur + 1));
+        } catch (e) {}
+        atualizaNotas();
+      }
+      function proximo() {
+        ir(cur + 1);
+      }
+      function anterior() {
+        ir(cur - 1);
+      }
+      function executarSlide() {
+        const cs = [...slides[cur].querySelectorAll(".cell")];
+        (async () => {
+          for (const c of cs) await executar(c);
+        })();
+      }
+      addEventListener("keydown", (e) => {
+        const t = e.target;
+        if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT")) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        switch (e.key) {
+          case "ArrowRight":
+          case "PageDown":
+          case " ":
+          case "Enter":
+            e.preventDefault();
+            proximo();
+            break;
+          case "ArrowLeft":
+          case "PageUp":
+          case "Backspace":
+            e.preventDefault();
+            anterior();
+            break;
+          case "Home":
+            ir(0);
+            break;
+          case "End":
+            ir(slides.length - 1);
+            break;
+          case "r":
+          case "R":
+            executarSlide();
+            break;
+          case "s":
+          case "S":
+            abrirNotas();
+            break;
+          case "f":
+          case "F":
+            if (document.fullscreenElement) document.exitFullscreen();
+            else
+              document.documentElement.requestFullscreen &&
+                document.documentElement.requestFullscreen();
+            break;
+        }
+      });
+
+      /* ---------- janela de notas do apresentador ---------- */
+      let nw = null,
+        t0 = 0,
+        timer = null;
+      function abrirNotas() {
+        nw = window.open("", "notas_aula", "width=900,height=720");
+        if (!nw) {
+          return;
+        }
+        nw.document.open();
+        nw.document.write(`<!doctype html><meta charset="utf-8"><title>Notas do apresentador</title>
+<style>body{margin:0;background:#111;color:#eee;font:22px/1.45 "Segoe UI",Arial,sans-serif;padding:22px 28px}
+h2{margin:0 0 6px;color:#00F5FD;font-size:30px}.m{color:#8A8F98;font-size:18px;margin-bottom:14px}
+.f{font-size:26px;margin:14px 0}.p{color:#FFCC00;font-size:24px;margin:10px 0}.n{color:#8A8F98;margin-top:22px;font-size:20px}
+.t{position:fixed;right:24px;top:16px;font:600 28px monospace;color:#97FF00}</style>
+<div class="t" id="t">00:00</div><div id="r"></div>`);
+        nw.document.close();
+        t0 = Date.now();
+        clearInterval(timer);
+        timer = setInterval(() => {
+          if (!nw || nw.closed) {
+            clearInterval(timer);
+            return;
+          }
+          const s = Math.floor((Date.now() - t0) / 1000);
+          nw.document.getElementById("t").textContent =
+            String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+        }, 1000);
+        atualizaNotas();
+      }
+      function atualizaNotas() {
+        if (!nw || nw.closed) return;
+        const d = NOTAS[cur],
+          prox = NOTAS[cur + 1];
+        const h = (x) => esc(x || "");
+        nw.document.getElementById("r").innerHTML =
+          `<div class="m">Slide ${cur + 1} / ${NOTAS.length} · Bloco: ${h(d.bloco)} (previsto ${d.min} min)</div>
+    <h2>${h(d.titulo)}</h2>
+    <div class="f">${h(d.fala)}</div>
+    ${d.pergunta ? `<div class="p">❓ ${h(d.pergunta)}</div>` : ""}
+    <div class="n">Próximo: ${prox ? h(prox.titulo) : "—"}</div>`;
+      }
+
+      /* ---------- início ---------- */
+      // Dentro de outra página (iframe), o Python só carrega na primeira execução.
+      let iniciado = false;
+      function garanteWorker() {
+        if (!iniciado) {
+          iniciado = true;
+          novoWorker();
+        }
+      }
+      if (window.self === window.top) garanteWorker();
+      else status("", "● Python: carrega ao executar");
+      const h0 = parseInt((location.hash || "").slice(1), 10);
+      ir(isNaN(h0) ? 0 : h0 - 1);
+    </script>
+  </body>
+</html>
