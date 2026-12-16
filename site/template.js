@@ -366,8 +366,8 @@
   }
   const extraTitles = {
     pagcod: {
-      pt: "Equações com retardamento no MATLAB",
-      en: "Delay differential equations in MATLAB",
+      pt: "Equações Diferenciais com Retardamento - Soluções computacionais",
+      en: "Delay differential equations - computational solutions",
     },
     grafdesmos: { pt: "Modelo malthusiano fuzzy", en: "Fuzzy Malthusian model" },
   };
