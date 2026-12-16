@@ -7,7 +7,7 @@ window.PUBLICATIONS = [
     venue: "Soft Computing",
     year: 2026,
     doi: "10.1007/s00500-026-11183-4",
-    url: "https://www.researchsquare.com/article/rs-5195079/v1",
+    url: "https://link.springer.com/article/10.1007/s00500-026-11183-4",
     image: "site/images/article-5.svg",
     type: "article",
   },
