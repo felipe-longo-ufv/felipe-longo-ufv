@@ -20,7 +20,10 @@ window.MATERIALS = [
       pt: "Equações Diferenciais Ordinárias: Teoria Qualitativa, Luis Barreira e Claudia Valls",
       en: "Ordinary Differential Equations: Qualitative Theory, Luis Barreira and Claudia Valls",
     },
-    url: "https://bookstore.ams.org/GSM/137",
+    url: {
+      pt: "https://www.amazon.com.br/Equa%C3%A7%C3%B5es-Diferenciais-Ordin%C3%A1rias-Teoria-Qualitativa/dp/8578611675",
+      en: "https://bookstore.ams.org/GSM/137",
+    },
     category: "edo",
   },
   {

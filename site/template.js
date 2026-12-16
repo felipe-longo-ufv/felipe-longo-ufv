@@ -468,7 +468,7 @@
             .map(
               (p) =>
                 html`
-                  <a class="resource-row" href="${escape(p.url)}" ${/^https?:/.test(p.url) ? 'target="_blank" rel="noopener noreferrer"' : ""}>
+                  <a class="resource-row" href="${escape(text(p.url))}" ${/^https?:/.test(text(p.url)) ? 'target="_blank" rel="noopener noreferrer"' : ""}>
                     <span>${e(p.title)}</span>
                     <span class="tag">${e(t.studyCategories[p.category])} ↗</span>
                   </a>
