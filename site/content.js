@@ -148,27 +148,33 @@ window.SITE = {
       label: { pt: "Trabalho completo", en: "Full paper" },
     },
     {
-      title: "XLV CNMAC (2026)",
+      title: "XLV CNMAC (2026) · Presidente Prudente, SP",
       url: "https://www.cnmac.org.br/novo/index.php/CNMAC/conteudo/2026/e_5/0/49",
       work: {
         pt: "Minissimpósio MS13 (Incerteza Generalizada em Modelagem e Controle): Álgebra e Cálculo de Números Fuzzy Fortemente Linearmente Correlacionados e Aplicações",
         en: "Minisymposium MS13 (Generalized Uncertainty in Modeling and Control): Álgebra e Cálculo de Números Fuzzy Fortemente Linearmente Correlacionados e Aplicações (in Portuguese)",
       },
+      file: "assets/slides-cnmac2026-ms13.pdf",
+      label: { pt: "Ver slides", en: "View slides" },
     },
     {
-      title: "XLV CNMAC (2026)",
+      title: "XLV CNMAC (2026) · Presidente Prudente, SP",
       url: "https://proceedings.science/cnmac-2026/papers/differentiability-structure-of-solutions-to-fuzzy-differential-equations-under-t?lang=en",
-      work: "Differentiability Structure of Solutions to Fuzzy Differential Equations under the Generalized Derivative",
-      file: "https://proceedings.science/cnmac-2026/papers/differentiability-structure-of-solutions-to-fuzzy-differential-equations-under-t?lang=en",
-      label: { pt: "Trabalho", en: "Paper" },
+      work: {
+        pt: "Differentiability Structure of Solutions to Fuzzy Differential Equations under the Generalized Derivative (com Beatriz Laiate)",
+        en: "Differentiability Structure of Solutions to Fuzzy Differential Equations under the Generalized Derivative (with Beatriz Laiate)",
+      },
+      file: "assets/slides-cnmac2026-gfde.pdf",
+      label: { pt: "Ver slides", en: "View slides" },
     },
     {
       title: "IEEE WCCI 2026 · FUZZ-IEEE · Maastricht",
       url: "https://attend.ieee.org/wcci-2026/",
       work: {
-        pt: "Pôster: Generalized complex numbers properties applied to A-Linearly Correlated fuzzy numbers",
-        en: "Poster: Generalized complex numbers properties applied to A-Linearly Correlated fuzzy numbers",
+        pt: "Pôster: Generalized complex numbers properties applied to A-Linearly Correlated fuzzy numbers (com Estevão Esmi Laureano e Laécio Carvalho de Barros)",
+        en: "Poster: Generalized complex numbers properties applied to A-Linearly Correlated fuzzy numbers (with Estevão Esmi Laureano and Laécio Carvalho de Barros)",
       },
+      file: "assets/poster-wcci2026.pdf",
     },
   ],
   courses: [
