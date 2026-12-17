@@ -1570,15 +1570,16 @@ title(<span class="string">'Taylor ordem 2'</span>)
 
         <br /><br />
         <p>
-          <a href="assets/ms211/slides/metodoHeun.html">Método de Heun (Runge-Kutta de 2ª ordem)</a>
+          <a href="assets/ms211/anim/edo.html?metodo=heun">Método de Heun (Runge-Kutta de 2ª ordem)</a>
         </p>
 
         <div>
           <iframe
-            src="assets/ms211/slides/metodoHeun.html"
+            class="ode-frame"
+            src="assets/ms211/anim/edo.html?metodo=heun"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa do método de Heun"
           ></iframe>
         </div>
         <br /><br />
@@ -1635,7 +1636,18 @@ title(<span class="string">'Método de Heun (Runge-Kutta de ordem 2)'</span>)
         </div>
 
         <br /><br />
-        <p><a>Método de Runge-Kutta de 4ª ordem</a></p>
+        <p><a href="assets/ms211/anim/edo.html?metodo=rk4">Método de Runge-Kutta de 4ª ordem</a></p>
+
+        <div>
+          <iframe
+            class="ode-frame"
+            src="assets/ms211/anim/edo.html?metodo=rk4"
+            frameborder="0"
+            loading="lazy"
+            title="Animação interativa do método de Runge-Kutta de 4ª ordem"
+          ></iframe>
+        </div>
+        <br /><br />
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>

@@ -1,0 +1,950 @@
+<!doctype html>
+<!--
+  Animação interativa dos métodos de Heun (RK2) e Runge-Kutta de 4ª ordem.
+  Uso: edo.html?metodo=heun  ou  edo.html?metodo=rk4
+  Arquivo único, sem bibliotecas externas.
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Métodos de Runge-Kutta — animação</title>
+    <style>
+      :root {
+        --bg: #121519;
+        --surface: #191c21;
+        --surface-2: #1d2025;
+        --text: #f1f3f6;
+        --muted: #b1b6be;
+        --accent: #406aa4;
+        --accent-light: #a0bce4;
+        --border: #303740;
+        --k1: #e8b18b;
+        --k2: #a4bd9b;
+        --k3: #c9a5e0;
+        --k4: #e6d27a;
+        --euler: #d9826f;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .app {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 330px;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        height: 100%;
+        gap: 0;
+      }
+      header {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 16px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+      }
+      header h1 {
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0;
+        margin-right: auto;
+        white-space: nowrap;
+      }
+      label.ctl {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      select,
+      input[type="range"] {
+        accent-color: var(--accent-light);
+      }
+      select {
+        background: var(--surface-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 3px 6px;
+      }
+      .hval {
+        color: var(--text);
+        min-width: 34px;
+        font-variant-numeric: tabular-nums;
+      }
+      .plot {
+        position: relative;
+        min-height: 0;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      aside {
+        border-left: 1px solid var(--border);
+        background: var(--surface);
+        padding: 12px 14px;
+        overflow: auto;
+        min-height: 0;
+      }
+      aside h2 {
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 6px;
+        font-weight: 600;
+      }
+      .formula {
+        font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif;
+        font-size: 14.5px;
+        line-height: 1.6;
+      }
+      .formula i {
+        font-style: italic;
+      }
+      .k {
+        display: grid;
+        grid-template-columns: 26px 1fr auto;
+        gap: 2px 8px;
+        align-items: baseline;
+        padding: 3px 6px;
+        border-radius: 6px;
+        opacity: 0.35;
+        transition: opacity 0.3s, background 0.3s;
+      }
+      .k.on {
+        opacity: 1;
+      }
+      .k.now {
+        background: var(--surface-2);
+        outline: 1px solid var(--border);
+      }
+      .k b {
+        font-family: "Cambria Math", "Times New Roman", serif;
+        font-size: 16px;
+      }
+      .k .v {
+        font-variant-numeric: tabular-nums;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 13px;
+      }
+      .k .e {
+        grid-column: 2 / -1;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .info {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+      }
+      .info table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      .info td {
+        padding: 2px 0;
+      }
+      .info td:last-child {
+        text-align: right;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 13px;
+      }
+      .explica {
+        margin: 10px 0 0;
+        color: var(--muted);
+        min-height: 3.2em;
+      }
+      footer {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        padding: 8px 14px;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .btns {
+        display: flex;
+        gap: 6px;
+      }
+      button {
+        background: var(--surface-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 5px 11px;
+        cursor: pointer;
+        min-width: 38px;
+      }
+      button:hover {
+        border-color: var(--accent-light);
+      }
+      button.prim {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .chk {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        color: var(--muted);
+      }
+      .chk label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .chk input {
+        accent-color: var(--accent-light);
+      }
+      .progress {
+        margin-left: auto;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 760px) {
+        .app {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto minmax(260px, 1fr) auto auto;
+        }
+        aside {
+          border-left: 0;
+          border-top: 1px solid var(--border);
+          grid-row: 4;
+          max-height: 260px;
+        }
+        footer {
+          grid-row: 3;
+        }
+        .progress {
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1 id="titulo">Método de Heun</h1>
+        <label class="ctl"
+          >Problema
+          <select id="problema"></select>
+        </label>
+        <label class="ctl"
+          >h
+          <input id="h" type="range" min="0" max="6" step="1" value="3" />
+          <span class="hval" id="hval"></span>
+        </label>
+      </header>
+
+      <div class="plot"><canvas id="cv" aria-label="Gráfico da solução numérica"></canvas></div>
+
+      <aside>
+        <h2>Fórmula</h2>
+        <div class="formula" id="formula"></div>
+        <div id="ks" style="margin-top: 8px"></div>
+        <p class="explica" id="explica"></p>
+        <div class="info">
+          <h2>Passo atual</h2>
+          <table>
+            <tbody id="tabela"></tbody>
+          </table>
+        </div>
+      </aside>
+
+      <footer>
+        <div class="btns">
+          <button id="b-reset" title="Recomeçar (Home)">⏮</button>
+          <button id="b-prev" title="Etapa anterior (←)">◀</button>
+          <button id="b-play" class="prim" title="Animar (espaço)">▶ Animar</button>
+          <button id="b-next" title="Próxima etapa (→)">▶</button>
+          <button id="b-step" title="Passo completo (↑)">⏭</button>
+        </div>
+        <div class="chk">
+          <label><input type="checkbox" id="c-zoom" checked /> zoom no passo</label>
+          <label><input type="checkbox" id="c-campo" checked /> campo de direções</label>
+          <label><input type="checkbox" id="c-exata" checked /> solução exata</label>
+          <label><input type="checkbox" id="c-euler" /> comparar com Euler</label>
+        </div>
+        <span class="progress" id="progresso"></span>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+      const metodo = new URLSearchParams(location.search).get("metodo") === "rk4" ? "rk4" : "heun";
+
+      // ---------- problemas ----------
+      const PROBLEMAS = [
+        {
+          nome: "y′ = 3y(1−y) − y²/(1+y²)",
+          f: (t, y) => 3 * y * (1 - y) - (y * y) / (1 + y * y),
+          t0: 0, tf: 10, y0: 0.1, ymin: 0, ymax: 1.2,
+          exata: null,
+        },
+        {
+          nome: "y′ = y",
+          f: (t, y) => y,
+          t0: 0, tf: 3, y0: 1, ymin: 0, ymax: 22,
+          exata: (t) => Math.exp(t),
+        },
+        {
+          nome: "y′ = −2ty",
+          f: (t, y) => -2 * t * y,
+          t0: 0, tf: 3, y0: 1, ymin: -0.1, ymax: 1.15,
+          exata: (t) => Math.exp(-t * t),
+        },
+        {
+          nome: "y′ = cos t − y",
+          f: (t, y) => Math.cos(t) - y,
+          t0: 0, tf: 10, y0: 0, ymin: -1, ymax: 1,
+          exata: (t) => (Math.cos(t) + Math.sin(t) - Math.exp(-t)) / 2,
+        },
+      ];
+      const HS = [0.05, 0.1, 0.2, 0.25, 0.5, 0.75, 1];
+
+      // ---------- métodos ----------
+      // cada etapa produz um "estágio": ponto onde a inclinação é avaliada e o valor K
+      function estagios(f, t, y, h) {
+        if (metodo === "heun") {
+          const K1 = f(t, y);
+          const K2 = f(t + h, y + h * K1);
+          return {
+            K: [K1, K2],
+            pontos: [
+              [t, y],
+              [t + h, y + h * K1],
+            ],
+            inc: (K1 + K2) / 2,
+          };
+        }
+        const K1 = f(t, y);
+        const K2 = f(t + h / 2, y + (h / 2) * K1);
+        const K3 = f(t + h / 2, y + (h / 2) * K2);
+        const K4 = f(t + h, y + h * K3);
+        return {
+          K: [K1, K2, K3, K4],
+          pontos: [
+            [t, y],
+            [t + h / 2, y + (h / 2) * K1],
+            [t + h / 2, y + (h / 2) * K2],
+            [t + h, y + h * K3],
+          ],
+          inc: (K1 + 2 * K2 + 2 * K3 + K4) / 6,
+        };
+      }
+      const NK = metodo === "heun" ? 2 : 4;
+      const NETAPAS = NK + 1; // K1..Kn e a combinação final
+
+      const TXT = {
+        heun: {
+          titulo: "Método de Heun (Runge-Kutta de 2ª ordem)",
+          formula:
+            "<i>y</i><sub><i>i</i>+1</sub> = <i>y<sub>i</sub></i> + <i>h</i> · ( <i>K</i><sub>1</sub> + <i>K</i><sub>2</sub> ) / 2",
+          k: [
+            ["<i>f</i>(<i>t<sub>i</sub></i>, <i>y<sub>i</sub></i>)", "inclinação no início do passo"],
+            ["<i>f</i>(<i>t<sub>i</sub></i> + <i>h</i>, <i>y<sub>i</sub></i> + <i>hK</i><sub>1</sub>)", "inclinação no ponto previsto por Euler"],
+          ],
+          explica: [
+            "Partimos do ponto (t<sub>i</sub>, y<sub>i</sub>). Avance uma etapa para ver as inclinações.",
+            "K<sub>1</sub>: inclinação do campo em (t<sub>i</sub>, y<sub>i</sub>). Seguindo essa reta por um passo h, chegamos ao ponto previsto (preditor de Euler).",
+            "K<sub>2</sub>: inclinação do campo no ponto previsto. Ela corrige a estimativa de Euler.",
+            "O passo usa a média (K<sub>1</sub> + K<sub>2</sub>)/2: partimos de (t<sub>i</sub>, y<sub>i</sub>) com essa inclinação e obtemos y<sub>i+1</sub>.",
+          ],
+        },
+        rk4: {
+          titulo: "Método de Runge-Kutta de 4ª ordem",
+          formula:
+            "<i>y</i><sub><i>i</i>+1</sub> = <i>y<sub>i</sub></i> + <i>h</i> · ( <i>K</i><sub>1</sub> + 2<i>K</i><sub>2</sub> + 2<i>K</i><sub>3</sub> + <i>K</i><sub>4</sub> ) / 6",
+          k: [
+            ["<i>f</i>(<i>t<sub>i</sub></i>, <i>y<sub>i</sub></i>)", "inclinação no início"],
+            ["<i>f</i>(<i>t<sub>i</sub></i> + <i>h</i>/2, <i>y<sub>i</sub></i> + <i>hK</i><sub>1</sub>/2)", "no meio do passo, usando K<sub>1</sub>"],
+            ["<i>f</i>(<i>t<sub>i</sub></i> + <i>h</i>/2, <i>y<sub>i</sub></i> + <i>hK</i><sub>2</sub>/2)", "no meio do passo, usando K<sub>2</sub>"],
+            ["<i>f</i>(<i>t<sub>i</sub></i> + <i>h</i>, <i>y<sub>i</sub></i> + <i>hK</i><sub>3</sub>)", "no fim do passo, usando K<sub>3</sub>"],
+          ],
+          explica: [
+            "Partimos do ponto (t<sub>i</sub>, y<sub>i</sub>). Avance uma etapa para ver as quatro inclinações.",
+            "K<sub>1</sub>: inclinação em (t<sub>i</sub>, y<sub>i</sub>). Andando meio passo com ela, chegamos ao primeiro ponto médio.",
+            "K<sub>2</sub>: inclinação no primeiro ponto médio. Refazemos o meio passo a partir de (t<sub>i</sub>, y<sub>i</sub>) com K<sub>2</sub>, chegando a um novo ponto médio.",
+            "K<sub>3</sub>: inclinação no segundo ponto médio. Com ela, damos um passo inteiro a partir de (t<sub>i</sub>, y<sub>i</sub>).",
+            "K<sub>4</sub>: inclinação no fim do passo, no ponto obtido com K<sub>3</sub>.",
+            "O passo usa a média ponderada (K<sub>1</sub> + 2K<sub>2</sub> + 2K<sub>3</sub> + K<sub>4</sub>)/6: as inclinações do meio do passo pesam o dobro.",
+          ],
+        },
+      }[metodo];
+
+      const COR = {
+        K: ["#e8b18b", "#a4bd9b", "#c9a5e0", "#e6d27a"],
+        acc: "#a0bce4",
+        accD: "#406aa4",
+        grid: "#262b33",
+        eixo: "#4a525e",
+        txt: "#b1b6be",
+        campo: "rgba(160,188,228,0.22)",
+        exata: "rgba(241,243,246,0.55)",
+        euler: "#d9826f",
+      };
+
+      // ---------- estado ----------
+      const $ = (id) => document.getElementById(id);
+      const cv = $("cv");
+      const ctx = cv.getContext("2d");
+      let P = PROBLEMAS[0];
+      let h = HS[+$("h").value];
+      let sol = []; // [{t,y,est}]
+      let euler = [];
+      let ref = []; // solução de referência (pontos)
+      let passo = 0; // passos concluídos
+      let etapa = 0; // 0..NETAPAS dentro do passo atual
+      let anim = 1; // progresso (0→1) do desenho da etapa atual
+      let tocando = false;
+      let timer = null;
+      let view = null; // [t0,t1,y0,y1] atual (interpolado)
+      let alvo = null;
+
+      $("titulo").textContent = TXT.titulo;
+      document.title = TXT.titulo;
+      PROBLEMAS.forEach((p, i) => {
+        const o = document.createElement("option");
+        o.value = i;
+        o.textContent = p.nome;
+        $("problema").appendChild(o);
+      });
+
+      function calcula() {
+        const n = Math.round((P.tf - P.t0) / h);
+        sol = [{ t: P.t0, y: P.y0 }];
+        euler = [{ t: P.t0, y: P.y0 }];
+        for (let i = 0; i < n; i++) {
+          const a = sol[i];
+          const e = estagios(P.f, a.t, a.y, h);
+          a.est = e;
+          sol.push({ t: a.t + h, y: a.y + h * e.inc });
+          const b = euler[i];
+          euler.push({ t: b.t + h, y: b.y + h * P.f(b.t, b.y) });
+        }
+        // referência: fórmula exata ou RK4 com passo bem pequeno
+        ref = [];
+        const m = 1200;
+        if (P.exata) {
+          for (let k = 0; k <= m; k++) {
+            const t = P.t0 + ((P.tf - P.t0) * k) / m;
+            ref.push([t, P.exata(t)]);
+          }
+        } else {
+          let t = P.t0,
+            y = P.y0;
+          const dt = (P.tf - P.t0) / m;
+          ref.push([t, y]);
+          for (let k = 0; k < m; k++) {
+            const k1 = P.f(t, y),
+              k2 = P.f(t + dt / 2, y + (dt / 2) * k1),
+              k3 = P.f(t + dt / 2, y + (dt / 2) * k2),
+              k4 = P.f(t + dt, y + dt * k3);
+            y += (dt * (k1 + 2 * k2 + 2 * k3 + k4)) / 6;
+            t += dt;
+            ref.push([t, y]);
+          }
+        }
+      }
+      function yRef(t) {
+        if (P.exata) return P.exata(t);
+        const u = ((t - P.t0) / (P.tf - P.t0)) * (ref.length - 1);
+        const k = Math.max(0, Math.min(ref.length - 2, Math.floor(u)));
+        const s = u - k;
+        return ref[k][1] * (1 - s) + ref[k + 1][1] * s;
+      }
+      const nPassos = () => sol.length - 1;
+
+      // ---------- janela de visualização ----------
+      function janelaAlvo() {
+        const cheia = [P.t0, P.tf, P.ymin, P.ymax];
+        if (!$("c-zoom").checked || passo >= nPassos()) return cheia;
+        const a = sol[passo];
+        const e = a.est;
+        const ys = [a.y, sol[passo + 1].y, ...e.pontos.map((p) => p[1])];
+        ys.push(yRef(a.t), yRef(a.t + h));
+        let y0 = Math.min(...ys),
+          y1 = Math.max(...ys);
+        let t0 = a.t - 0.45 * h,
+          t1 = a.t + 1.45 * h;
+        // mantém a proporção aproximada da janela cheia para as inclinações não ficarem enganosas
+        const W = cv.clientWidth || 600,
+          H = cv.clientHeight || 400;
+        const escCheia = (P.ymax - P.ymin) / H / ((P.tf - P.t0) / W);
+        let dy = y1 - y0;
+        const dyMin = ((t1 - t0) / W) * H * escCheia * 0.5;
+        if (dy < dyMin) {
+          const c = (y0 + y1) / 2;
+          y0 = c - dyMin / 2;
+          y1 = c + dyMin / 2;
+          dy = dyMin;
+        }
+        return [t0, t1, y0 - 0.22 * dy, y1 + 0.22 * dy];
+      }
+
+      // ---------- desenho ----------
+      let W = 0,
+        H = 0,
+        DPR = 1;
+      const M = { l: 48, r: 14, t: 14, b: 30 };
+      function ajusta() {
+        DPR = window.devicePixelRatio || 1;
+        W = cv.clientWidth;
+        H = cv.clientHeight;
+        cv.width = Math.round(W * DPR);
+        cv.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      const X = (t) => M.l + ((t - view[0]) / (view[1] - view[0])) * (W - M.l - M.r);
+      const Y = (y) => H - M.b - ((y - view[2]) / (view[3] - view[2])) * (H - M.t - M.b);
+
+      function ticks(a, b, n) {
+        const passoBruto = (b - a) / n;
+        const p10 = Math.pow(10, Math.floor(Math.log10(passoBruto)));
+        const m = passoBruto / p10;
+        const st = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p10;
+        const out = [];
+        for (let v = Math.ceil(a / st) * st; v <= b + 1e-12; v += st) out.push(+v.toFixed(10));
+        return { out, st };
+      }
+      const fmt = (v, st) => {
+        const d = Math.max(0, -Math.floor(Math.log10(st) + 1e-9));
+        const r = v.toFixed(Math.min(d, 4));
+        return /^-0(\.0+)?$/.test(r) ? r.slice(1) : r;
+      };
+
+      function seta(x0, y0, x1, y1, cor, larg, tracejado) {
+        ctx.save();
+        ctx.strokeStyle = cor;
+        ctx.lineWidth = larg;
+        if (tracejado) ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+        ctx.restore();
+      }
+      function ponto(x, y, cor, cheio, r = 4.5) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 2 * Math.PI);
+        if (cheio) {
+          ctx.fillStyle = cor;
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "#121519";
+          ctx.fill();
+          ctx.strokeStyle = cor;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+      function rotulo(txt, x, y, cor, dx = 8, dy = -8) {
+        ctx.font = "italic 600 14px 'Cambria Math','Times New Roman',serif";
+        ctx.fillStyle = cor;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        // escreve K1 com índice
+        const base = txt[0],
+          idx = txt.slice(1);
+        ctx.fillText(base, x + dx, y + dy);
+        const w = ctx.measureText(base).width;
+        ctx.font = "600 11px Arial";
+        ctx.fillText(idx, x + dx + w + 1, y + dy + 4);
+      }
+      // segmento de inclinação k centrado em (t,y), com comprimento visual fixo
+      function tracoInclinacao(t, y, k, cor, comp = 46, larg = 2.5) {
+        const x = X(t),
+          yy = Y(y);
+        const sx = (W - M.l - M.r) / (view[1] - view[0]);
+        const sy = (H - M.t - M.b) / (view[3] - view[2]);
+        let dx = 1,
+          dy = -k * (sy / sx);
+        const n = Math.hypot(dx, dy);
+        dx = (dx / n) * comp;
+        dy = (dy / n) * comp;
+        seta(x - dx / 2, yy - dy / 2, x + dx / 2, yy + dy / 2, cor, larg);
+      }
+      const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+
+      function desenha() {
+        ctx.clearRect(0, 0, W, H);
+        // grade e eixos
+        const tx = ticks(view[0], view[1], Math.max(4, W / 110));
+        const ty = ticks(view[2], view[3], Math.max(3, H / 70));
+        ctx.lineWidth = 1;
+        ctx.font = "11.5px Arial";
+        ctx.fillStyle = COR.txt;
+        ctx.strokeStyle = COR.grid;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        tx.out.forEach((v) => {
+          const x = X(v);
+          ctx.beginPath();
+          ctx.moveTo(x, M.t);
+          ctx.lineTo(x, H - M.b);
+          ctx.stroke();
+          ctx.fillText(fmt(v, tx.st), x, H - M.b + 6);
+        });
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ty.out.forEach((v) => {
+          const y = Y(v);
+          ctx.beginPath();
+          ctx.moveTo(M.l, y);
+          ctx.lineTo(W - M.r, y);
+          ctx.stroke();
+          ctx.fillText(fmt(v, ty.st), M.l - 6, y);
+        });
+        ctx.strokeStyle = COR.eixo;
+        ctx.strokeRect(M.l, M.t, W - M.l - M.r, H - M.t - M.b);
+        ctx.font = "italic 13px 'Times New Roman',serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("t", W - M.r - 4, H - M.b - 3);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(M.l, M.t, W - M.l - M.r, H - M.t - M.b);
+        ctx.clip();
+
+        // campo de direções
+        if ($("c-campo").checked) {
+          const nx = Math.max(10, Math.round((W - M.l - M.r) / 34));
+          const ny = Math.max(6, Math.round((H - M.t - M.b) / 34));
+          for (let i = 0; i <= nx; i++)
+            for (let j = 0; j <= ny; j++) {
+              const t = view[0] + ((i + 0.5) / (nx + 1)) * (view[1] - view[0]);
+              const y = view[2] + ((j + 0.5) / (ny + 1)) * (view[3] - view[2]);
+              const k = P.f(t, y);
+              if (isFinite(k)) tracoInclinacao(t, y, k, COR.campo, 16, 1.2);
+            }
+        }
+
+        // solução exata / referência
+        if ($("c-exata").checked) {
+          ctx.strokeStyle = COR.exata;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([2, 4]);
+          ctx.beginPath();
+          ref.forEach(([t, y], k) => (k ? ctx.lineTo(X(t), Y(y)) : ctx.moveTo(X(t), Y(y))));
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Euler para comparação
+        const ult = Math.min(passo, nPassos());
+        if ($("c-euler").checked) {
+          ctx.strokeStyle = COR.euler;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let k = 0; k <= ult; k++) {
+            const p = euler[k];
+            k ? ctx.lineTo(X(p.t), Y(p.y)) : ctx.moveTo(X(p.t), Y(p.y));
+          }
+          ctx.stroke();
+          for (let k = 0; k <= ult; k++) ponto(X(euler[k].t), Y(euler[k].y), COR.euler, true, 2.6);
+        }
+
+        // passos já concluídos
+        ctx.strokeStyle = COR.acc;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let k = 0; k <= ult; k++) {
+          const p = sol[k];
+          k ? ctx.lineTo(X(p.t), Y(p.y)) : ctx.moveTo(X(p.t), Y(p.y));
+        }
+        ctx.stroke();
+        for (let k = 0; k < ult; k++) ponto(X(sol[k].t), Y(sol[k].y), COR.acc, true, 3.4);
+
+        // passo atual, etapa por etapa
+        if (passo < nPassos()) desenhaPasso();
+        else ponto(X(sol[ult].t), Y(sol[ult].y), COR.acc, true, 4.5);
+        ctx.restore();
+
+        // legenda
+        const leg = [[COR.acc, metodo === "heun" ? "Heun" : "RK4", false]];
+        if ($("c-exata").checked) leg.push([COR.exata, P.exata ? "solução exata" : "solução de referência", true]);
+        if ($("c-euler").checked) leg.push([COR.euler, "Euler", false]);
+        ctx.font = "12px Arial";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        let lx = M.l + 10;
+        const ly = M.t + 12;
+        leg.forEach(([c, s, d]) => {
+          seta(lx, ly, lx + 20, ly, c, 2.2, d);
+          ctx.fillStyle = "#f1f3f6";
+          ctx.fillText(s, lx + 26, ly);
+          lx += 36 + ctx.measureText(s).width;
+        });
+      }
+
+      function desenhaPasso() {
+        const a = sol[passo],
+          b = sol[passo + 1],
+          e = a.est;
+        const x0 = X(a.t),
+          y0 = Y(a.y);
+        const u = ease(anim);
+        // linhas verticais auxiliares em t_i, t_i+h/2, t_i+h
+        const ts = metodo === "rk4" ? [a.t, a.t + h / 2, a.t + h] : [a.t, a.t + h];
+        ts.forEach((t) => seta(X(t), M.t, X(t), H - M.b, "rgba(177,182,190,0.18)", 1, true));
+        ctx.font = "italic 12px 'Times New Roman',serif";
+        ctx.fillStyle = COR.txt;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        const nomes = metodo === "rk4" ? ["tᵢ", "tᵢ + h/2", "tᵢ + h"] : ["tᵢ", "tᵢ + h"];
+        if (X(a.t + h) - X(a.t) > (metodo === "rk4" ? 110 : 60))
+          ts.forEach((t, k) => ctx.fillText(nomes[k], X(t), H - M.b - 4));
+
+        const prog = (k) => (k < etapa ? 1 : k === etapa ? u : 0); // progresso da etapa k (1-indexada)
+
+        if (metodo === "heun") {
+          // etapa 1: K1 em P e reta até o preditor
+          if (etapa >= 1) {
+            const p = prog(1);
+            const tp = a.t + h * p;
+            tracoInclinacao(a.t, a.y, e.K[0], COR.K[0], 52, 3);
+            seta(x0, y0, X(tp), Y(a.y + (tp - a.t) * e.K[0]), COR.K[0], 1.8, true);
+            if (p >= 1) {
+              ponto(X(e.pontos[1][0]), Y(e.pontos[1][1]), COR.K[0], false);
+              rotulo("K1", x0, y0, COR.K[0], -30, -12);
+            }
+          }
+          // etapa 2: K2 no preditor, transportada para P
+          if (etapa >= 2) {
+            const p = prog(2);
+            const [tq, yq] = e.pontos[1];
+            tracoInclinacao(tq, yq, e.K[1], COR.K[1], 52 * Math.max(p, 0.05), 3);
+            rotulo("K2", X(tq), Y(yq), COR.K[1], 10, -10);
+            const tp = a.t + h * p;
+            seta(x0, y0, X(tp), Y(a.y + (tp - a.t) * e.K[1]), COR.K[1], 1.6, true);
+          }
+          // etapa 3: média
+          if (etapa >= 3) {
+            const p = prog(3);
+            const tp = a.t + h * p;
+            seta(x0, y0, X(tp), Y(a.y + (tp - a.t) * e.inc), COR.acc, 3);
+            if (p >= 1) ponto(X(b.t), Y(b.y), COR.acc, true, 5);
+          }
+        } else {
+          const destinos = [
+            [a.t + h / 2, e.K[0]],
+            [a.t + h / 2, e.K[1]],
+            [a.t + h, e.K[2]],
+          ];
+          for (let k = 1; k <= 4; k++) {
+            if (etapa < k) break;
+            const p = prog(k);
+            const [tk, yk] = e.pontos[k - 1];
+            // inclinação Kk avaliada no ponto k
+            tracoInclinacao(tk, yk, e.K[k - 1], COR.K[k - 1], 50 * (k === 1 ? 1 : Math.max(p, 0.05)), 3);
+            const lado = [[-30, -12], [9, 20], [-30, -10], [10, -10]][k - 1];
+            rotulo("K" + k, X(tk), Y(yk), COR.K[k - 1], lado[0], lado[1]);
+            // a partir de P, segue a inclinação Kk até o próximo ponto de avaliação
+            if (k <= 3) {
+              const [tf, kk] = destinos[k - 1];
+              const tp = a.t + (tf - a.t) * p;
+              seta(x0, y0, X(tp), Y(a.y + (tp - a.t) * kk), COR.K[k - 1], 1.7, true);
+              if (p >= 1) ponto(X(e.pontos[k][0]), Y(e.pontos[k][1]), COR.K[k - 1], false);
+            }
+          }
+          if (etapa >= 5) {
+            const p = prog(5);
+            const tp = a.t + h * p;
+            seta(x0, y0, X(tp), Y(a.y + (tp - a.t) * e.inc), COR.acc, 3);
+            if (p >= 1) ponto(X(b.t), Y(b.y), COR.acc, true, 5);
+          }
+        }
+        ponto(x0, y0, COR.acc, true, 5);
+        // erro em t_{i+1}
+        if (etapa >= NETAPAS && anim >= 1 && $("c-exata").checked) {
+          const yr = yRef(b.t);
+          seta(X(b.t) + 9, Y(b.y), X(b.t) + 9, Y(yr), "rgba(241,243,246,0.6)", 1);
+        }
+      }
+
+      // ---------- painel ----------
+      const num = (v) => (Math.abs(v) < 1e-4 && v !== 0 ? v.toExponential(3) : v.toFixed(5));
+      function painel() {
+        $("formula").innerHTML = TXT.formula;
+        const fim = passo >= nPassos();
+        const e = fim ? null : sol[passo].est;
+        $("ks").innerHTML = TXT.k
+          .map(
+            ([expr, desc], k) => `
+            <div class="k ${etapa > k || fim ? "on" : ""} ${etapa === k + 1 ? "now" : ""}">
+              <b style="color:${COR.K[k]}">K<sub>${k + 1}</sub></b>
+              <span class="formula" style="font-size:14px">= ${expr}</span>
+              <span class="v">${e && etapa > k ? num(e.K[k]) : ""}</span>
+              <span class="e">${desc}</span>
+            </div>`,
+          )
+          .join("");
+        $("explica").innerHTML = fim
+          ? `Fim do intervalo: ${nPassos()} passos com h = ${h}. Use ⏮ para recomeçar ou mude h e compare.`
+          : TXT.explica[etapa];
+        const a = sol[Math.min(passo, nPassos())];
+        const linhas = [
+          ["i", Math.min(passo, nPassos())],
+          ["t<sub>i</sub>", num(a.t)],
+          ["y<sub>i</sub>", num(a.y)],
+        ];
+        if (!fim && etapa >= NETAPAS) linhas.push(["y<sub>i+1</sub>", num(sol[passo + 1].y)]);
+        const tE = !fim && etapa >= NETAPAS ? sol[passo + 1] : a;
+        linhas.push([
+          `erro em t = ${num(tE.t).replace(/0+$/, "").replace(/\.$/, "")}`,
+          num(Math.abs(tE.y - yRef(tE.t))),
+        ]);
+        if ($("c-euler").checked) {
+          const k = !fim && etapa >= NETAPAS ? passo + 1 : Math.min(passo, nPassos());
+          linhas.push(["erro de Euler", num(Math.abs(euler[k].y - yRef(euler[k].t)))]);
+        }
+        $("tabela").innerHTML = linhas.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("");
+        $("progresso").textContent = fim
+          ? `${nPassos()} de ${nPassos()} passos`
+          : `passo ${passo + 1} de ${nPassos()} · etapa ${etapa} de ${NETAPAS}`;
+      }
+
+      // ---------- controles ----------
+      function avanca() {
+        if (passo >= nPassos()) return false;
+        if (etapa < NETAPAS) {
+          etapa++;
+          anim = 0;
+        } else {
+          passo++;
+          etapa = 0;
+          anim = 1;
+        }
+        atualiza();
+        return true;
+      }
+      function volta() {
+        if (etapa > 0) etapa--;
+        else if (passo > 0) {
+          passo--;
+          etapa = NETAPAS;
+        }
+        anim = 1;
+        atualiza();
+      }
+      function passoCompleto() {
+        if (passo >= nPassos()) return;
+        if (etapa >= NETAPAS) {
+          passo++;
+          etapa = 0;
+        } else etapa = NETAPAS;
+        anim = etapa ? 0 : 1;
+        atualiza();
+      }
+      function reinicia() {
+        para();
+        passo = 0;
+        etapa = 0;
+        anim = 1;
+        atualiza();
+      }
+      function para() {
+        tocando = false;
+        clearTimeout(timer);
+        $("b-play").textContent = "▶ Animar";
+      }
+      function toca() {
+        if (passo >= nPassos()) reinicia();
+        tocando = true;
+        $("b-play").textContent = "⏸ Pausar";
+        const tic = () => {
+          if (!tocando) return;
+          if (!avanca()) return para();
+          // etapas internas mais lentas; troca de passo mais rápida
+          timer = setTimeout(tic, etapa === 0 ? 450 : 1050);
+        };
+        tic();
+      }
+      function atualiza() {
+        alvo = janelaAlvo();
+        painel();
+      }
+
+      $("b-next").onclick = () => (para(), avanca());
+      $("b-prev").onclick = () => (para(), volta());
+      $("b-step").onclick = () => (para(), passoCompleto());
+      $("b-reset").onclick = reinicia;
+      $("b-play").onclick = () => (tocando ? para() : toca());
+      ["c-zoom", "c-campo", "c-exata", "c-euler"].forEach((id) => ($(id).onchange = atualiza));
+      $("h").oninput = () => {
+        h = HS[+$("h").value];
+        $("hval").textContent = h;
+        calcula();
+        reinicia();
+      };
+      $("problema").onchange = () => {
+        P = PROBLEMAS[+$("problema").value];
+        calcula();
+        view = null;
+        reinicia();
+      };
+      addEventListener("keydown", (ev) => {
+        if (ev.target.tagName === "SELECT" || ev.target.tagName === "INPUT") return;
+        const m = {
+          ArrowRight: () => (para(), avanca()),
+          ArrowLeft: () => (para(), volta()),
+          ArrowUp: () => (para(), passoCompleto()),
+          Home: reinicia,
+          " ": () => (tocando ? para() : toca()),
+        }[ev.key];
+        if (m) {
+          ev.preventDefault();
+          m();
+        }
+      });
+
+      // ---------- laço de animação ----------
+      let tAnt = performance.now();
+      function quadro(agora) {
+        const dt = Math.min(0.05, (agora - tAnt) / 1000);
+        tAnt = agora;
+        if (anim < 1) anim = Math.min(1, anim + dt / 0.7);
+        if (!view) view = alvo.slice();
+        const k = 1 - Math.exp(-dt * 7);
+        for (let i = 0; i < 4; i++) view[i] += (alvo[i] - view[i]) * k;
+        desenha();
+        requestAnimationFrame(quadro);
+      }
+      new ResizeObserver(() => {
+        ajusta();
+        alvo = janelaAlvo();
+      }).observe(cv);
+
+      ajusta();
+      $("hval").textContent = h;
+      calcula();
+      atualiza();
+      view = alvo.slice();
+      requestAnimationFrame(quadro);
+    </script>
+  </body>
+</html>

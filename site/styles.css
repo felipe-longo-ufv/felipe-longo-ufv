@@ -705,6 +705,9 @@ p {
   border: 1px solid var(--border);
   border-radius: 8px;
 }
+.lesson-section iframe.ode-frame {
+  height: 620px;
+}
 .lesson-section img {
   max-width: 100%;
   height: auto;
@@ -1042,6 +1045,9 @@ p {
   }
   .lesson-section iframe {
     height: 380px;
+  }
+  .lesson-section iframe.ode-frame {
+    height: 900px;
   }
   .tools {
     flex-direction: column;
