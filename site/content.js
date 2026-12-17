@@ -95,6 +95,28 @@ window.SITE = {
       file: "assets/tese-FelipeLongo.pdf",
       label: { pt: "Ler tese", en: "Read thesis" },
     },
+    {
+      years: "2025 — 2026",
+      title: {
+        pt: "Pós-doutorado: números fuzzy e números complexos generalizados",
+        en: "Postdoc: fuzzy numbers and generalized complex numbers",
+      },
+      text: {
+        pt: "No pós-doutorado, estudei a estrutura algébrica dos números fuzzy e suas conexões com os números complexos generalizados.",
+        en: "During my postdoctoral research, I studied the algebraic structure of fuzzy numbers and its connections with generalized complex numbers.",
+      },
+    },
+    {
+      years: { pt: "2026 — atual", en: "2026 — present" },
+      title: {
+        pt: "Professor no IEP · UFV/CRP",
+        en: "Professor at IEP · UFV/CRP",
+      },
+      text: {
+        pt: "Na Universidade Federal de Viçosa, campus Rio Paranaíba, sigo pesquisando números fuzzy e equações diferenciais, agora também em ciência de dados e inteligência computacional.",
+        en: "At the Federal University of Viçosa, Rio Paranaíba campus, I continue my research on fuzzy numbers and differential equations, now also working on data science and computational intelligence.",
+      },
+    },
   ],
   events: [
     {
