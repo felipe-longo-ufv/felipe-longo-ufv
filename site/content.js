@@ -137,6 +137,39 @@ window.SITE = {
       work: "Estabilidade de equações diferenciais gH-Fuzzy com retardamento",
       file: "assets/posterencpos.pdf",
     },
+    {
+      title: "XLII CNMAC (2023) · Bonito, MS",
+      url: "https://proceedings.sbmac.emnuvens.com.br/sbmac/article/download/4377/4438/8768",
+      work: {
+        pt: "Pôster: Equações Diferenciais g-Fuzzy: Investigação de soluções não gH-diferenciáveis",
+        en: "Poster: Equações Diferenciais g-Fuzzy: Investigação de soluções não gH-diferenciáveis (in Portuguese)",
+      },
+      file: "https://proceedings.sbmac.emnuvens.com.br/sbmac/article/download/4377/4438/8768",
+      label: { pt: "Trabalho completo", en: "Full paper" },
+    },
+    {
+      title: "XLV CNMAC (2026)",
+      url: "https://www.cnmac.org.br/novo/index.php/CNMAC/conteudo/2026/e_5/0/49",
+      work: {
+        pt: "Minissimpósio MS13 (Incerteza Generalizada em Modelagem e Controle): Álgebra e Cálculo de Números Fuzzy Fortemente Linearmente Correlacionados e Aplicações",
+        en: "Minisymposium MS13 (Generalized Uncertainty in Modeling and Control): Álgebra e Cálculo de Números Fuzzy Fortemente Linearmente Correlacionados e Aplicações (in Portuguese)",
+      },
+    },
+    {
+      title: "XLV CNMAC (2026)",
+      url: "https://proceedings.science/cnmac-2026/papers/differentiability-structure-of-solutions-to-fuzzy-differential-equations-under-t?lang=en",
+      work: "Differentiability Structure of Solutions to Fuzzy Differential Equations under the Generalized Derivative",
+      file: "https://proceedings.science/cnmac-2026/papers/differentiability-structure-of-solutions-to-fuzzy-differential-equations-under-t?lang=en",
+      label: { pt: "Trabalho", en: "Paper" },
+    },
+    {
+      title: "IEEE WCCI 2026 · FUZZ-IEEE · Maastricht",
+      url: "https://attend.ieee.org/wcci-2026/",
+      work: {
+        pt: "Pôster: Generalized complex numbers properties applied to A-Linearly Correlated fuzzy numbers",
+        en: "Poster: Generalized complex numbers properties applied to A-Linearly Correlated fuzzy numbers",
+      },
+    },
   ],
   courses: [
     {

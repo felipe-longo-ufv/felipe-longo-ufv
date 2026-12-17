@@ -253,7 +253,7 @@
                       ${external(i.url, i.title)}
                       <p style="margin:6px 0 0">${e(i.work)}</p>
                     </div>
-                    ${external(i.file, t.poster)}
+                    ${i.file ? external(i.file, i.label || t.poster) : ""}
                   </article>
                 `,
               )
