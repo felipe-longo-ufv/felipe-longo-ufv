@@ -170,12 +170,12 @@
           dica: "Arraste os pontos na vertical",
         },
         linear: {
-          titulo: "Interpolação linear por partes",
+          titulo: "Interpolação linear por partes e spline cúbica",
           janela: [-1.25, 1.25, -0.6, 1.8],
           formula:
-            "<i>s</i>(<i>x</i>) = <i>y<sub>k</sub></i> + ( (<i>y</i><sub><i>k</i>+1</sub> − <i>y<sub>k</sub></i>) / (<i>x</i><sub><i>k</i>+1</sub> − <i>x<sub>k</sub></i>) ) (<i>x</i> − <i>x<sub>k</sub></i>),&nbsp; <i>x</i> ∈ [<i>x<sub>k</sub></i>, <i>x</i><sub><i>k</i>+1</sub>]",
+            "<i>s</i>(<i>x</i>) = <i>y<sub>k</sub></i> + ( (<i>y</i><sub><i>k</i>+1</sub> − <i>y<sub>k</sub></i>) / (<i>x</i><sub><i>k</i>+1</sub> − <i>x<sub>k</sub></i>) ) (<i>x</i> − <i>x<sub>k</sub></i>),&nbsp; <i>x</i> ∈ [<i>x<sub>k</sub></i>, <i>x</i><sub><i>k</i>+1</sub>]<br>Spline cúbica: cúbica em cada [<i>x<sub>k</sub></i>, <i>x</i><sub><i>k</i>+1</sub>], com <i>s</i>, <i>s</i>′ e <i>s</i>″ contínuas",
           explica:
-            "f(x) = 1/(1 + 25x²) com N + 1 nós igualmente espaçados. A linear por partes (azul) converge para f quando N cresce; o polinômio de grau N (laranja) diverge perto das pontas.",
+            "f(x) = 1/(1 + 25x²) com N + 1 nós igualmente espaçados. A linear por partes (azul) e a spline cúbica (verde) convergem para f quando N cresce; para N grande, a spline converge bem mais rápido (erro O(h⁴) contra O(h²)); o polinômio de grau N (laranja) diverge perto das pontas. A spline usa a condição not-a-knot (N ≥ 3).",
         },
       }[modo];
       $("titulo").textContent = CFG.titulo;
@@ -212,7 +212,10 @@
           ["quad", "quadrática por partes", true],
           ["spl", "spline cúbica", true],
         ],
-        linear: [["poly", "polinômio de grau N", true]],
+        linear: [
+          ["spl", "spline cúbica", true],
+          ["poly", "polinômio de grau N", true],
+        ],
       }[modo];
       $("chk").innerHTML = CHK.map(([id, t, v]) => `<label><input type="checkbox" id="c-${id}" ${v ? "checked" : ""}> ${t.replace(/_k/g, "<sub>k</sub>")}</label>`).join("");
       CHK.forEach(([id, , v]) => {
@@ -354,9 +357,15 @@
             const { coef } = difDiv(xs, ys);
             g.fn((x) => newtonAval(xs, coef, x), COR.laranja, 2, null, -1, 1);
           }
+          if (mostra.spl && N >= 3) g.fn(spline(xs, ys), COR.verde, 2.4, null, -1, 1);
           g.poli(xs.map((x, i) => [x, ys[i]]), COR.azul, 2.6);
           xs.forEach((x, i) => g.pt(x, ys[i], COR.amarelo, true, 3.6));
-          g.legenda([[COR.cinza, "f(x)", true], [COR.azul, "linear por partes"], ...(mostra.poly ? [[COR.laranja, `grau ${N}`]] : [])]);
+          g.legenda([
+            [COR.cinza, "f(x)", true],
+            [COR.azul, "linear por partes"],
+            ...(mostra.spl && N >= 3 ? [[COR.verde, "spline cúbica"]] : []),
+            ...(mostra.poly ? [[COR.laranja, `grau ${N}`]] : []),
+          ]);
         }
       };
       function nos(tipo, a, b) {
@@ -407,6 +416,7 @@
               let i = Math.min(N - 1, Math.max(0, Math.floor(((x + 1) / 2) * N)));
               return ys[i] + ((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i])) * (x - xs[i]);
             });
+            if (N >= 3) add("spline cúbica", spline(xs, ys));
             const { coef } = difDiv(xs, ys);
             add(`grau ${N}`, (x) => newtonAval(xs, coef, x));
           }

@@ -1,0 +1,308 @@
+<!doctype html>
+<!-- Modelo presa-predador (Lotka-Volterra) resolvido por Euler, Heun ou RK4. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Modelo presa-predador</title>
+    <link rel="stylesheet" href="cn.css" />
+    <style>
+      .dois {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        height: 100%;
+        min-height: 0;
+      }
+      .dois > div {
+        position: relative;
+        min-height: 0;
+        min-width: 0;
+      }
+      .dois > div + div {
+        border-left: 1px solid var(--border);
+      }
+      .rot {
+        position: absolute;
+        left: 54px;
+        bottom: 34px;
+        font-size: 11.5px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+      @media (max-width: 760px) {
+        .dois {
+          grid-template-columns: 1fr;
+          grid-template-rows: 1fr 1fr;
+        }
+        .dois > div + div {
+          border-left: 0;
+          border-top: 1px solid var(--border);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1>Modelo presa-predador</h1>
+        <label class="ctl"
+          >Método
+          <select id="met">
+            <option value="euler">Euler</option>
+            <option value="heun">Heun (RK2)</option>
+            <option value="rk4" selected>Runge-Kutta 4</option>
+          </select>
+        </label>
+        <label class="ctl"
+          >h
+          <select id="h">
+            <option>1</option>
+            <option>0.5</option>
+            <option selected>0.25</option>
+            <option>0.1</option>
+            <option>0.05</option>
+          </select>
+        </label>
+        <label class="ctl">t final <input type="range" id="tf" min="5" max="60" step="5" value="25" /><span class="val" id="tfv"></span></label>
+      </header>
+      <div class="plot">
+        <div class="dois">
+          <div><canvas id="c1"></canvas></div>
+          <div><canvas id="c2"></canvas></div>
+        </div>
+      </div>
+      <aside>
+        <h2>Modelo</h2>
+        <div class="formula">
+          <i>x</i>′ = <i>a x</i> − <i>b x y</i><br /><i>y</i>′ = −<i>c y</i> + <i>d x y</i>
+        </div>
+        <p class="muted" style="margin: 4px 0 0">x: presas · y: predadores</p>
+        <h2>Parâmetros</h2>
+        <div id="pars" style="display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center"></div>
+        <h2>Resultado</h2>
+        <table class="tab"><tbody id="res"></tbody></table>
+        <p class="muted" id="explica" style="margin: 8px 0 0"></p>
+      </aside>
+      <footer>
+        <div class="btns">
+          <button id="b0">⏮</button>
+          <button id="bplay" class="prim">▶ Animar</button>
+          <button id="bfim" title="Mostrar tudo">⏭</button>
+        </div>
+        <div class="chk">
+          <label><input type="checkbox" id="c-ref" checked /> solução de referência</label>
+          <label><input type="checkbox" id="c-pts" checked /> pontos do método</label>
+        </div>
+        <button id="breset">Resetar</button>
+        <span class="progress" id="prog"></span>
+      </footer>
+    </div>
+    <script src="plot.js"></script>
+    <script>
+      "use strict";
+      const { Plot, COR, fmt } = CN;
+      const $ = (id) => document.getElementById(id);
+      const PAD = { a: 0.25, b: 0.01, c: 1, d: 0.01, x0: 80, y0: 30 };
+      const Q = Object.assign({}, PAD);
+      let met = "rk4",
+        h = 0.25,
+        tf = 25;
+      let num = [],
+        ref = [];
+      let tAtual = Infinity; // instante até onde as curvas aparecem
+
+      const F = (t, [x, y]) => [Q.a * x - Q.b * x * y, -Q.c * y + Q.d * x * y];
+      const soma = (u, v, s) => [u[0] + s * v[0], u[1] + s * v[1]];
+      function passo(m, t, u, h) {
+        const k1 = F(t, u);
+        if (m === "euler") return soma(u, k1, h);
+        if (m === "heun") {
+          const k2 = F(t + h, soma(u, k1, h));
+          return [u[0] + (h / 2) * (k1[0] + k2[0]), u[1] + (h / 2) * (k1[1] + k2[1])];
+        }
+        const k2 = F(t + h / 2, soma(u, k1, h / 2));
+        const k3 = F(t + h / 2, soma(u, k2, h / 2));
+        const k4 = F(t + h, soma(u, k3, h));
+        return [0, 1].map((i) => u[i] + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+      }
+      function resolve(m, h) {
+        const n = Math.round(tf / h);
+        const out = [[0, Q.x0, Q.y0]];
+        let u = [Q.x0, Q.y0];
+        for (let i = 0; i < n; i++) {
+          u = passo(m, i * h, u, h);
+          if (!isFinite(u[0]) || !isFinite(u[1]) || Math.abs(u[0]) > 1e7) break;
+          out.push([(i + 1) * h, u[0], u[1]]);
+        }
+        return out;
+      }
+      function calcula() {
+        num = resolve(met, h);
+        ref = resolve("rk4", 0.005);
+      }
+      const refEm = (t) => {
+        const i = Math.min(ref.length - 1, Math.round(t / 0.005));
+        return ref[i];
+      };
+
+      // ---------- gráficos ----------
+      const janT = () => {
+        const ys = ref.flatMap((p) => [p[1], p[2]]);
+        const M = Math.max(...ys);
+        return [-tf * 0.03, tf * 1.03, -M * 0.06, M * 1.12];
+      };
+      const janF = () => {
+        const xs = ref.map((p) => p[1]),
+          ys = ref.map((p) => p[2]);
+        const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+        const dx = (x1 - x0) * 0.15 + 1,
+          dy = (y1 - y0) * 0.18 + 1;
+        return [Math.max(-5, x0 - dx), x1 + dx, Math.max(-5, y0 - dy), y1 + dy];
+      };
+      const P1 = Plot($("c1"), [0, 25, 0, 200]);
+      const P2 = Plot($("c2"), [0, 250, 0, 80]);
+      const CX = COR.verde,
+        CY = COR.laranja;
+      const visiveis = (arr) => arr.filter((p) => p[0] <= tAtual + 1e-9);
+
+      P1.desenhar = (g) => {
+        if ($("c-ref").checked) {
+          const r = visiveis(ref);
+          g.poli(r.map((p) => [p[0], p[1]]), "rgba(164,189,155,0.45)", 1.4, [5, 4]);
+          g.poli(r.map((p) => [p[0], p[2]]), "rgba(232,177,139,0.45)", 1.4, [5, 4]);
+        }
+        const v = visiveis(num);
+        g.poli(v.map((p) => [p[0], p[1]]), CX, 2.2);
+        g.poli(v.map((p) => [p[0], p[2]]), CY, 2.2);
+        if ($("c-pts").checked)
+          v.forEach((p) => {
+            g.pt(p[0], p[1], CX, true, 2.6);
+            g.pt(p[0], p[2], CY, true, 2.6);
+          });
+        if (tAtual < tf) g.vertical(tAtual, "rgba(241,243,246,0.35)", 1);
+        g.legenda([
+          [CX, "presas x(t)"],
+          [CY, "predadores y(t)"],
+          ...($("c-ref").checked ? [[COR.cinza, "referência", true]] : []),
+        ]);
+      };
+      P2.desenhar = (g) => {
+        // equilíbrio (c/d, a/b)
+        g.pt(Q.c / Q.d, Q.a / Q.b, "rgba(241,243,246,0.5)", false, 3.5);
+        g.txt("equilíbrio", Q.c / Q.d, Q.a / Q.b, COR.txt, 7, 14, "left", 11.5);
+        if ($("c-ref").checked) g.poli(visiveis(ref).map((p) => [p[1], p[2]]), COR.cinza, 1.4, [5, 4]);
+        const v = visiveis(num);
+        g.poli(v.map((p) => [p[1], p[2]]), COR.azul, 2.2);
+        if ($("c-pts").checked) v.forEach((p) => g.pt(p[1], p[2], COR.azul, true, 2.6));
+        const u = v[v.length - 1];
+        if (u) g.pt(u[1], u[2], COR.amarelo, true, 4.5);
+        g.legenda([[COR.azul, { euler: "Euler", heun: "Heun", rk4: "RK4" }[met] + " · plano de fase (x, y)"]]);
+      };
+      // condição inicial arrastável no plano de fase
+      P2.arrastavel({
+        get: () => [Q.x0, Q.y0],
+        set: (x, y) => {
+          Q.x0 = Math.max(0.5, x);
+          Q.y0 = Math.max(0.5, y);
+          campos();
+          atualiza(false);
+        },
+        cor: COR.amarelo,
+        rotulo: "(x₀, y₀)",
+      });
+
+      // ---------- painel ----------
+      const NOMES = { a: "a", b: "b", c: "c", d: "d", x0: "x₀", y0: "y₀" };
+      $("pars").innerHTML = Object.keys(NOMES)
+        .map((k) => `<span class="formula"><i>${NOMES[k]}</i></span><input type="number" id="p-${k}" step="any" />`)
+        .join("");
+      function campos() {
+        Object.keys(NOMES).forEach((k) => ($("p-" + k).value = +Q[k].toFixed(4)));
+      }
+      Object.keys(NOMES).forEach((k) => {
+        $("p-" + k).onchange = () => {
+          const v = parseFloat($("p-" + k).value);
+          if (isFinite(v) && v >= 0) Q[k] = v;
+          campos();
+          atualiza(true);
+        };
+      });
+      function painel() {
+        const u = num[num.length - 1],
+          r = refEm(u[0]);
+        const erro = Math.hypot(u[1] - r[1], u[2] - r[2]);
+        $("res").innerHTML = [
+          ["passos", num.length - 1],
+          [`x(${fmt(u[0], 3)})`, fmt(u[1], 6)],
+          [`y(${fmt(u[0], 3)})`, fmt(u[2], 6)],
+          ["erro em t final", fmt(erro, 6)],
+        ]
+          .map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`)
+          .join("");
+        $("explica").innerHTML =
+          "A referência (tracejada) usa RK4 com h = 0,005. No plano de fase, a solução exata é uma curva fechada em torno do equilíbrio (c/d, a/b): Euler espirala para fora, Heun se afasta devagar e RK4 quase fecha a órbita. Arraste (x₀, y₀) no gráfico da direita.";
+        $("tfv").textContent = tf;
+        $("prog").textContent = tAtual < tf ? `t = ${fmt(tAtual, 3)}` : "";
+        P1.redesenha();
+        P2.redesenha();
+      }
+      function atualiza(enquadra) {
+        calcula();
+        if (enquadra) {
+          P1.resetaJanela(janT());
+          P2.resetaJanela(janF());
+        }
+        painel();
+      }
+
+      // ---------- animação ----------
+      let anima = null,
+        t0 = 0;
+      function para() {
+        cancelAnimationFrame(anima);
+        anima = null;
+        $("bplay").textContent = "▶ Animar";
+      }
+      function quadro(agora) {
+        if (!t0) t0 = agora;
+        tAtual = ((agora - t0) / 1000) * (tf / 8); // percorre o intervalo em ~8 s
+        if (tAtual >= tf) {
+          tAtual = Infinity;
+          painel();
+          return para();
+        }
+        painel();
+        anima = requestAnimationFrame(quadro);
+      }
+      $("bplay").onclick = () => {
+        if (anima) return para();
+        $("bplay").textContent = "⏸ Pausar";
+        t0 = 0;
+        if (tAtual < tf) t0 = performance.now() - (tAtual / (tf / 8)) * 1000;
+        else tAtual = 0;
+        anima = requestAnimationFrame(quadro);
+      };
+      $("b0").onclick = () => (para(), (tAtual = 0), painel());
+      $("bfim").onclick = () => (para(), (tAtual = Infinity), painel());
+      $("met").onchange = () => ((met = $("met").value), atualiza(false));
+      $("h").onchange = () => ((h = +$("h").value), atualiza(false));
+      $("tf").oninput = () => ((tf = +$("tf").value), atualiza(true));
+      $("c-ref").onchange = $("c-pts").onchange = painel;
+      $("breset").onclick = () => {
+        para();
+        Object.assign(Q, PAD);
+        met = "rk4";
+        h = 0.25;
+        tf = 25;
+        $("met").value = "rk4";
+        $("h").value = "0.25";
+        $("tf").value = 25;
+        tAtual = Infinity;
+        campos();
+        atualiza(true);
+      };
+      campos();
+      atualiza(true);
+    </script>
+  </body>
+</html>

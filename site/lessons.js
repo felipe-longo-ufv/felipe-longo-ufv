@@ -614,7 +614,7 @@ phi = @(x) (exp(x) - 1)/2;
 
         <h5>Método de Gauss-Seidel</h5>
         <p>Como no Jacobi, mas cada componente nova já é usada no cálculo das seguintes. No mesmo exemplo:</p>
-        <p>\\[x_i^{(k+1)}=\\frac{1}{a_{ii}}\\Big(b_i-\\sum_{j<i}a_{ij}\\,x_j^{(k+1)}-\\sum_{j>i}a_{ij}\\,x_j^{(k)}\\Big)\\]</p>
+        <p>\\[x_i^{(k+1)}=\\frac{1}{a_{ii}}\\Big(b_i-\\sum_{j\\lt i}a_{ij}\\,x_j^{(k+1)}-\\sum_{j>i}a_{ij}\\,x_j^{(k)}\\Big)\\]</p>
         <p>\\[\\begin{cases}x^{(k+1)}=\\dfrac{1-y^{(k)}}{2}\\\\[2mm] y^{(k+1)}=\\dfrac{-1-3x^{(k+1)}}{4}\\end{cases}:\\quad\\begin{pmatrix}0\\\\0\\end{pmatrix}\\to\\begin{pmatrix}0{,}5\\\\-0{,}625\\end{pmatrix}\\to\\begin{pmatrix}0{,}8125\\\\-0{,}859375\\end{pmatrix}\\to\\begin{pmatrix}0{,}9297\\\\-0{,}9473\\end{pmatrix}\\to\\cdots\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
@@ -789,7 +789,7 @@ phi = @(x) (exp(x) - 1)/2;
         <br /><br />
 
         <h5>Critério de Sassenfeld</h5>
-        <p>\\[\\beta_1=\\frac{1}{|a_{11}|}\\sum_{j=2}^{n}|a_{1j}|,\\qquad \\beta_i=\\frac{1}{|a_{ii}|}\\Big(\\sum_{j<i}|a_{ij}|\\,\\beta_j+\\sum_{j>i}|a_{ij}|\\Big)\\]</p>
+        <p>\\[\\beta_1=\\frac{1}{|a_{11}|}\\sum_{j=2}^{n}|a_{1j}|,\\qquad \\beta_i=\\frac{1}{|a_{ii}|}\\Big(\\sum_{j\\lt i}|a_{ij}|\\,\\beta_j+\\sum_{j>i}|a_{ij}|\\Big)\\]</p>
         <p>\\[\\max_{1\\le i\\le n}\\beta_i<1\\;\\Longrightarrow\\;\\text{Gauss-Seidel converge}\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
@@ -1188,7 +1188,10 @@ erro = norm(p - z, inf)</pre>
         </div>
         <br />
 
-        <p>Polinômio interpolador por partes linear e polinômio interpolador de grau n (laranja)</p>
+        <p>
+          Interpolação linear por partes (azul), spline cúbica (verde) e polinômio interpolador de grau n
+          (laranja)
+        </p>
 
         <div>
           <iframe
@@ -1201,12 +1204,6 @@ erro = norm(p - z, inf)</pre>
         </div>
         <br />
 
-        <p>
-          <a href="assets/ms211/spline.png"
-            >Spline Cúbica x interpolação polinomial x linear por partes</a
-          >
-        </p>
-        <img src="assets/ms211/spline.png" loading="lazy" alt="Ilustração do material de aula" />
       </div>
     </section>
     <section class="lesson-section" id="topic-4">
@@ -1893,14 +1890,19 @@ title(<span class="string">'Runge-Kutta de ordem 4'</span>)
           \\begin{array}{l} x(t_0)=x_0 \\\\ y(t_0)=y_0 \\end{array} \\]
         </p>
         <br /><br />
-        <h6>Método de Runge-Kutta de 4ª ordem</h6>
-        Aproximação numérica via método de Runge-Kutta de 4ª ordem para h igual a 1,0.5,0.25 e 1, e o erro cometido
-        comparado à aproximação via ode45 (Matlab).
-        <img
-          src="assets/ms211/RK4presapredador.png"
-          loading="lazy"
-          alt="Ilustração do material de aula"
-        />
+        <p>
+          Escolha o método (Euler, Heun ou RK4) e o passo h e compare com uma solução de referência; à
+          direita, o plano de fase (presas × predadores).
+        </p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ms211/anim/presapred.html"
+            frameborder="0"
+            loading="lazy"
+            title="Animação interativa do modelo presa-predador"
+          ></iframe>
+        </div>
         <br /><br />
         <p>RK4 para sistemas</p>
         <div class="code-pair">
