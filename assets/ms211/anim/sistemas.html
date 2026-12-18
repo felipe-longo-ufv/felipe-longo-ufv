@@ -1,0 +1,292 @@
+<!doctype html>
+<!-- Sistemas 2×2: Jacobi e Gauss-Seidel (metodo=iterativo) e Newton para sistemas não lineares (metodo=newton). -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sistemas 2×2</title>
+    <link rel="stylesheet" href="cn.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1 id="titulo"></h1>
+        <span id="extra" style="display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center"></span>
+      </header>
+      <div class="plot">
+        <canvas id="cv"></canvas>
+        <div class="dica" id="dica"></div>
+      </div>
+      <aside>
+        <h2>Iteração</h2>
+        <div class="formula" id="formula"></div>
+        <p class="muted" id="explica" style="margin: 6px 0 0"></p>
+        <h2>Iterações</h2>
+        <table class="tab"><thead id="th"></thead><tbody id="tb"></tbody></table>
+      </aside>
+      <footer>
+        <div class="btns">
+          <button id="b0">⏮</button>
+          <button id="bm" title="Iteração anterior (←)">◀</button>
+          <button id="bplay" class="prim">▶ Animar</button>
+          <button id="bp" title="Próxima iteração (→)">▶</button>
+        </div>
+        <div class="chk" id="chk"></div>
+        <button id="bjan">Enquadrar</button>
+        <span class="progress" id="prog"></span>
+      </footer>
+    </div>
+    <script src="plot.js"></script>
+    <script>
+      "use strict";
+      const { Plot, COR, fmt } = CN;
+      const $ = (id) => document.getElementById(id);
+      const metodo = new URLSearchParams(location.search).get("metodo") === "newton" ? "newton" : "iterativo";
+      const KMAX = 15;
+      const sup = (n) => "^(" + n + ")";
+      let K = 0;
+      let it1 = [],
+        it2 = [];
+      const C1 = COR.claro,
+        C2 = metodo === "newton" ? COR.verde : COR.vermelho;
+
+      // ================= Jacobi e Gauss-Seidel =================
+      const A = { a11: 2, a12: 1, b1: 1, a21: 3, a22: 4, b2: -1 };
+      const X0 = metodo === "newton" ? { x: 2.793, y: 0.567 } : { x: 0, y: 0 };
+
+      // ================= Newton =================
+      const F = (x, y) => [x * x + y * y - 2, x * x - (y * y) / 9 - 1];
+      const J = (x, y) => [
+        [2 * x, 2 * y],
+        [2 * x, (-2 * y) / 9],
+      ];
+      const resolve2 = (M, r) => {
+        const d = M[0][0] * M[1][1] - M[0][1] * M[1][0];
+        if (Math.abs(d) < 1e-14) return null;
+        return [(r[0] * M[1][1] - M[0][1] * r[1]) / d, (M[0][0] * r[1] - r[0] * M[1][0]) / d];
+      };
+
+      let aviso = "";
+      function calcula() {
+        aviso = "";
+        it1 = [[X0.x, X0.y]];
+        it2 = [[X0.x, X0.y]];
+        if (metodo === "iterativo") {
+          if (Math.abs(A.a11) < 1e-12 || Math.abs(A.a22) < 1e-12) {
+            aviso = "a₁₁ e a₂₂ precisam ser diferentes de zero.";
+            return;
+          }
+          let [x, y] = [X0.x, X0.y];
+          let [u, v] = [X0.x, X0.y];
+          for (let k = 0; k < KMAX; k++) {
+            // Jacobi: usa só valores da iteração anterior
+            const xn = (A.b1 - A.a12 * y) / A.a11,
+              yn = (A.b2 - A.a21 * x) / A.a22;
+            [x, y] = [xn, yn];
+            it1.push([x, y]);
+            // Gauss-Seidel: usa o x recém-calculado
+            u = (A.b1 - A.a12 * v) / A.a11;
+            v = (A.b2 - A.a21 * u) / A.a22;
+            it2.push([u, v]);
+          }
+        } else {
+          let p = [X0.x, X0.y],
+            q = [X0.x, X0.y];
+          const J0 = J(X0.x, X0.y);
+          for (let k = 0; k < KMAX; k++) {
+            const s = resolve2(J(...p), F(...p).map((v) => -v));
+            if (!s || !isFinite(s[0])) {
+              aviso = "Jacobiana singular: o método de Newton falha.";
+              break;
+            }
+            p = [p[0] + s[0], p[1] + s[1]];
+            it1.push(p);
+            const t = resolve2(J0, F(...q).map((v) => -v));
+            if (!t) break;
+            q = [q[0] + t[0], q[1] + t[1]];
+            it2.push(q);
+          }
+        }
+      }
+      const limite = () => Math.min(it1.length, it2.length) - 1;
+
+      // ================= interface =================
+      const mostra = { m1: true, m2: true };
+      if (metodo === "iterativo") {
+        $("titulo").textContent = "Jacobi e Gauss-Seidel";
+        $("formula").innerHTML = `<b>Jacobi</b><br><i>x</i><sup>(<i>k</i>+1)</sup> = ( <i>b</i><sub>1</sub> − <i>a</i><sub>12</sub><i>y</i><sup>(<i>k</i>)</sup> ) / <i>a</i><sub>11</sub><br><i>y</i><sup>(<i>k</i>+1)</sup> = ( <i>b</i><sub>2</sub> − <i>a</i><sub>21</sub><i>x</i><sup>(<i>k</i>)</sup> ) / <i>a</i><sub>22</sub><br><b>Gauss-Seidel</b><br><i>x</i><sup>(<i>k</i>+1)</sup> = ( <i>b</i><sub>1</sub> − <i>a</i><sub>12</sub><i>y</i><sup>(<i>k</i>)</sup> ) / <i>a</i><sub>11</sub><br><i>y</i><sup>(<i>k</i>+1)</sup> = ( <i>b</i><sub>2</sub> − <i>a</i><sub>21</sub><i>x</i><sup>(<i>k</i>+1)</sup> ) / <i>a</i><sub>22</sub>`;
+        $("explica").innerHTML =
+          "Cada equação é resolvida para uma incógnita. Jacobi usa apenas valores da iteração anterior; Gauss-Seidel já usa o x novo para calcular y, por isso anda em “escada” entre as retas e costuma convergir mais rápido.";
+        $("dica").textContent = "Arraste o chute inicial · roda do mouse: zoom";
+        const campos = ["a11", "a12", "b1", "a21", "a22", "b2"];
+        const nomes = { a11: "a₁₁", a12: "a₁₂", b1: "b₁", a21: "a₂₁", a22: "a₂₂", b2: "b₂" };
+        $("extra").innerHTML = `<span class="formula">(${input("a11")}) <i>x</i> + (${input("a12")}) <i>y</i> = ${input("b1")}</span>
+           <span class="formula">(${input("a21")}) <i>x</i> + (${input("a22")}) <i>y</i> = ${input("b2")}</span>`;
+        function input(c) {
+          return `<input type="number" step="0.5" id="i-${c}" value="${A[c]}" title="${nomes[c]}" />`;
+        }
+        campos.forEach((c) => {
+          $("i-" + c).oninput = () => {
+            const v = parseFloat($("i-" + c).value);
+            if (isFinite(v)) {
+              A[c] = v;
+              K = Math.min(K, KMAX);
+              atualiza();
+            }
+          };
+        });
+      } else {
+        $("titulo").textContent = "Newton para sistemas não lineares";
+        $("extra").innerHTML =
+          '<span class="formula"><i>x</i>² + <i>y</i>² − 2 = 0, &nbsp; <i>x</i>² − <i>y</i>²/9 − 1 = 0</span>';
+        $("formula").innerHTML =
+          "<i>J</i>(<i>x</i><sup>(<i>k</i>)</sup>) <i>s</i><sup>(<i>k</i>)</sup> = −<i>F</i>(<i>x</i><sup>(<i>k</i>)</sup>)<br><i>x</i><sup>(<i>k</i>+1)</sup> = <i>x</i><sup>(<i>k</i>)</sup> + <i>s</i><sup>(<i>k</i>)</sup><br><span class='muted'>Modificado: usa sempre J(x<sup>(0)</sup>)</span>";
+        $("explica").innerHTML =
+          "Cada equação é trocada pela sua aproximação linear (plano tangente) em x<sup>(k)</sup>. As retas tracejadas são os zeros dessas aproximações; o próximo ponto é a interseção delas. O Newton modificado reaproveita a jacobiana de x<sup>(0)</sup>: cada passo é mais barato, mas a convergência é só linear.";
+        $("dica").textContent = "Arraste o chute inicial · roda do mouse: zoom";
+      }
+      const legs = metodo === "iterativo" ? ["Jacobi", "Gauss-Seidel"] : ["Newton", "Newton modificado"];
+      $("chk").innerHTML = `<label><input type="checkbox" id="m1" checked> ${legs[0]}</label><label><input type="checkbox" id="m2" checked> ${legs[1]}</label>`;
+      ["m1", "m2"].forEach((m) => ($(m).onchange = () => ((mostra[m] = $(m).checked), painel())));
+
+      const janela = metodo === "iterativo" ? [-0.85, 1.6, -1.2, 0.35] : [0.4, 3.2, -0.3, 1.9];
+      const P = Plot($("cv"), janela, { igualEscala: true });
+      P.desenhar = (g) => {
+        if (metodo === "iterativo") {
+          const r1 = (x) => (A.b1 - A.a11 * x) / A.a12,
+            r2 = (x) => (A.b2 - A.a21 * x) / A.a22;
+          if (Math.abs(A.a12) > 1e-12) g.fn(r1, COR.azul, 2.2);
+          else g.vertical(A.b1 / A.a11, COR.azul, 2.2, null);
+          if (Math.abs(A.a22) > 1e-12) g.fn(r2, COR.laranja, 2.2);
+          const sol = resolve2(
+            [
+              [A.a11, A.a12],
+              [A.a21, A.a22],
+            ],
+            [A.b1, A.b2],
+          );
+          if (sol) g.pt(sol[0], sol[1], COR.amarelo, true, 4.5);
+          g.legenda([
+            [COR.azul, "equação 1"],
+            [COR.laranja, "equação 2"],
+            ...(mostra.m1 ? [[C1, "Jacobi"]] : []),
+            ...(mostra.m2 ? [[C2, "Gauss-Seidel"]] : []),
+          ]);
+          if (mostra.m1) caminho(g, it1, C1, false);
+          if (mostra.m2) caminho(g, it2, C2, true);
+        } else {
+          g.param((t) => Math.SQRT2 * Math.cos(t), (t) => Math.SQRT2 * Math.sin(t), 0, 2 * Math.PI, COR.azul, 2.2);
+          [-1, 1].forEach((s) => g.param((t) => s * Math.cosh(t), (t) => 3 * Math.sinh(t), -2.5, 2.5, COR.laranja, 2.2));
+          g.legenda([
+            [COR.azul, "x² + y² = 2"],
+            [COR.laranja, "x² − y²/9 = 1"],
+            ...(mostra.m1 ? [[C1, "Newton"]] : []),
+            ...(mostra.m2 ? [[C2, "Newton modificado"]] : []),
+          ]);
+          // retas: zeros das aproximações lineares no ponto atual
+          const k = Math.min(K, limite());
+          const ret = (p, M, cor) => {
+            const Fp = F(...p);
+            for (let i = 0; i < 2; i++) {
+              const [gx, gy] = M[i];
+              // Fp[i] + gx (x - px) + gy (y - py) = 0
+              if (Math.abs(gy) > 1e-9) g.fn((x) => p[1] - (Fp[i] + gx * (x - p[0])) / gy, cor, 1.3, [6, 4]);
+              else if (Math.abs(gx) > 1e-9) g.vertical(p[0] - Fp[i] / gx, cor, 1.3, [6, 4]);
+            }
+          };
+          if (k < limite()) {
+            if (mostra.m1) {
+              ret(it1[k], J(...it1[k]), "rgba(241,243,246,0.5)");
+              g.pt(it1[k + 1][0], it1[k + 1][1], C1, false, 4.5);
+            }
+            if (mostra.m2) {
+              ret(it2[k], J(X0.x, X0.y), "rgba(164,189,155,0.6)");
+              g.pt(it2[k + 1][0], it2[k + 1][1], C2, false, 4.5);
+            }
+          }
+          if (mostra.m1) caminho(g, it1, C1, false);
+          if (mostra.m2) caminho(g, it2, C2, false);
+        }
+      };
+      function caminho(g, pts, cor, escada) {
+        const k = Math.min(K, pts.length - 1);
+        const tr = [];
+        for (let j = 0; j <= k; j++) {
+          if (escada && j > 0) tr.push([pts[j][0], pts[j - 1][1]]);
+          tr.push(pts[j]);
+        }
+        g.poli(tr, cor, 1.6);
+        for (let j = 1; j <= k; j++) g.pt(pts[j][0], pts[j][1], cor, j === k, j === k ? 4.5 : 3);
+        if (k > 0) g.txt("x" + sup(k), pts[k][0], pts[k][1], cor, 7, -7, "left", 13);
+      }
+      P.depois = () => {
+        if (!aviso) return;
+        const c = P.ctx;
+        c.save();
+        c.font = "12.5px Arial";
+        c.fillStyle = COR.vermelho;
+        c.textAlign = "right";
+        c.fillText(aviso, P.W - P.M.r - 8, P.H - P.M.b - 10);
+        c.restore();
+      };
+      P.arrastavel({
+        get: () => [X0.x, X0.y],
+        set: (x, y) => {
+          X0.x = x;
+          X0.y = y;
+          calcula();
+          painel();
+        },
+        cor: COR.amarelo,
+        rotulo: "x" + sup(0),
+      });
+
+      function painel() {
+        const k = Math.min(K, limite());
+        const n2 = metodo === "iterativo" ? "GS" : "mod.";
+        $("th").innerHTML = `<tr><th>k</th><th>${legs[0]}</th><th>${n2}</th></tr>`;
+        const par = (p) => `(${fmt(p[0], 5)}, ${fmt(p[1], 5)})`;
+        $("tb").innerHTML = it1
+          .slice(0, k + 1)
+          .map((p, j) => `<tr class="${j === k ? "atual" : ""}"><td>${j}</td><td>${par(p)}</td><td>${it2[j] ? par(it2[j]) : ""}</td></tr>`)
+          .join("");
+        let ext = "";
+        if (metodo === "iterativo") {
+          const a1 = Math.abs(A.a12 / A.a11),
+            a2 = Math.abs(A.a21 / A.a22);
+          ext = `critério das linhas: α₁ = ${fmt(a1, 3)}, α₂ = ${fmt(a2, 3)} → ${Math.max(a1, a2) < 1 ? "converge" : "não garantido"}`;
+        }
+        $("prog").textContent = `iteração ${k} de ${limite()}` + (ext ? " · " + ext : "");
+        P.redesenha();
+      }
+      function atualiza() {
+        calcula();
+        K = Math.min(K, limite());
+        painel();
+      }
+      let timer = null;
+      function para() {
+        clearInterval(timer);
+        timer = null;
+        $("bplay").textContent = "▶ Animar";
+      }
+      $("bp").onclick = () => (para(), (K = Math.min(limite(), K + 1)), painel());
+      $("bm").onclick = () => (para(), (K = Math.max(0, K - 1)), painel());
+      $("b0").onclick = () => (para(), (K = 0), painel());
+      $("bjan").onclick = () => P.resetaJanela();
+      $("bplay").onclick = () => {
+        if (timer) return para();
+        if (K >= limite()) K = 0;
+        $("bplay").textContent = "⏸ Pausar";
+        painel();
+        timer = setInterval(() => (K >= limite() ? para() : (K++, painel())), 1000);
+      };
+      addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT") return;
+        if (e.key === "ArrowRight") $("bp").click();
+        if (e.key === "ArrowLeft") $("bm").click();
+      });
+      atualiza();
+    </script>
+  </body>
+</html>

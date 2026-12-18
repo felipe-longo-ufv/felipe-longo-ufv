@@ -13,14 +13,6 @@ window.LESSONS = {
             >Aula 1 - Introdução e representação em ponto flutuante (apresentação)</a
           >
         </p>
-        <div class="slides-frame">
-          <iframe
-            src="assets/ms211/slides/aula01_introducao_ponto_flutuante.html"
-            loading="lazy"
-            title="Apresentação da Aula 1"
-            allowfullscreen
-          ></iframe>
-        </div>
         <p class="code-note">
           Os códigos de cada tópico aparecem em Python (à esquerda) e em MATLAB (à direita). Nos
           arquivos MATLAB, o exemplo de uso vem primeiro e a função fica no final do arquivo, formato
@@ -34,14 +26,17 @@ window.LESSONS = {
         <h4>Zeros de Funções</h4>
         <p>
           Método da Bissecção:<br />
-          Os traços verdes foram adicionados para destacar o intervalo de cada iteração.
+          As faixas verdes abaixo do eixo mostram o intervalo de cada iteração.
         </p>
+        <p>\\[x_k=\\frac{a_k+b_k}{2},\\qquad [a_{k+1},b_{k+1}]=\\begin{cases}[a_k,\\,x_k], & f(a_k)\\,f(x_k)<0\\\\ [x_k,\\,b_k], & \\text{caso contrário}\\end{cases}\\]</p>
+        <p>\\[b_k-a_k=\\frac{b_0-a_0}{2^k}\\quad\\Longrightarrow\\quad k>\\frac{\\ln\\big((b_0-a_0)/\\delta\\big)}{\\ln 2}\\ \\text{ iterações garantem } b_k-a_k<\\delta\\]</p>
         <div>
           <iframe
-            src="https://www.desmos.com/calculator/vradxu3xam?embed"
+            class="cn-frame"
+            src="assets/ms211/anim/zeros.html?metodo=bisseccao"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa do método da bissecção"
           ></iframe>
         </div>
         <br />
@@ -109,12 +104,15 @@ print(x, k)</pre>
 
         <br />
         <p>Método da Posição Falsa:<br /></p>
+        <p>x<sub>k</sub> é a raiz da reta que passa por (a<sub>k</sub>, f(a<sub>k</sub>)) e (b<sub>k</sub>, f(b<sub>k</sub>)); o novo intervalo é escolhido pelo sinal, como na bissecção.</p>
+        <p>\\[x_k=\\frac{a_k\\,f(b_k)-b_k\\,f(a_k)}{f(b_k)-f(a_k)}\\]</p>
         <div>
           <iframe
-            src="https://www.desmos.com/calculator/gcfzbkwqmd?embed"
+            class="cn-frame"
+            src="assets/ms211/anim/zeros.html?metodo=posicaofalsa"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa do método da posição falsa"
           ></iframe>
         </div>
         <br />
@@ -180,14 +178,19 @@ print(x, k)</pre>
 
         <br /><br />
         <p>Método do Ponto Fixo:</p>
-        Observe que as funções de iteração em vermelho e em laranja levam a raízes distintas.
+        Observe que as funções de iteração φ₁ e φ₂ levam a raízes distintas (escolha a função no
+        menu da animação).
         <br />
+        <p>\\[f(x)=0\\iff x=\\varphi(x),\\qquad x_{k+1}=\\varphi(x_k)\\]</p>
+        <p>\\[e^x-2x-1=0\\iff x=\\underbrace{\\ln(2x+1)}_{\\varphi_1(x)}\\iff x=\\underbrace{\\frac{e^x-1}{2}}_{\\varphi_2(x)}\\]</p>
+        <p>\\[|\\varphi'(x)|\\le L<1 \\text{ perto da raiz }\\bar x\\quad\\Longrightarrow\\quad |x_{k+1}-\\bar x|\\le L\\,|x_k-\\bar x|\\]</p>
         <div>
           <iframe
-            src="https://www.desmos.com/calculator/2ef615576b?embed"
+            class="cn-frame"
+            src="assets/ms211/anim/zeros.html?metodo=pontofixo"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa do método do ponto fixo"
           ></iframe>
         </div>
         <br />
@@ -240,28 +243,30 @@ phi = @(x) (exp(x) - 1)/2;
         <br />
 
         <br /><br />
-        <a href="https://www.desmos.com/calculator/fx23dmijif" target="_blank" rel="noopener noreferrer"
-          >Método de Newton:</a
-        ><br />
+        <p>Método de Newton:</p>
+        <p>x<sub>k+1</sub> é a raiz da reta tangente ao gráfico de f em (x<sub>k</sub>, f(x<sub>k</sub>)). Perto de uma raiz simples, a convergência é quadrática.</p>
+        <p>\\[x_{k+1}=x_k-\\frac{f(x_k)}{f'(x_k)}\\]</p>
         <div>
           <iframe
-            src="https://www.desmos.com/calculator/fx23dmijif?embed"
+            class="cn-frame"
+            src="assets/ms211/anim/zeros.html?metodo=newton"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa do método de Newton"
           ></iframe>
         </div>
 
         <br /><br />
-        <a href="https://www.desmos.com/calculator/8rrbkzbw2o" target="_blank" rel="noopener noreferrer"
-          >Método da Secante:</a
-        ><br />
+        <p>Método da Secante:</p>
+        <p>Troca f′(x<sub>k</sub>) do método de Newton pela inclinação da reta secante pelos dois últimos pontos.</p>
+        <p>\\[x_{k+1}=x_k-f(x_k)\\,\\frac{x_k-x_{k-1}}{f(x_k)-f(x_{k-1})}\\]</p>
         <div>
           <iframe
-            src="https://www.desmos.com/calculator/8rrbkzbw2o?embed"
+            class="cn-frame"
+            src="assets/ms211/anim/zeros.html?metodo=secante"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa do método da secante"
           ></iframe>
         </div>
       </div>
@@ -270,6 +275,7 @@ phi = @(x) (exp(x) - 1)/2;
       <div class="container">
         <h4>Sistemas Lineares - Métodos Diretos</h4>
         <h5>Sistema Triangular Inferior (substituição direta/progressiva)</h5>
+        <p>\\[\\begin{pmatrix} l_{11} & & & \\\\ l_{21} & l_{22} & & \\\\ \\vdots & & \\ddots & \\\\ l_{n1} & l_{n2} & \\cdots & l_{nn}\\end{pmatrix}\\begin{pmatrix}x_1\\\\x_2\\\\\\vdots\\\\x_n\\end{pmatrix}=\\begin{pmatrix}b_1\\\\b_2\\\\\\vdots\\\\b_n\\end{pmatrix}\\quad\\Longrightarrow\\quad x_i=\\frac{b_i-\\sum_{j=1}^{i-1}l_{ij}\\,x_j}{l_{ii}},\\quad i=1,\\dots,n\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -311,6 +317,7 @@ phi = @(x) (exp(x) - 1)/2;
         <br /><br />
 
         <h5>Sistema Triangular Superior (substituição regressiva)</h5>
+        <p>\\[x_i=\\frac{b_i-\\sum_{j=i+1}^{n}u_{ij}\\,x_j}{u_{ii}},\\quad i=n,\\,n-1,\\,\\dots,\\,1\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -352,6 +359,10 @@ phi = @(x) (exp(x) - 1)/2;
         <br /><br />
 
         <h5>Eliminação de Gauss</h5>
+        <p>Escalonamento: em cada coluna k, zeramos os elementos abaixo do pivô a<sub>kk</sub> e depois resolvemos o sistema triangular superior por substituição regressiva. Exemplo:</p>
+        <p>\\[m_{ik}=\\frac{a_{ik}^{(k)}}{a_{kk}^{(k)}},\\qquad L_i\\leftarrow L_i-m_{ik}\\,L_k,\\qquad i=k+1,\\dots,n\\]</p>
+        <p>\\[\\left(\\begin{array}{rrr|r} 2 & 1 & 1 & 5\\\\ 4 & -6 & 0 & -2\\\\ -2 & 7 & 2 & 9\\end{array}\\right)\\xrightarrow[\\;m_{31}=-1\\;]{\\;m_{21}=2\\;}\\left(\\begin{array}{rrr|r} 2 & 1 & 1 & 5\\\\ 0 & -8 & -2 & -12\\\\ 0 & 8 & 3 & 14\\end{array}\\right)\\xrightarrow{\\;m_{32}=-1\\;}\\left(\\begin{array}{rrr|r} 2 & 1 & 1 & 5\\\\ 0 & -8 & -2 & -12\\\\ 0 & 0 & 1 & 2\\end{array}\\right)\\]</p>
+        <p>\\[z=2,\\qquad y=\\frac{-12+2z}{-8}=1,\\qquad x=\\frac{5-y-z}{2}=1\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -397,6 +408,8 @@ phi = @(x) (exp(x) - 1)/2;
         <br /><br />
 
         <h5>Eliminação de Gauss com pivoteamento Parcial</h5>
+        <p>Antes de eliminar a coluna k, trocamos a linha do pivô pela linha com o maior elemento em módulo nessa coluna. Os multiplicadores ficam limitados por 1, o que reduz a propagação de erros de arredondamento.</p>
+        <p>\\[|a_{pk}^{(k)}|=\\max_{k\\le i\\le n}|a_{ik}^{(k)}|,\\qquad L_k\\leftrightarrow L_p,\\qquad |m_{ik}|=\\left|\\frac{a_{ik}^{(k)}}{a_{kk}^{(k)}}\\right|\\le 1\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -466,23 +479,26 @@ phi = @(x) (exp(x) - 1)/2;
         <br /><br />
         <h4>Sistemas Lineares - Métodos Iterativos</h4>
 
-        <a
-          href="https://www.desmos.com/calculator/eyovkdqhan?embed"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Métodos de Jacobi (preto) e Gauss-Seidel (vermelho):</a
-        ><br />
+        <p>
+          Métodos de Jacobi (branco) e Gauss-Seidel (vermelho) para \\(2x+y=1,\\; 3x+4y=-1\\). Os
+          coeficientes podem ser alterados na animação.
+        </p>
         <div>
           <iframe
-            src="https://www.desmos.com/calculator/eyovkdqhan?embed"
+            class="cn-frame"
+            src="assets/ms211/anim/sistemas.html?metodo=iterativo"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa dos métodos de Jacobi e Gauss-Seidel"
           ></iframe>
         </div>
         <br /><br />
 
         <h5>Método de Jacobi</h5>
+        <p>Cada equação é resolvida para a sua incógnita da diagonal, usando somente os valores da iteração anterior. Exemplo, a partir de x<sup>(0)</sup> = (0, 0):</p>
+        <p>\\[x_i^{(k+1)}=\\frac{1}{a_{ii}}\\Big(b_i-\\sum_{j\\ne i}a_{ij}\\,x_j^{(k)}\\Big),\\quad i=1,\\dots,n\\]</p>
+        <p>\\[\\begin{cases}2x+y=1\\\\3x+4y=-1\\end{cases}\\;\\Longrightarrow\\;\\begin{cases}x^{(k+1)}=\\dfrac{1-y^{(k)}}{2}\\\\[2mm] y^{(k+1)}=\\dfrac{-1-3x^{(k)}}{4}\\end{cases}\\]</p>
+        <p>\\[\\begin{pmatrix}0\\\\0\\end{pmatrix}\\to\\begin{pmatrix}0{,}5\\\\-0{,}25\\end{pmatrix}\\to\\begin{pmatrix}0{,}625\\\\-0{,}625\\end{pmatrix}\\to\\begin{pmatrix}0{,}8125\\\\-0{,}71875\\end{pmatrix}\\to\\cdots\\to\\begin{pmatrix}1\\\\-1\\end{pmatrix}\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -544,6 +560,8 @@ phi = @(x) (exp(x) - 1)/2;
         <br /><br />
 
         <h5>Método de Jacobi (versão matricial)</h5>
+        <p>L é a parte estritamente triangular inferior de A, D a diagonal e U a parte estritamente triangular superior.</p>
+        <p>\\[A=L+D+U,\\qquad x^{(k+1)}=-D^{-1}(L+U)\\,x^{(k)}+D^{-1}b\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -595,6 +613,9 @@ phi = @(x) (exp(x) - 1)/2;
         <br /><br />
 
         <h5>Método de Gauss-Seidel</h5>
+        <p>Como no Jacobi, mas cada componente nova já é usada no cálculo das seguintes. No mesmo exemplo:</p>
+        <p>\\[x_i^{(k+1)}=\\frac{1}{a_{ii}}\\Big(b_i-\\sum_{j<i}a_{ij}\\,x_j^{(k+1)}-\\sum_{j>i}a_{ij}\\,x_j^{(k)}\\Big)\\]</p>
+        <p>\\[\\begin{cases}x^{(k+1)}=\\dfrac{1-y^{(k)}}{2}\\\\[2mm] y^{(k+1)}=\\dfrac{-1-3x^{(k+1)}}{4}\\end{cases}:\\quad\\begin{pmatrix}0\\\\0\\end{pmatrix}\\to\\begin{pmatrix}0{,}5\\\\-0{,}625\\end{pmatrix}\\to\\begin{pmatrix}0{,}8125\\\\-0{,}859375\\end{pmatrix}\\to\\begin{pmatrix}0{,}9297\\\\-0{,}9473\\end{pmatrix}\\to\\cdots\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -660,6 +681,7 @@ phi = @(x) (exp(x) - 1)/2;
         <br /><br />
 
         <h5>Método de Gauss-Seidel (versão matricial)</h5>
+        <p>\\[(L+D)\\,x^{(k+1)}=-U\\,x^{(k)}+b\\quad\\Longleftrightarrow\\quad x^{(k+1)}=-(L+D)^{-1}U\\,x^{(k)}+(L+D)^{-1}b\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -722,6 +744,8 @@ phi = @(x) (exp(x) - 1)/2;
         <br /><br />
 
         <h5>Critério das Linhas</h5>
+        <p>Condição suficiente (diagonal estritamente dominante por linhas):</p>
+        <p>\\[\\alpha_i=\\frac{1}{|a_{ii}|}\\sum_{j\\ne i}|a_{ij}|,\\qquad \\max_{1\\le i\\le n}\\alpha_i<1\\;\\Longrightarrow\\;\\text{Jacobi e Gauss-Seidel convergem}\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -765,6 +789,8 @@ phi = @(x) (exp(x) - 1)/2;
         <br /><br />
 
         <h5>Critério de Sassenfeld</h5>
+        <p>\\[\\beta_1=\\frac{1}{|a_{11}|}\\sum_{j=2}^{n}|a_{1j}|,\\qquad \\beta_i=\\frac{1}{|a_{ii}|}\\Big(\\sum_{j<i}|a_{ij}|\\,\\beta_j+\\sum_{j>i}|a_{ij}|\\Big)\\]</p>
+        <p>\\[\\max_{1\\le i\\le n}\\beta_i<1\\;\\Longrightarrow\\;\\text{Gauss-Seidel converge}\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -811,26 +837,21 @@ phi = @(x) (exp(x) - 1)/2;
 
         <h4>Sistemas não-Lineares</h4>
 
-        <h5>
-          <a
-            href="https://www.desmos.com/calculator/aqnuupuxkq?embed"
-            ;
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Métodos de Newton (preto) e Newton Modificado (verde)</a
-          >
-        </h5>
+        <h5>Métodos de Newton (branco) e Newton Modificado (verde)</h5>
+        <p>\\[\\begin{cases}x^2+y^2-2=0\\\\[1mm] x^2-\\dfrac{y^2}{9}-1=0\\end{cases}\\]</p>
         <div>
           <iframe
-            src="https://www.desmos.com/calculator/aqnuupuxkq?embed"
+            class="cn-frame"
+            src="assets/ms211/anim/sistemas.html?metodo=newton"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa do método de Newton para sistemas"
           ></iframe>
         </div>
         <br /><br />
         <h5>Método de Newton</h5>
+        <p>Em cada iteração, F é trocada pela sua aproximação linear em x<sup>(k)</sup> e resolvemos um sistema linear:</p>
+        <p>\\[J(x)=\\begin{pmatrix}\\dfrac{\\partial f_1}{\\partial x_1} & \\cdots & \\dfrac{\\partial f_1}{\\partial x_n}\\\\ \\vdots & & \\vdots\\\\ \\dfrac{\\partial f_n}{\\partial x_1} & \\cdots & \\dfrac{\\partial f_n}{\\partial x_n}\\end{pmatrix},\\qquad J\\big(x^{(k)}\\big)\\,s^{(k)}=-F\\big(x^{(k)}\\big),\\qquad x^{(k+1)}=x^{(k)}+s^{(k)}\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -883,6 +904,8 @@ phi = @(x) (exp(x) - 1)/2;
         <br />
 
         <h5>Método de Newton Modificado</h5>
+        <p>A jacobiana é calculada e fatorada só no chute inicial; cada iteração resolve dois sistemas triangulares. É mais barato por iteração, mas a convergência passa a ser linear.</p>
+        <p>\\[J\\big(x^{(0)}\\big)=P^{T}LU\\ \\text{(fatorada uma única vez)},\\qquad J\\big(x^{(0)}\\big)\\,s^{(k)}=-F\\big(x^{(k)}\\big),\\qquad x^{(k+1)}=x^{(k)}+s^{(k)}\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -936,6 +959,9 @@ phi = @(x) (exp(x) - 1)/2;
         <br /><br />
 
         <h5>Métodos de Broyden</h5>
+        <p>B<sub>k</sub> aproxima a jacobiana e é corrigida a cada passo (atualização de posto 1) para satisfazer a equação secante B<sub>k+1</sub>s<sup>(k)</sup> = y<sup>(k)</sup>:</p>
+        <p>\\[B_k\\,s^{(k)}=-F\\big(x^{(k)}\\big),\\qquad x^{(k+1)}=x^{(k)}+s^{(k)},\\qquad y^{(k)}=F\\big(x^{(k+1)}\\big)-F\\big(x^{(k)}\\big)\\]</p>
+        <p>\\[B_{k+1}=B_k+\\frac{\\big(y^{(k)}-B_k\\,s^{(k)}\\big)\\,\\big(s^{(k)}\\big)^{T}}{\\big(s^{(k)}\\big)^{T}s^{(k)}}\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -998,16 +1024,22 @@ phi = @(x) (exp(x) - 1)/2;
 
         <h4>Interpolação Polinomial</h4>
 
+        <p>Forma de Lagrange: dados n + 1 pontos (x<sub>k</sub>, y<sub>k</sub>) com x<sub>k</sub> distintos, existe um único polinômio de grau ≤ n que passa por eles.</p>
+        <p>\\[p(x)=\\sum_{k=0}^{n}y_k\\,L_k(x),\\qquad L_k(x)=\\prod_{j\\ne k}\\frac{x-x_j}{x_k-x_j},\\qquad L_k(x_j)=\\begin{cases}1,&j=k\\\\0,&j\\ne k\\end{cases}\\]</p>
         <div>
           <iframe
-            src="https://www.desmos.com/calculator/hrqgadylra?embed"
+            class="cn-frame"
+            src="assets/ms211/anim/interp.html?modo=lagrange"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa da forma de Lagrange"
           ></iframe>
         </div>
         <br /><br />
         <h5>Forma de Newton: diferenças divididas e intervalos encaixantes</h5>
+        <p>\\[p(x)=f[x_0]+f[x_0,x_1](x-x_0)+\\cdots+f[x_0,\\dots,x_n](x-x_0)\\cdots(x-x_{n-1})\\]</p>
+        <p>\\[f[x_i]=f(x_i),\\qquad f[x_i,\\dots,x_{i+k}]=\\frac{f[x_{i+1},\\dots,x_{i+k}]-f[x_i,\\dots,x_{i+k-1}]}{x_{i+k}-x_i}\\]</p>
+        <p>\\[\\begin{array}{c|cccc} x_0 & f[x_0] & & & \\\\ & & f[x_0,x_1] & & \\\\ x_1 & f[x_1] & & f[x_0,x_1,x_2] & \\\\ & & f[x_1,x_2] & & \\ddots\\\\ x_2 & f[x_2] & & \\vdots & \\\\ \\vdots & \\vdots & \\vdots & & \\end{array}\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -1107,10 +1139,11 @@ erro = norm(p - z, inf)</pre>
 
         <div>
           <iframe
-            src="https://www.desmos.com/calculator/cdsifdjcro?embed"
+            class="cn-frame"
+            src="assets/ms211/anim/interp.html?modo=newton"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa da forma de Newton"
           ></iframe>
         </div>
         <br />
@@ -1128,10 +1161,11 @@ erro = norm(p - z, inf)</pre>
 
         <div>
           <iframe
-            src="https://www.desmos.com/calculator/pk1xs1nrbo?embed"
+            class="cn-frame"
+            src="assets/ms211/anim/interp.html?modo=runge"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa do fenômeno de Runge"
           ></iframe>
         </div>
         <br />
@@ -1145,10 +1179,11 @@ erro = norm(p - z, inf)</pre>
 
         <div>
           <iframe
-            src="https://www.desmos.com/calculator/vuumj8yogv?embed"
+            class="cn-frame"
+            src="assets/ms211/anim/interp.html?modo=partes"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa da interpolação por partes"
           ></iframe>
         </div>
         <br />
@@ -1157,10 +1192,11 @@ erro = norm(p - z, inf)</pre>
 
         <div>
           <iframe
-            src="https://www.desmos.com/calculator/8ui6j8n6at?embed"
+            class="cn-frame"
+            src="assets/ms211/anim/interp.html?modo=linear"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa da interpolação linear por partes"
           ></iframe>
         </div>
         <br />
@@ -1178,12 +1214,16 @@ erro = norm(p - z, inf)</pre>
         <br />
 
         <h4>Método dos Quadrados Mínimos</h4>
+        <p>\\[\\varphi(x)=\\alpha_1g_1(x)+\\cdots+\\alpha_mg_m(x),\\qquad \\min_{\\alpha}\\sum_{i=1}^{N}\\big(y_i-\\varphi(x_i)\\big)^2\\]</p>
+        <p>\\[A=\\begin{pmatrix}g_1(x_1)&\\cdots&g_m(x_1)\\\\ \\vdots& &\\vdots\\\\ g_1(x_N)&\\cdots&g_m(x_N)\\end{pmatrix},\\qquad \\big(A^{T}A\\big)\\,\\alpha=A^{T}y\\quad\\text{(equações normais)}\\]</p>
+        <p>\\[y\\approx a\\,e^{bx}\\;\\Longrightarrow\\;\\ln y\\approx\\ln a+b\\,x\\quad\\text{(linearização: ajuste de uma reta aos pontos }(x_i,\\ln y_i))\\]</p>
         <div>
           <iframe
-            src="https://www.desmos.com/calculator/zjftg3up0e?embed"
+            class="cn-frame"
+            src="assets/ms211/anim/qm.html"
             frameborder="0"
             loading="lazy"
-            title="Gráfico interativo Desmos"
+            title="Animação interativa do método dos quadrados mínimos"
           ></iframe>
         </div>
         <br />
@@ -1270,9 +1310,109 @@ grid on
     <section class="lesson-section" id="topic-5">
       <div class="container">
         <br />
-        <h4>Integração Numérica:</h4>
+        <h4>Integração Numérica</h4>
+        <p>Em cada caso, f é trocada por polinômios interpoladores em partes do intervalo e integramos esses polinômios.</p>
+        <p>\\[h=\\frac{b-a}{m},\\qquad x_i=a+ih,\\qquad f_i=f(x_i),\\qquad i=0,1,\\dots,m\\]</p>
+        <h5>Regra dos Trapézios repetida</h5>
+        <p>\\[\\int_a^b f(x)\\,dx\\approx\\frac{h}{2}\\Big[f_0+2\\big(f_1+f_2+\\cdots+f_{m-1}\\big)+f_m\\Big],\\qquad E_T=-\\frac{(b-a)\\,h^2}{12}\\,f''(\\xi)\\]</p>
+        <h5>Regra 1/3 de Simpson repetida (m par)</h5>
+        <p>\\[\\int_a^b f(x)\\,dx\\approx\\frac{h}{3}\\Big[f_0+4\\big(f_1+f_3+\\cdots+f_{m-1}\\big)+2\\big(f_2+f_4+\\cdots+f_{m-2}\\big)+f_m\\Big],\\qquad E_S=-\\frac{(b-a)\\,h^4}{180}\\,f^{(4)}(\\xi)\\]</p>
+        <h5>Regra 3/8 de Simpson repetida (m múltiplo de 3)</h5>
+        <p>\\[\\int_a^b f(x)\\,dx\\approx\\frac{3h}{8}\\Big[f_0+3f_1+3f_2+2f_3+3f_4+3f_5+2f_6+\\cdots+3f_{m-1}+f_m\\Big],\\qquad E=-\\frac{(b-a)\\,h^4}{80}\\,f^{(4)}(\\xi)\\]</p>
+        <div class="code-pair">
+          <figure class="code-panel">
+            <figcaption>Python</figcaption>
+            <pre class="codeinput"><span class="keyword">import</span> numpy <span class="keyword">as</span> np
 
+<span class="keyword">def</span> trapezios(f, a, b, m):
+    <span class="string">"""Regra dos trapézios repetida com m subintervalos."""</span>
+    h = (b - a) / m
+    x = np.linspace(a, b, m + 1)
+    y = f(x)
+    <span class="keyword">return</span> h / 2 * (y[0] + 2 * np.sum(y[1:-1]) + y[-1])
+
+<span class="keyword">def</span> simpson13(f, a, b, m):
+    <span class="string">"""Regra 1/3 de Simpson repetida (m par)."""</span>
+    <span class="keyword">if</span> m % 2 != 0:
+        raise ValueError(<span class="string">'m precisa ser par'</span>)
+    h = (b - a) / m
+    x = np.linspace(a, b, m + 1)
+    y = f(x)
+    <span class="keyword">return</span> h / 3 * (y[0] + 4 * np.sum(y[1:-1:2]) + 2 * np.sum(y[2:-1:2]) + y[-1])
+
+<span class="keyword">def</span> simpson38(f, a, b, m):
+    <span class="string">"""Regra 3/8 de Simpson repetida (m múltiplo de 3)."""</span>
+    <span class="keyword">if</span> m % 3 != 0:
+        raise ValueError(<span class="string">'m precisa ser múltiplo de 3'</span>)
+    h = (b - a) / m
+    x = np.linspace(a, b, m + 1)
+    y = f(x)
+    soma3 = np.sum(y[1:-1]) - np.sum(y[3:-1:3])   <span class="comment"># nós que não são múltiplos de 3</span>
+    <span class="keyword">return</span> 3 * h / 8 * (y[0] + 3 * soma3 + 2 * np.sum(y[3:-1:3]) + y[-1])
+
+f = <span class="keyword">lambda</span> x: np.exp(x)
+exato = np.e - 1
+<span class="keyword">for</span> m <span class="keyword">in</span> [6, 12, 24]:
+    print(m, abs(trapezios(f, 0, 1, m) - exato),
+          abs(simpson13(f, 0, 1, m) - exato),
+          abs(simpson38(f, 0, 1, m) - exato))</pre>
+          </figure>
+          <figure class="code-panel">
+            <figcaption>MATLAB</figcaption>
+            <pre class="codeinput">f = @(x) exp(x);
+exato = exp(1) - 1;
+<span class="keyword">for</span> m = [6 12 24]
+  fprintf(<span class="string">'%d %.3e %.3e %.3e\\n'</span>, m, abs(trapezios(f, 0, 1, m) - exato), ...
+          abs(simpson13(f, 0, 1, m) - exato), abs(simpson38(f, 0, 1, m) - exato));
+<span class="keyword">end</span>
+
+<span class="keyword">function</span> I = trapezios(f, a, b, m)
+<span class="comment">% Regra dos trapézios repetida com m subintervalos.</span>
+  h = (b - a)/m;
+  x = linspace(a, b, m + 1);
+  y = f(x);
+  I = h/2*(y(1) + 2*sum(y(2:<span class="keyword">end</span>-1)) + y(<span class="keyword">end</span>));
+<span class="keyword">end</span>
+
+<span class="keyword">function</span> I = simpson13(f, a, b, m)
+<span class="comment">% Regra 1/3 de Simpson repetida (m par).</span>
+  <span class="keyword">if</span> mod(m, 2) ~= 0
+    error(<span class="string">'m precisa ser par'</span>);
+  <span class="keyword">end</span>
+  h = (b - a)/m;
+  x = linspace(a, b, m + 1);
+  y = f(x);
+  I = h/3*(y(1) + 4*sum(y(2:2:<span class="keyword">end</span>-1)) + 2*sum(y(3:2:<span class="keyword">end</span>-2)) + y(<span class="keyword">end</span>));
+<span class="keyword">end</span>
+
+<span class="keyword">function</span> I = simpson38(f, a, b, m)
+<span class="comment">% Regra 3/8 de Simpson repetida (m múltiplo de 3).</span>
+  <span class="keyword">if</span> mod(m, 3) ~= 0
+    error(<span class="string">'m precisa ser múltiplo de 3'</span>);
+  <span class="keyword">end</span>
+  h = (b - a)/m;
+  x = linspace(a, b, m + 1);
+  y = f(x);
+  mult3 = sum(y(4:3:<span class="keyword">end</span>-1));            <span class="comment">% nós internos múltiplos de 3</span>
+  I = 3*h/8*(y(1) + 3*(sum(y(2:<span class="keyword">end</span>-1)) - mult3) + 2*mult3 + y(<span class="keyword">end</span>));
+<span class="keyword">end</span></pre>
+          </figure>
+        </div>
+        <br />
+        <p>Escolha o método e a função e aumente a partição para ver o erro diminuir:</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ms211/anim/integ.html"
+            frameborder="0"
+            loading="lazy"
+            title="Animação interativa de integração numérica"
+          ></iframe>
+        </div>
+        <br /><br />
         <h5>Quadratura Gaussiana</h5>
+        <p>Os nós t<sub>i</sub> são as raízes do polinômio de Legendre P<sub>n</sub>; com n nós, a regra é exata para polinômios de grau até 2n − 1.</p>
+        <p>\\[\\int_a^b f(x)\\,dx\\approx\\frac{b-a}{2}\\sum_{i=1}^{n}w_i\\,f\\Big(\\frac{(b-a)\\,t_i+a+b}{2}\\Big),\\qquad w_i=\\frac{2}{(1-t_i^2)\\,[P_n'(t_i)]^2}\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -1370,6 +1510,7 @@ erro = abs(I - (exp(1) - 1))
         <br />
 
         <h6>Polinômios de Legendre</h6>
+        <p>\\[P_0(x)=1,\\qquad P_1(x)=x,\\qquad P_j(x)=\\frac{(2j-1)\\,x\\,P_{j-1}(x)-(j-1)\\,P_{j-2}(x)}{j}\\]</p>
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -1438,7 +1579,18 @@ xab = 0.5*(b + a + x*(b - a))   <span class="comment">% nós levados para [a, b]
         <p>\\[y'(t)=f(t,y(t))\\;,\\quad y(t_0)=y_0\\]</p>
         <br /><br />
 
-        <p><a href="assets/ms211/euler.jpg">Método de Euler</a></p>
+        <p><a href="assets/ms211/anim/edo.html?metodo=euler">Método de Euler</a></p>
+        <p>\\[y_{i+1}=y_i+h\\,f(t_i,y_i),\\qquad t_{i+1}=t_i+h\\]</p>
+        <div>
+          <iframe
+            class="ode-frame"
+            src="assets/ms211/anim/edo.html?metodo=euler"
+            frameborder="0"
+            loading="lazy"
+            title="Animação interativa do método de Euler"
+          ></iframe>
+        </div>
+        <br />
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -1496,13 +1648,20 @@ title(<span class="string">'Euler'</span>)
         </div>
         <br />
 
-        <img
-          src="assets/ms211/euler.jpg"
-          loading="lazy"
-          alt="Ilustração do material de aula"
-        /><br /><br /><br />
+        <br /><br />
 
-        <p><a href="assets/ms211/taylor2.jpg">Método de Série de Taylor de ordem 2</a></p>
+        <p><a href="assets/ms211/anim/edo.html?metodo=taylor2">Método de Série de Taylor de ordem 2</a></p>
+        <p>\\[y_{i+1}=y_i+h\\,y'_i+\\frac{h^2}{2}\\,y''_i,\\qquad y'=f(t,y),\\qquad y''=f_t(t,y)+f_y(t,y)\\,f(t,y)\\]</p>
+        <div>
+          <iframe
+            class="ode-frame"
+            src="assets/ms211/anim/edo.html?metodo=taylor2"
+            frameborder="0"
+            loading="lazy"
+            title="Animação interativa do método de Taylor de ordem 2"
+          ></iframe>
+        </div>
+        <br />
         <div class="code-pair">
           <figure class="code-panel">
             <figcaption>Python</figcaption>
@@ -1566,12 +1725,12 @@ title(<span class="string">'Taylor ordem 2'</span>)
           </figure>
         </div>
         <br />
-        <img src="assets/ms211/taylor2.jpg" loading="lazy" alt="Ilustração do material de aula" />
 
         <br /><br />
         <p>
           <a href="assets/ms211/anim/edo.html?metodo=heun">Método de Heun (Runge-Kutta de 2ª ordem)</a>
         </p>
+        <p>\\[K_1=f(t_i,y_i),\\qquad K_2=f(t_i+h,\\;y_i+hK_1),\\qquad y_{i+1}=y_i+\\frac{h}{2}\\,(K_1+K_2)\\]</p>
 
         <div>
           <iframe
@@ -1637,6 +1796,8 @@ title(<span class="string">'Método de Heun (Runge-Kutta de ordem 2)'</span>)
 
         <br /><br />
         <p><a href="assets/ms211/anim/edo.html?metodo=rk4">Método de Runge-Kutta de 4ª ordem</a></p>
+        <p>\\[K_1=f(t_i,y_i),\\qquad K_2=f\\big(t_i+\\tfrac h2,\\;y_i+\\tfrac h2K_1\\big),\\qquad K_3=f\\big(t_i+\\tfrac h2,\\;y_i+\\tfrac h2K_2\\big),\\qquad K_4=f(t_i+h,\\;y_i+hK_3)\\]</p>
+        <p>\\[y_{i+1}=y_i+\\frac{h}{6}\\,\\big(K_1+2K_2+2K_3+K_4\\big)\\]</p>
 
         <div>
           <iframe
@@ -1706,9 +1867,7 @@ title(<span class="string">'Runge-Kutta de ordem 4'</span>)
 
         <br /><br />
 
-        <h5>Comparação entre os métodos</h5>
-        <img src="assets/ms211/comparacao.png" loading="lazy" alt="Ilustração do material de aula" />
-        <br /><br /><br />
+        <br />
         <h5>
           <a
             href="https://www.mathworks.com/help/matlab/ordinary-differential-equations.html?s_tid=CRUX_topnav"
@@ -1734,17 +1893,8 @@ title(<span class="string">'Runge-Kutta de ordem 4'</span>)
           \\begin{array}{l} x(t_0)=x_0 \\\\ y(t_0)=y_0 \\end{array} \\]
         </p>
         <br /><br />
-        <h6>Método de Heun</h6>
-        Aproximação numérica via método de Heun para h igual a 1,0.5,0.25 e 1, e o erro cometido
-        comparado à aproximação via ode45 (Matlab).
-        <img
-          src="assets/ms211/heunpresapredador.png"
-          loading="lazy"
-          alt="Ilustração do material de aula"
-        />
-        <br /><br />
         <h6>Método de Runge-Kutta de 4ª ordem</h6>
-        Aproximação numérica via método de Heun para h igual a 1,0.5,0.25 e 1, e o erro cometido
+        Aproximação numérica via método de Runge-Kutta de 4ª ordem para h igual a 1,0.5,0.25 e 1, e o erro cometido
         comparado à aproximação via ode45 (Matlab).
         <img
           src="assets/ms211/RK4presapredador.png"

@@ -1,0 +1,422 @@
+<!doctype html>
+<!-- Interpolação: modo=lagrange | newton | runge | partes | linear -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Interpolação polinomial</title>
+    <link rel="stylesheet" href="cn.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1 id="titulo"></h1>
+        <span id="extra" style="display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center"></span>
+      </header>
+      <div class="plot">
+        <canvas id="cv"></canvas>
+        <div class="dica" id="dica"></div>
+      </div>
+      <aside>
+        <h2>Fórmula</h2>
+        <div class="formula" id="formula"></div>
+        <p class="muted" id="explica" style="margin: 6px 0 0"></p>
+        <div id="info"></div>
+      </aside>
+      <footer>
+        <div class="chk" id="chk"></div>
+        <div class="btns" id="btns"></div>
+        <button id="bjan">Enquadrar</button>
+      </footer>
+    </div>
+    <script src="plot.js"></script>
+    <script>
+      "use strict";
+      const { Plot, COR, fmt } = CN;
+      const $ = (id) => document.getElementById(id);
+      const modo = new URLSearchParams(location.search).get("modo") || "lagrange";
+
+      // ---------- álgebra ----------
+      // polinômio interpolador na forma de Lagrange
+      function lagrange(xs, ys, x) {
+        let s = 0;
+        for (let i = 0; i < xs.length; i++) {
+          let l = 1;
+          for (let j = 0; j < xs.length; j++) if (j !== i) l *= (x - xs[j]) / (xs[i] - xs[j]);
+          s += ys[i] * l;
+        }
+        return s;
+      }
+      // coeficientes da forma de Newton (diferenças divididas)
+      function difDiv(xs, ys) {
+        const n = xs.length,
+          d = ys.slice(),
+          tab = [ys.slice()];
+        for (let k = 1; k < n; k++) {
+          for (let i = n - 1; i >= k; i--) d[i] = (d[i] - d[i - 1]) / (xs[i] - xs[i - k]);
+          tab.push(d.slice(k));
+        }
+        return { coef: d, tab };
+      }
+      const newtonAval = (xs, c, x) => {
+        let p = c[c.length - 1];
+        for (let i = c.length - 2; i >= 0; i--) p = c[i] + (x - xs[i]) * p;
+        return p;
+      };
+      // eliminação de Gauss com pivoteamento parcial (sistemas pequenos)
+      function gauss(A, b) {
+        const n = b.length;
+        A = A.map((r) => r.slice());
+        b = b.slice();
+        for (let k = 0; k < n; k++) {
+          let p = k;
+          for (let i = k + 1; i < n; i++) if (Math.abs(A[i][k]) > Math.abs(A[p][k])) p = i;
+          [A[k], A[p]] = [A[p], A[k]];
+          [b[k], b[p]] = [b[p], b[k]];
+          for (let i = k + 1; i < n; i++) {
+            const m = A[i][k] / A[k][k];
+            for (let j = k; j < n; j++) A[i][j] -= m * A[k][j];
+            b[i] -= m * b[k];
+          }
+        }
+        const x = Array(n).fill(0);
+        for (let i = n - 1; i >= 0; i--) {
+          let s = b[i];
+          for (let j = i + 1; j < n; j++) s -= A[i][j] * x[j];
+          x[i] = s / A[i][i];
+        }
+        return x;
+      }
+      // spline cúbica "not-a-knot" (a mesma do spline do MATLAB)
+      function spline(xs, ys) {
+        const n = xs.length - 1;
+        if (n < 3) return (x) => lagrange(xs, ys, x);
+        const h = [];
+        for (let i = 0; i < n; i++) h.push(xs[i + 1] - xs[i]);
+        // incógnitas: M_i = s''(x_i)
+        const A = Array.from({ length: n + 1 }, () => Array(n + 1).fill(0));
+        const r = Array(n + 1).fill(0);
+        for (let i = 1; i < n; i++) {
+          A[i][i - 1] = h[i - 1];
+          A[i][i] = 2 * (h[i - 1] + h[i]);
+          A[i][i + 1] = h[i];
+          r[i] = 6 * ((ys[i + 1] - ys[i]) / h[i] - (ys[i] - ys[i - 1]) / h[i - 1]);
+        }
+        // terceira derivada contínua em x_1 e x_{n-1}
+        A[0][0] = h[1];
+        A[0][1] = -(h[0] + h[1]);
+        A[0][2] = h[0];
+        A[n][n - 2] = h[n - 1];
+        A[n][n - 1] = -(h[n - 2] + h[n - 1]);
+        A[n][n] = h[n - 2];
+        const M = gauss(A, r);
+        return (x) => {
+          let i = 0;
+          while (i < n - 1 && x > xs[i + 1]) i++;
+          const t0 = xs[i + 1] - x,
+            t1 = x - xs[i];
+          return (
+            (M[i] * t0 ** 3 + M[i + 1] * t1 ** 3) / (6 * h[i]) +
+            (ys[i] / h[i] - (M[i] * h[i]) / 6) * t0 +
+            (ys[i + 1] / h[i] - (M[i + 1] * h[i]) / 6) * t1
+          );
+        };
+      }
+      const runge = (x) => 1 / (1 + 25 * x * x);
+
+      // ---------- configuração por modo ----------
+      let pts = [];
+      let N = 4;
+      const mostra = {};
+      const CFG = {
+        lagrange: {
+          titulo: "Interpolação: forma de Lagrange",
+          janela: [-3, 42, -9, 24],
+          ini: () => [
+            [6.5, 7.74],
+            [14.95, 13.86],
+            [25, 4.8],
+          ],
+          formula:
+            "<i>p</i>(<i>x</i>) = Σ<sub><i>k</i>=0</sub><sup><i>n</i></sup> <i>y<sub>k</sub></i> <i>L<sub>k</sub></i>(<i>x</i>),&nbsp; <i>L<sub>k</sub></i>(<i>x</i>) = Π<sub><i>j</i>≠<i>k</i></sub> (<i>x</i> − <i>x<sub>j</sub></i>) / (<i>x<sub>k</sub></i> − <i>x<sub>j</sub></i>)",
+          explica:
+            "Cada parcela y<sub>k</sub>L<sub>k</sub>(x) (tracejadas) vale y<sub>k</sub> no nó x<sub>k</sub> e zero nos outros nós. A soma delas é o polinômio interpolador (azul). Arraste os pontos ou use os botões para incluir ou retirar pontos.",
+          dica: "Arraste os pontos · clique em uma área vazia com Shift para incluir um ponto",
+        },
+        newton: {
+          titulo: "Interpolação: forma de Newton",
+          janela: [-0.3, 2.3, -1.9, 1.9],
+          formula:
+            "<i>p</i>(<i>x</i>) = <i>f</i>[<i>x</i><sub>0</sub>] + <i>f</i>[<i>x</i><sub>0</sub>,<i>x</i><sub>1</sub>](<i>x</i>−<i>x</i><sub>0</sub>) + … + <i>f</i>[<i>x</i><sub>0</sub>,…,<i>x<sub>n</sub></i>](<i>x</i>−<i>x</i><sub>0</sub>)⋯(<i>x</i>−<i>x</i><sub><i>n</i>−1</sub>)<br><i>f</i>[<i>x<sub>i</sub></i>,…,<i>x</i><sub><i>i</i>+<i>k</i></sub>] = ( <i>f</i>[<i>x</i><sub><i>i</i>+1</sub>,…,<i>x</i><sub><i>i</i>+<i>k</i></sub>] − <i>f</i>[<i>x<sub>i</sub></i>,…,<i>x</i><sub><i>i</i>+<i>k</i>−1</sub>] ) / ( <i>x</i><sub><i>i</i>+<i>k</i></sub> − <i>x<sub>i</sub></i> )",
+          explica:
+            "f(x) = cos(πx) em [0, 2], com N + 1 nós igualmente espaçados. Os coeficientes são a primeira linha da tabela de diferenças divididas; aumentar N só acrescenta um termo novo.",
+        },
+        runge: {
+          titulo: "Fenômeno de Runge e nós de Chebyshev",
+          janela: [-1.25, 1.25, -1.1, 2.1],
+          formula:
+            "<i>f</i>(<i>x</i>) = 1 / (1 + 25<i>x</i>²)<br>Chebyshev–Lobatto: <i>x<sub>k</sub></i> = −cos(<i>k</i>π / <i>N</i>)<br>Chebyshev (raízes): <i>x<sub>k</sub></i> = −cos( (2<i>k</i>+1)π / (2(<i>N</i>+1)) )",
+          explica:
+            "Com nós igualmente espaçados, o polinômio interpolador oscila cada vez mais perto das extremidades quando N cresce. Nós de Chebyshev, mais concentrados nas pontas, fazem o erro diminuir. Os nós de cada escolha aparecem abaixo do gráfico.",
+        },
+        partes: {
+          titulo: "Interpolação por partes e spline cúbica",
+          janela: [-0.12, 1.12, -1.6, 4.2],
+          ini: () => [0, 1 / 6, 1 / 3, 1 / 2, 2 / 3, 5 / 6, 1].map((x, i) => [x, [1, 3, 2, 1, 0, 2, 1][i]]),
+          formula:
+            "Quadrática por partes: um polinômio de grau 2 em cada [<i>x</i><sub>2<i>i</i></sub>, <i>x</i><sub>2<i>i</i>+2</sub>]<br>Spline cúbica: <i>s</i> é cúbica em cada [<i>x<sub>i</sub></i>, <i>x</i><sub><i>i</i>+1</sub>], com <i>s</i>, <i>s</i>′ e <i>s</i>″ contínuas",
+          explica:
+            "Com 7 pontos, o interpolador de grau 6 (laranja) oscila; a interpolação quadrática por partes (verde) tem bicos nos nós pares; a spline cúbica (azul) é suave e não oscila. A spline usa a condição not-a-knot, a mesma da função spline do MATLAB. Arraste os pontos na vertical.",
+          dica: "Arraste os pontos na vertical",
+        },
+        linear: {
+          titulo: "Interpolação linear por partes",
+          janela: [-1.25, 1.25, -0.6, 1.8],
+          formula:
+            "<i>s</i>(<i>x</i>) = <i>y<sub>k</sub></i> + ( (<i>y</i><sub><i>k</i>+1</sub> − <i>y<sub>k</sub></i>) / (<i>x</i><sub><i>k</i>+1</sub> − <i>x<sub>k</sub></i>) ) (<i>x</i> − <i>x<sub>k</sub></i>),&nbsp; <i>x</i> ∈ [<i>x<sub>k</sub></i>, <i>x</i><sub><i>k</i>+1</sub>]",
+          explica:
+            "f(x) = 1/(1 + 25x²) com N + 1 nós igualmente espaçados. A linear por partes (azul) converge para f quando N cresce; o polinômio de grau N (laranja) diverge perto das pontas.",
+        },
+      }[modo];
+      $("titulo").textContent = CFG.titulo;
+      document.title = CFG.titulo;
+      $("formula").innerHTML = CFG.formula;
+      $("explica").innerHTML = CFG.explica;
+      $("dica").textContent = (CFG.dica ? CFG.dica + " · " : "") + "roda do mouse: zoom";
+      if (!CFG.dica && modo !== "lagrange") $("dica").textContent = "roda do mouse: zoom · arraste para mover";
+
+      const P = Plot($("cv"), CFG.janela);
+
+      // controle de N
+      if (["newton", "runge", "linear"].includes(modo)) {
+        N = { newton: 4, runge: 8, linear: 6 }[modo];
+        const max = { newton: 14, runge: 20, linear: 24 }[modo];
+        $("extra").innerHTML = `<label class="ctl">N <input type="range" id="n" min="1" max="${max}" value="${N}"><span class="val" id="nval">${N}</span></label>`;
+        $("n").oninput = () => {
+          N = +$("n").value;
+          $("nval").textContent = N;
+          atualiza();
+        };
+      }
+      // caixas de seleção
+      const CHK = {
+        lagrange: [["parcelas", "parcelas y_k L_k(x)", true]],
+        newton: [["f", "f(x) = cos(πx)", true]],
+        runge: [
+          ["eq", "igualmente espaçados", true],
+          ["lob", "Chebyshev–Lobatto", true],
+          ["raiz", "raízes de Chebyshev", true],
+        ],
+        partes: [
+          ["grau6", "grau 6", true],
+          ["quad", "quadrática por partes", true],
+          ["spl", "spline cúbica", true],
+        ],
+        linear: [["poly", "polinômio de grau N", true]],
+      }[modo];
+      $("chk").innerHTML = CHK.map(([id, t, v]) => `<label><input type="checkbox" id="c-${id}" ${v ? "checked" : ""}> ${t.replace(/_k/g, "<sub>k</sub>")}</label>`).join("");
+      CHK.forEach(([id, , v]) => {
+        mostra[id] = v;
+        $("c-" + id).onchange = () => ((mostra[id] = $("c-" + id).checked), atualiza());
+      });
+      // botões dos modos com pontos móveis
+      if (CFG.ini) {
+        pts = CFG.ini();
+        const b = [`<button id="breset">Resetar pontos</button>`];
+        if (modo === "lagrange") b.unshift(`<button id="bmais">+ ponto</button>`, `<button id="bmenos">− ponto</button>`);
+        $("btns").innerHTML = b.join("");
+        $("breset").onclick = () => {
+          pts = CFG.ini();
+          criaArrastaveis();
+          atualiza();
+        };
+        if (modo === "lagrange") {
+          $("bmais").onclick = () => adiciona();
+          $("bmenos").onclick = () => {
+            if (pts.length > 2) pts.pop();
+            criaArrastaveis();
+            atualiza();
+          };
+          P.aoClicar = (x, y, ev) => {
+            if (!ev.shiftKey) return false;
+            adiciona([x, y]);
+            return true;
+          };
+        }
+      }
+      function adiciona(p) {
+        if (pts.length >= 8) return;
+        if (!p) {
+          const xs = pts.map((q) => q[0]);
+          const x = Math.max(...xs) + 6;
+          p = [x, lagrange(xs, pts.map((q) => q[1]), x)];
+          if (!isFinite(p[1]) || Math.abs(p[1]) > 30) p[1] = 8;
+        }
+        pts.push(p);
+        criaArrastaveis();
+        atualiza();
+      }
+      function criaArrastaveis() {
+        P.arrastaveis = [];
+        pts.forEach((p, i) =>
+          P.arrastavel({
+            get: () => pts[i],
+            set: (x, y) => {
+              if (modo === "lagrange") {
+                // evita dois nós com o mesmo x
+                if (pts.some((q, j) => j !== i && Math.abs(q[0] - x) < 0.05 * (P.view[1] - P.view[0]) / 20)) return;
+                pts[i] = [x, y];
+              } else pts[i] = [pts[i][0], y];
+              atualiza();
+            },
+            eixo: modo === "partes" ? "y" : null,
+            cor: COR.amarelo,
+            rotulo: modo === "lagrange" ? "P_" + (i + 1) : null,
+          }),
+        );
+      }
+      if (CFG.ini) criaArrastaveis();
+
+      const CORL = [COR.laranja, COR.verde, COR.lilas, COR.vermelho, COR.amarelo, "#8fd3d0", "#e3a0c6", "#b9c98a"];
+
+      P.desenhar = (g) => {
+        if (modo === "lagrange") {
+          const xs = pts.map((p) => p[0]),
+            ys = pts.map((p) => p[1]);
+          if (mostra.parcelas)
+            xs.forEach((_, k) =>
+              g.fn(
+                (x) => {
+                  let l = ys[k];
+                  for (let j = 0; j < xs.length; j++) if (j !== k) l *= (x - xs[j]) / (xs[k] - xs[j]);
+                  return l;
+                },
+                CORL[k % CORL.length],
+                1.4,
+                [6, 4],
+              ),
+            );
+          g.fn((x) => lagrange(xs, ys, x), COR.azul, 2.6);
+          g.legenda([[COR.azul, `p(x), grau ≤ ${xs.length - 1}`], ...(mostra.parcelas ? xs.map((_, k) => [CORL[k % CORL.length], `y${k + 1}·L${k + 1}(x)`, true]) : [])]);
+        } else if (modo === "newton") {
+          const xs = nos("eq", 0, 2),
+            ys = xs.map((x) => Math.cos(Math.PI * x));
+          const { coef } = difDiv(xs, ys);
+          if (mostra.f) g.fn((x) => Math.cos(Math.PI * x), COR.cinza, 1.6, [6, 4]);
+          g.fn((x) => newtonAval(xs, coef, x), COR.azul, 2.4);
+          xs.forEach((x, i) => g.pt(x, ys[i], COR.amarelo, true, 4));
+          g.legenda([[COR.azul, `p(x), grau ${N}`], ...(mostra.f ? [[COR.cinza, "cos(πx)", true]] : [])]);
+        } else if (modo === "runge") {
+          g.fn(runge, COR.cinza, 1.8, [6, 4], -1, 1);
+          const conj = [
+            ["eq", COR.laranja, "igualmente espaçados"],
+            ["lob", COR.verde, "Chebyshev–Lobatto"],
+            ["raiz", COR.azul, "raízes de Chebyshev"],
+          ];
+          const leg = [[COR.cinza, "f(x)", true]];
+          conj.forEach(([id, cor, nome], j) => {
+            if (!mostra[id]) return;
+            const xs = nos(id, -1, 1),
+              ys = xs.map(runge);
+            const { coef } = difDiv(xs, ys);
+            g.fn((x) => newtonAval(xs, coef, x), cor, 2.2, null, -1, 1);
+            const yb = -0.55 - 0.15 * j;
+            xs.forEach((x) => {
+              g.linha(x, yb, x, runge(x), "rgba(177,182,190,0.16)", 1);
+              g.pt(x, yb, cor, true, 3.2);
+            });
+            leg.push([cor, nome]);
+          });
+          g.legenda(leg);
+        } else if (modo === "partes") {
+          const xs = pts.map((p) => p[0]),
+            ys = pts.map((p) => p[1]);
+          const leg = [];
+          if (mostra.grau6) {
+            g.fn((x) => lagrange(xs, ys, x), COR.laranja, 2, null, -0.2, 1.2);
+            leg.push([COR.laranja, "grau 6"]);
+          }
+          if (mostra.quad) {
+            for (let i = 0; i + 2 < xs.length; i += 2) g.fn((x) => lagrange(xs.slice(i, i + 3), ys.slice(i, i + 3), x), COR.verde, 2.2, null, xs[i], xs[i + 2]);
+            leg.push([COR.verde, "quadrática por partes"]);
+          }
+          if (mostra.spl) {
+            const s = spline(xs, ys);
+            g.fn(s, COR.azul, 2.6, null, xs[0], xs[xs.length - 1]);
+            leg.push([COR.azul, "spline cúbica"]);
+          }
+          g.legenda(leg);
+        } else if (modo === "linear") {
+          const xs = nos("eq", -1, 1),
+            ys = xs.map(runge);
+          g.fn(runge, COR.cinza, 1.8, [6, 4], -1, 1);
+          if (mostra.poly) {
+            const { coef } = difDiv(xs, ys);
+            g.fn((x) => newtonAval(xs, coef, x), COR.laranja, 2, null, -1, 1);
+          }
+          g.poli(xs.map((x, i) => [x, ys[i]]), COR.azul, 2.6);
+          xs.forEach((x, i) => g.pt(x, ys[i], COR.amarelo, true, 3.6));
+          g.legenda([[COR.cinza, "f(x)", true], [COR.azul, "linear por partes"], ...(mostra.poly ? [[COR.laranja, `grau ${N}`]] : [])]);
+        }
+      };
+      function nos(tipo, a, b) {
+        const k = [...Array(N + 1).keys()];
+        if (tipo === "eq") return k.map((i) => a + ((b - a) * i) / N);
+        if (tipo === "lob") return k.map((i) => (a + b) / 2 - ((b - a) / 2) * Math.cos((i * Math.PI) / N));
+        return k.map((i) => (a + b) / 2 - ((b - a) / 2) * Math.cos(((2 * i + 1) * Math.PI) / (2 * (N + 1))));
+      }
+      const erroMax = (p, f, a, b) => {
+        let m = 0;
+        for (let i = 0; i <= 2000; i++) {
+          const x = a + ((b - a) * i) / 2000;
+          m = Math.max(m, Math.abs(p(x) - f(x)));
+        }
+        return m;
+      };
+
+      function atualiza() {
+        let h = "";
+        if (modo === "lagrange") {
+          h = `<h2>Pontos</h2><table class="tab"><thead><tr><th>k</th><th>x<sub>k</sub></th><th>y<sub>k</sub></th></tr></thead><tbody>${pts
+            .map((p, i) => `<tr><td>${i + 1}</td><td>${fmt(p[0], 3)}</td><td>${fmt(p[1], 3)}</td></tr>`)
+            .join("")}</tbody></table>`;
+        } else if (modo === "newton") {
+          const xs = nos("eq", 0, 2),
+            ys = xs.map((x) => Math.cos(Math.PI * x));
+          const { coef } = difDiv(xs, ys);
+          h = `<h2>Coeficientes</h2><table class="tab"><thead><tr><th>k</th><th>x<sub>k</sub></th><th>f[x<sub>0</sub>,…,x<sub>k</sub>]</th></tr></thead><tbody>${coef
+            .map((c, i) => `<tr><td>${i}</td><td>${fmt(xs[i], 4)}</td><td>${fmt(Math.abs(c) < 1e-12 ? 0 : c, 5)}</td></tr>`)
+            .join("")}</tbody></table><p class="muted">erro máximo em [0, 2]: ${fmt(erroMax((x) => newtonAval(xs, coef, x), (x) => Math.cos(Math.PI * x), 0, 2), 4)}</p>`;
+        } else if (modo === "runge" || modo === "linear") {
+          const linhas = [];
+          const add = (nome, p) => linhas.push(`<tr><td>${nome}</td><td>${fmt(erroMax(p, runge, -1, 1), 4)}</td></tr>`);
+          if (modo === "runge") {
+            [
+              ["eq", "igualmente espaçados"],
+              ["lob", "Chebyshev–Lobatto"],
+              ["raiz", "raízes de Chebyshev"],
+            ].forEach(([id, nome]) => {
+              const xs = nos(id, -1, 1);
+              const { coef } = difDiv(xs, xs.map(runge));
+              add(nome, (x) => newtonAval(xs, coef, x));
+            });
+          } else {
+            const xs = nos("eq", -1, 1),
+              ys = xs.map(runge);
+            add("linear por partes", (x) => {
+              let i = Math.min(N - 1, Math.max(0, Math.floor(((x + 1) / 2) * N)));
+              return ys[i] + ((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i])) * (x - xs[i]);
+            });
+            const { coef } = difDiv(xs, ys);
+            add(`grau ${N}`, (x) => newtonAval(xs, coef, x));
+          }
+          h = `<h2>Erro máximo em [−1, 1]</h2><table class="tab"><tbody>${linhas.join("")}</tbody></table>`;
+        }
+        $("info").innerHTML = h;
+        P.redesenha();
+      }
+      $("bjan").onclick = () => P.resetaJanela();
+      atualiza();
+    </script>
+  </body>
+</html>

@@ -708,6 +708,16 @@ p {
 .lesson-section iframe.ode-frame {
   height: 620px;
 }
+.lesson-section iframe.cn-frame {
+  height: 560px;
+}
+/* equações longas rolam na horizontal em telas estreitas */
+.lesson-section mjx-container[display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
 .lesson-section img {
   max-width: 100%;
   height: auto;
@@ -1048,6 +1058,9 @@ p {
   }
   .lesson-section iframe.ode-frame {
     height: 900px;
+  }
+  .lesson-section iframe.cn-frame {
+    height: 820px;
   }
   .tools {
     flex-direction: column;

@@ -1,0 +1,283 @@
+<!doctype html>
+<!-- Método dos Quadrados Mínimos: pontos arrastáveis e escolha de até 3 funções de base. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Método dos Quadrados Mínimos</title>
+    <link rel="stylesheet" href="cn.css" />
+    <style>
+      .bases {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .bases button {
+        min-width: 0;
+        padding: 3px 9px;
+        font-family: "Cambria Math", "Times New Roman", serif;
+        font-size: 15px;
+      }
+      .bases button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .mat {
+        overflow-x: auto;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 6px 8px;
+        margin: 4px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1>Método dos Quadrados Mínimos</h1>
+        <span class="muted">Funções de base (até 3):</span>
+        <div class="bases" id="bases"></div>
+      </header>
+      <div class="plot">
+        <canvas id="cv"></canvas>
+        <div class="dica">Arraste os pontos · Shift + clique inclui um ponto · roda do mouse: zoom</div>
+      </div>
+      <aside>
+        <h2>Ajuste</h2>
+        <div class="formula" id="phi"></div>
+        <h2>Equações normais</h2>
+        <div class="formula" style="font-size: 14px">
+          ( <i>A</i><sup>T</sup><i>A</i> ) <i>α</i> = <i>A</i><sup>T</sup><i>y</i>, &nbsp; <i>A<sub>ij</sub></i> = <i>g<sub>j</sub></i>(<i>x<sub>i</sub></i>)
+        </div>
+        <div class="mat" id="mat"></div>
+        <p class="muted" id="res" style="margin: 6px 0 0"></p>
+        <p class="muted" style="margin: 8px 0 0">
+          O ajuste minimiza a soma dos quadrados dos resíduos (segmentos verticais): Σ ( y<sub>i</sub> − φ(x<sub>i</sub>) )².
+        </p>
+      </aside>
+      <footer>
+        <div class="btns">
+          <button id="bmais">+ ponto</button>
+          <button id="bmenos">− ponto</button>
+          <button id="breset" class="prim">Resetar</button>
+        </div>
+        <label class="ctl">Dados
+          <select id="dados">
+            <option value="0">quase linear (8 pontos)</option>
+            <option value="1">decaimento exponencial (8 pontos)</option>
+            <option value="2">em forma de U (11 pontos)</option>
+          </select>
+        </label>
+        <div class="chk"><label><input type="checkbox" id="c-res" checked /> resíduos</label></div>
+        <button id="bjan">Enquadrar</button>
+      </footer>
+    </div>
+    <script src="plot.js"></script>
+    <script>
+      "use strict";
+      const { Plot, COR, fmt } = CN;
+      const $ = (id) => document.getElementById(id);
+
+      const BASES = [
+        { id: "1", txt: "1", f: () => 1 },
+        { id: "x", txt: "x", f: (x) => x },
+        { id: "x2", txt: "x²", f: (x) => x * x },
+        { id: "x3", txt: "x³", f: (x) => x * x * x },
+        { id: "ex", txt: "eˣ", f: (x) => Math.exp(x) },
+        { id: "emx", txt: "e⁻ˣ", f: (x) => Math.exp(-x) },
+        { id: "sen", txt: "sen x", f: (x) => Math.sin(x) },
+        { id: "cos", txt: "cos x", f: (x) => Math.cos(x) },
+      ];
+      const DADOS = [
+        {
+          pts: [
+            [0, 1.1],
+            [1, 2.3],
+            [2, 2.7],
+            [3, 4.2],
+            [4, 4.6],
+            [5, 6.1],
+            [6, 6.4],
+            [7, 7.9],
+          ],
+          janela: [-1, 8, -0.8, 9.5],
+        },
+        {
+          pts: [
+            [-1, 36.54],
+            [-0.7, 17.26],
+            [-0.4, 8.15],
+            [-0.1, 3.85],
+            [0.2, 1.82],
+            [0.5, 0.86],
+            [0.8, 0.4],
+            [1, 0.24],
+          ],
+          janela: [-1.5, 1.6, -6, 42],
+        },
+        {
+          pts: [
+            [-1, 2.05],
+            [-0.75, 1.15],
+            [-0.6, 0.45],
+            [-0.5, 0.4],
+            [-0.3, 0.5],
+            [0, 0],
+            [0.2, 0.2],
+            [0.4, 0.6],
+            [0.5, 0.51],
+            [0.7, 1.2],
+            [1, 2.05],
+          ],
+          janela: [-1.4, 1.4, -0.6, 2.7],
+        },
+      ];
+      let conj = 0;
+      let pts = [];
+      let sel = ["1", "x"];
+      let alfa = null;
+
+      const P = Plot($("cv"), DADOS[0].janela);
+
+      function resolve(A, b) {
+        const n = b.length;
+        A = A.map((r) => r.slice());
+        b = b.slice();
+        for (let k = 0; k < n; k++) {
+          let p = k;
+          for (let i = k + 1; i < n; i++) if (Math.abs(A[i][k]) > Math.abs(A[p][k])) p = i;
+          if (Math.abs(A[p][k]) < 1e-12) return null;
+          [A[k], A[p]] = [A[p], A[k]];
+          [b[k], b[p]] = [b[p], b[k]];
+          for (let i = k + 1; i < n; i++) {
+            const m = A[i][k] / A[k][k];
+            for (let j = k; j < n; j++) A[i][j] -= m * A[k][j];
+            b[i] -= m * b[k];
+          }
+        }
+        const x = Array(n).fill(0);
+        for (let i = n - 1; i >= 0; i--) {
+          let s = b[i];
+          for (let j = i + 1; j < n; j++) s -= A[i][j] * x[j];
+          x[i] = s / A[i][i];
+        }
+        return x;
+      }
+      const gs = () => sel.map((id) => BASES.find((b) => b.id === id));
+      const phi = (x) => gs().reduce((s, g, j) => s + alfa[j] * g.f(x), 0);
+
+      function ajusta() {
+        const G = gs();
+        const m = G.length;
+        const ATA = Array.from({ length: m }, () => Array(m).fill(0));
+        const ATy = Array(m).fill(0);
+        pts.forEach(([x, y]) => {
+          const v = G.map((g) => g.f(x));
+          for (let i = 0; i < m; i++) {
+            ATy[i] += v[i] * y;
+            for (let j = 0; j < m; j++) ATA[i][j] += v[i] * v[j];
+          }
+        });
+        alfa = m ? resolve(ATA, ATy) : null;
+        // painel
+        const c = (v) => `<td>${fmt(v, 4)}</td>`;
+        $("mat").innerHTML = m
+          ? `<table class="tab"><tbody>${ATA.map(
+              (r, i) => `<tr>${r.map(c).join("")}<td style="color:#a0bce4">α<sub>${i + 1}</sub></td><td>${i === Math.floor((m - 1) / 2) ? "=" : ""}</td>${c(ATy[i])}</tr>`,
+            ).join("")}</tbody></table>`
+          : "escolha ao menos uma função";
+        if (!m) $("phi").innerHTML = "—";
+        else if (!alfa) $("phi").innerHTML = "<span style='color:#e07a6f'>Sistema singular: as funções escolhidas são linearmente dependentes nesses pontos.</span>";
+        else {
+          const termos = G.map((g, j) => {
+            const c = alfa[j];
+            const s = c < 0 ? " − " : j ? " + " : "";
+            const v = fmt(Math.abs(c), 4);
+            return s + (g.id === "1" ? v : v + "·" + g.txt);
+          });
+          $("phi").innerHTML = "φ(<i>x</i>) = " + (alfa[0] < 0 ? "−" : "") + termos.join("").replace(/^ [−+] /, "");
+        }
+        if (alfa) {
+          const r = pts.reduce((s, [x, y]) => s + (y - phi(x)) ** 2, 0);
+          $("res").innerHTML = `Soma dos quadrados dos resíduos: <b>${fmt(r, 5)}</b> &nbsp;(${pts.length} pontos)`;
+        } else $("res").textContent = "";
+        P.redesenha();
+      }
+
+      function botoes() {
+        $("bases").innerHTML = BASES.map((b) => `<button data-id="${b.id}" class="${sel.includes(b.id) ? "on" : ""}" ${!sel.includes(b.id) && sel.length >= 3 ? "disabled" : ""}>${b.txt}</button>`).join("");
+        $("bases").querySelectorAll("button").forEach((bt) => {
+          bt.onclick = () => {
+            const id = bt.dataset.id;
+            if (sel.includes(id)) sel = sel.filter((s) => s !== id);
+            else if (sel.length < 3) sel = BASES.map((b) => b.id).filter((s) => s === id || sel.includes(s));
+            botoes();
+            ajusta();
+          };
+        });
+      }
+      function arrastaveis() {
+        P.arrastaveis = [];
+        pts.forEach((_, i) =>
+          P.arrastavel({
+            get: () => pts[i],
+            set: (x, y) => {
+              pts[i] = [x, y];
+              ajusta();
+            },
+            cor: COR.amarelo,
+          }),
+        );
+      }
+      function carrega(k) {
+        conj = k;
+        pts = DADOS[k].pts.map((p) => p.slice());
+        arrastaveis();
+        P.resetaJanela(DADOS[k].janela);
+        ajusta();
+      }
+
+      P.desenhar = (g) => {
+        if (alfa) {
+          if ($("c-res").checked)
+            pts.forEach(([x, y]) => g.linha(x, y, x, phi(x), "rgba(224,122,111,0.85)", 1.4, [3, 3]));
+          g.fn(phi, COR.azul, 2.6);
+          g.legenda([[COR.azul, "φ(x) = " + gs().map((b) => "α" + "₁₂₃"[gs().indexOf(b)] + (b.id === "1" ? "" : "·" + b.txt)).join(" + ")], ...($("c-res").checked ? [[COR.vermelho, "resíduos", true]] : [])]);
+        }
+      };
+      P.aoClicar = (x, y, ev) => {
+        if (!ev.shiftKey) return false;
+        pts.push([x, y]);
+        arrastaveis();
+        ajusta();
+        return true;
+      };
+      $("bmais").onclick = () => {
+        const v = P.view;
+        // novo ponto perto do centro da janela, um pouco acima do ajuste
+        const x = v[0] + (v[1] - v[0]) * (0.25 + 0.5 * Math.random());
+        const y = alfa ? phi(x) + (v[3] - v[2]) * 0.12 : (v[2] + v[3]) / 2;
+        pts.push([x, y]);
+        arrastaveis();
+        ajusta();
+      };
+      $("bmenos").onclick = () => {
+        if (pts.length > 1) pts.pop();
+        arrastaveis();
+        ajusta();
+      };
+      $("breset").onclick = () => {
+        sel = ["1", "x"];
+        $("dados").value = "0";
+        botoes();
+        carrega(0);
+      };
+      $("dados").onchange = () => carrega(+$("dados").value);
+      $("c-res").onchange = () => P.redesenha();
+      $("bjan").onclick = () => P.resetaJanela();
+      botoes();
+      carrega(0);
+    </script>
+  </body>
+</html>

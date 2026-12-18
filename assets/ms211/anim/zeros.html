@@ -1,0 +1,356 @@
+<!doctype html>
+<!-- Zeros de funções: bissecção, posição falsa, ponto fixo, Newton e secante.
+     Uso: zeros.html?metodo=bisseccao | posicaofalsa | pontofixo | newton | secante -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zeros de funções</title>
+    <link rel="stylesheet" href="cn.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1 id="titulo"></h1>
+        <span class="formula" id="ff"></span>
+        <span id="extra"></span>
+      </header>
+      <div class="plot">
+        <canvas id="cv"></canvas>
+        <div class="dica" id="dica"></div>
+      </div>
+      <aside>
+        <h2>Iteração</h2>
+        <div class="formula" id="formula"></div>
+        <p class="muted" id="explica" style="margin: 6px 0 0"></p>
+        <h2>Iterações</h2>
+        <table class="tab"><thead id="th"></thead><tbody id="tb"></tbody></table>
+      </aside>
+      <footer>
+        <div class="btns">
+          <button id="b0" title="Recomeçar">⏮</button>
+          <button id="bm" title="Iteração anterior (←)">◀</button>
+          <button id="bplay" class="prim">▶ Animar</button>
+          <button id="bp" title="Próxima iteração (→)">▶</button>
+        </div>
+        <button id="bjan" title="Voltar à janela inicial (ou duplo clique no gráfico)">Enquadrar</button>
+        <span class="progress" id="prog"></span>
+      </footer>
+    </div>
+    <script src="plot.js"></script>
+    <script>
+      "use strict";
+      const { Plot, COR, fmt } = CN;
+      const $ = (id) => document.getElementById(id);
+      const metodo = new URLSearchParams(location.search).get("metodo") || "bisseccao";
+
+      const f = (x) => Math.exp(x) - 2 * x - 1;
+      const df = (x) => Math.exp(x) - 2;
+      const PHI = [
+        { nome: "φ₁(x) = ln(2x + 1)", f: (x) => Math.log(2 * x + 1), cor: COR.vermelho },
+        { nome: "φ₂(x) = (eˣ − 1)/2", f: (x) => (Math.exp(x) - 1) / 2, cor: COR.laranja },
+      ];
+      let phiSel = 1; // o código da página usa φ₂
+      const KMAX = 12;
+      const S = { a: 1, b: 2, x0: 2.24, x1: 0.5 };
+      let K = 0; // iterações exibidas
+      const CONF = {
+        bisseccao: {
+          titulo: "Método da Bissecção",
+          janela: [0.55, 2.2, -0.75, 1.6],
+          formula: "<i>x<sub>k</sub></i> = ( <i>a<sub>k</sub></i> + <i>b<sub>k</sub></i> ) / 2",
+          explica:
+            "Se f(a<sub>k</sub>) f(x<sub>k</sub>) &lt; 0, a raiz está em [a<sub>k</sub>, x<sub>k</sub>]; senão, em [x<sub>k</sub>, b<sub>k</sub>]. O intervalo cai pela metade a cada passo. As faixas verdes abaixo do eixo mostram os intervalos.",
+          dica: "Arraste a e b sobre o eixo x",
+        },
+        posicaofalsa: {
+          titulo: "Método da Posição Falsa",
+          janela: [0.3, 2.3, -0.75, 2.2],
+          formula:
+            "<i>x<sub>k</sub></i> = ( <i>a<sub>k</sub></i> f(<i>b<sub>k</sub></i>) − <i>b<sub>k</sub></i> f(<i>a<sub>k</sub></i>) ) / ( f(<i>b<sub>k</sub></i>) − f(<i>a<sub>k</sub></i>) )",
+          explica:
+            "x<sub>k</sub> é onde a reta que liga (a<sub>k</sub>, f(a<sub>k</sub>)) a (b<sub>k</sub>, f(b<sub>k</sub>)) corta o eixo x: uma média ponderada pelos valores de f. O novo intervalo é escolhido pelo sinal, como na bissecção.",
+          dica: "Arraste a e b sobre o eixo x",
+        },
+        pontofixo: {
+          titulo: "Método do Ponto Fixo",
+          janela: [-0.45, 2.05, -0.35, 1.6],
+          formula: "<i>x</i><sub><i>k</i>+1</sub> = φ(<i>x<sub>k</sub></i>)",
+          explica:
+            "f(x) = 0 é reescrita como x = φ(x). Graficamente: sobe (ou desce) até a curva de φ e vai na horizontal até a reta y = x. As duas funções de iteração levam a raízes diferentes: φ₁ converge para a raiz ≈ 1,2564 e φ₂ para a raiz 0, porque |φ′| &lt; 1 perto de cada uma delas.",
+          dica: "Arraste x₀ sobre o eixo x",
+        },
+        newton: {
+          titulo: "Método de Newton",
+          janela: [0.7, 2.95, -1.1, 4.4],
+          formula: "<i>x</i><sub><i>k</i>+1</sub> = <i>x<sub>k</sub></i> − f(<i>x<sub>k</sub></i>) / f′(<i>x<sub>k</sub></i>)",
+          explica:
+            "x<sub>k+1</sub> é onde a reta tangente ao gráfico em (x<sub>k</sub>, f(x<sub>k</sub>)) corta o eixo x. Perto da raiz, a convergência é quadrática: o número de casas corretas praticamente dobra a cada passo.",
+          dica: "Arraste x₀ sobre o eixo x",
+        },
+        secante: {
+          titulo: "Método da Secante",
+          janela: [0.28, 2.33, -1.05, 2.75],
+          formula:
+            "<i>x</i><sub><i>k</i>+1</sub> = <i>x<sub>k</sub></i> − f(<i>x<sub>k</sub></i>) ( <i>x<sub>k</sub></i> − <i>x</i><sub><i>k</i>−1</sub> ) / ( f(<i>x<sub>k</sub></i>) − f(<i>x</i><sub><i>k</i>−1</sub>) )",
+          explica:
+            "Como Newton, mas a derivada é trocada pela inclinação da reta secante pelos dois últimos pontos. Não precisa de f′ e não exige que a raiz fique entre os pontos.",
+          dica: "Arraste x₀ e x₁ sobre o eixo x",
+        },
+      }[metodo];
+      if (metodo === "secante") Object.assign(S, { x0: 0.5, x1: 2 });
+      if (metodo === "pontofixo") S.x0 = 0.687;
+      if (metodo === "posicaofalsa") Object.assign(S, { a: 0.5, b: 2 });
+
+      $("titulo").textContent = CONF.titulo;
+      document.title = CONF.titulo;
+      $("ff").innerHTML = "f(<i>x</i>) = e<sup><i>x</i></sup> − 2<i>x</i> − 1";
+      $("formula").innerHTML = CONF.formula;
+      $("explica").innerHTML = CONF.explica;
+      $("dica").textContent = CONF.dica + " · roda do mouse: zoom";
+      if (metodo === "pontofixo") {
+        $("ff").style.display = "none";
+        $("extra").innerHTML =
+          '<label class="ctl">Função de iteração <select id="phi">' +
+          PHI.map((p, i) => `<option value="${i}">${p.nome}</option>`).join("") +
+          "</select></label>";
+        $("phi").value = phiSel;
+        $("phi").onchange = () => {
+          phiSel = +$("phi").value;
+          K = 0;
+          atualiza();
+        };
+      }
+
+      // ---------- iterações ----------
+      let it = [],
+        aviso = "";
+      function calcula() {
+        it = [];
+        aviso = "";
+        if (metodo === "bisseccao" || metodo === "posicaofalsa") {
+          let a = Math.min(S.a, S.b),
+            b = Math.max(S.a, S.b);
+          if (f(a) * f(b) > 0) aviso = "f(a) e f(b) têm o mesmo sinal: o método não garante uma raiz em [a, b].";
+          for (let k = 0; k < KMAX; k++) {
+            const x = metodo === "bisseccao" ? (a + b) / 2 : (a * f(b) - b * f(a)) / (f(b) - f(a));
+            it.push({ a, b, x, fx: f(x) });
+            if (f(a) * f(x) < 0) b = x;
+            else a = x;
+          }
+        } else if (metodo === "newton") {
+          let x = S.x0;
+          it.push({ x, fx: f(x) });
+          for (let k = 0; k < KMAX; k++) {
+            const d = df(x);
+            if (Math.abs(d) < 1e-12) {
+              aviso = "f′(xₖ) ≈ 0: a tangente é horizontal e o método falha.";
+              break;
+            }
+            x = x - f(x) / d;
+            it.push({ x, fx: f(x) });
+          }
+        } else if (metodo === "secante") {
+          let x0 = S.x0,
+            x1 = S.x1;
+          it.push({ x: x0, fx: f(x0) }, { x: x1, fx: f(x1) });
+          for (let k = 0; k < KMAX - 1; k++) {
+            const den = f(x1) - f(x0);
+            if (Math.abs(den) < 1e-14) break;
+            const x2 = x1 - (f(x1) * (x1 - x0)) / den;
+            it.push({ x: x2, fx: f(x2) });
+            x0 = x1;
+            x1 = x2;
+          }
+        } else {
+          const phi = PHI[phiSel].f;
+          let x = S.x0;
+          it.push({ x, fx: phi(x) });
+          for (let k = 0; k < KMAX; k++) {
+            x = phi(x);
+            if (!isFinite(x) || Math.abs(x) > 1e6) {
+              aviso = "A iteração saiu do domínio ou divergiu.";
+              break;
+            }
+            it.push({ x, fx: phi(x) });
+          }
+        }
+      }
+      // número máximo de passos exibíveis
+      const maxK = () => (metodo === "bisseccao" || metodo === "posicaofalsa" ? it.length : metodo === "secante" ? it.length - 2 : it.length - 1);
+
+      // ---------- desenho ----------
+      const P = Plot($("cv"), CONF.janela, { igualEscala: metodo === "pontofixo" });
+      P.desenhar = (g) => {
+        if (metodo === "pontofixo") {
+          g.fn((x) => x, COR.cinza, 1.5, [6, 4]);
+          PHI.forEach((p, i) => g.fn(p.f, i === phiSel ? p.cor : "rgba(177,182,190,0.25)", i === phiSel ? 2.4 : 1.5));
+          g.legenda([
+            [COR.cinza, "y = x", true],
+            [PHI[phiSel].cor, PHI[phiSel].nome],
+          ]);
+          // teia (cobweb)
+          for (let k = 0; k < Math.min(K, it.length - 1); k++) {
+            const x = it[k].x,
+              y = it[k + 1].x;
+            const atual = k === K - 1;
+            const cor = atual ? COR.amarelo : "rgba(230,210,122,0.45)";
+            g.linha(x, k === 0 ? 0 : x, x, y, cor, atual ? 2 : 1.4);
+            g.linha(x, y, y, y, cor, atual ? 2 : 1.4);
+          }
+          it.slice(0, K + 1).forEach((p, k) => g.pt(p.x, 0, k === K ? COR.amarelo : "rgba(230,210,122,0.6)", true, k === K ? 4 : 3));
+          if (K > 0 && K < it.length) g.txt("x_" + K, it[K].x, 0, COR.amarelo, 6, 16);
+          return;
+        }
+        g.fn(f, COR.azul, 2.4);
+        g.legenda([[COR.azul, "f(x) = eˣ − 2x − 1"]]);
+        const k = Math.min(K, maxK());
+        if (metodo === "bisseccao" || metodo === "posicaofalsa") {
+          const v = P.view,
+            passo = (v[3] - v[2]) * 0.035;
+          // faixas com os intervalos de cada iteração (abaixo do eixo)
+          for (let j = 0; j <= Math.min(k, it.length - 1); j++) {
+            const y = -passo * (j + 1.2);
+            g.linha(it[j].a, y, it[j].b, y, j === k ? COR.verde : "rgba(164,189,155,0.45)", j === k ? 3 : 2);
+          }
+          if (k < it.length) {
+            const p = it[k];
+            g.vertical(p.a, "rgba(164,189,155,0.35)", 1);
+            g.vertical(p.b, "rgba(164,189,155,0.35)", 1);
+            g.pt(p.a, f(p.a), COR.verde, false, 3.5);
+            g.pt(p.b, f(p.b), COR.verde, false, 3.5);
+            if (metodo === "posicaofalsa") g.linha(p.a, f(p.a), p.b, f(p.b), COR.laranja, 1.8);
+            g.linha(p.x, 0, p.x, p.fx, COR.amarelo, 1.6, [4, 3]);
+            g.pt(p.x, p.fx, COR.amarelo, true, 3.5);
+            g.pt(p.x, 0, COR.amarelo, true, 4.5);
+            g.txt("x_" + k, p.x, 0, COR.amarelo, 6, -8);
+          }
+          for (let j = 0; j < k; j++) g.pt(it[j].x, 0, "rgba(230,210,122,0.45)", true, 3);
+        } else if (metodo === "newton") {
+          for (let j = 0; j <= k; j++) {
+            const p = it[j],
+              atual = j === k;
+            g.linha(p.x, 0, p.x, p.fx, atual ? COR.amarelo : "rgba(230,210,122,0.4)", 1.4, [4, 3]);
+            g.pt(p.x, 0, atual ? COR.amarelo : "rgba(230,210,122,0.5)", true, atual ? 4.5 : 3);
+            if (atual) {
+              const d = df(p.x);
+              g.fn((x) => p.fx + d * (x - p.x), COR.laranja, 1.8);
+              g.pt(p.x, p.fx, COR.laranja, true, 4);
+              if (j > 0) g.txt("x_" + j, p.x, 0, COR.amarelo, 6, 16);
+              if (it[j + 1]) {
+                g.pt(it[j + 1].x, 0, COR.laranja, false, 4.5);
+                g.txt("x_" + (j + 1), it[j + 1].x, 0, COR.laranja, 6, -8);
+              }
+            }
+          }
+        } else if (metodo === "secante") {
+          for (let j = 0; j <= k + 1; j++) {
+            const p = it[j],
+              atual = j >= k;
+            g.linha(p.x, 0, p.x, p.fx, atual ? COR.amarelo : "rgba(230,210,122,0.4)", 1.4, [4, 3]);
+            g.pt(p.x, 0, atual ? COR.amarelo : "rgba(230,210,122,0.5)", true, atual ? 4.5 : 3);
+            if (atual && j > 1) g.txt("x_" + j, p.x, 0, COR.amarelo, 6, 16);
+          }
+          const p0 = it[k],
+            p1 = it[k + 1],
+            p2 = it[k + 2];
+          if (p0 && p1) {
+            const m = (p1.fx - p0.fx) / (p1.x - p0.x);
+            g.fn((x) => p1.fx + m * (x - p1.x), COR.laranja, 1.8);
+            g.pt(p0.x, p0.fx, COR.laranja, true, 4);
+            g.pt(p1.x, p1.fx, COR.laranja, true, 4);
+            if (p2) {
+              g.pt(p2.x, 0, COR.laranja, false, 4.5);
+              g.txt("x_" + (k + 2), p2.x, 0, COR.laranja, 6, -8);
+            }
+          }
+        }
+      };
+      P.depois = (g) => {
+        if (!aviso) return;
+        const c = P.ctx;
+        c.save();
+        c.font = "12.5px Arial";
+        c.fillStyle = "rgba(224,122,111,0.95)";
+        c.textAlign = "right";
+        c.fillText(aviso, P.W - P.M.r - 8, P.M.t + 16);
+        c.restore();
+      };
+
+      // pontos arrastáveis (iniciais)
+      const arr = (chave, rotulo) =>
+        P.arrastavel({
+          get: () => [S[chave], 0],
+          set: (x) => {
+            S[chave] = x;
+            calcula();
+            painel();
+          },
+          eixo: "x",
+          cor: COR.verde,
+          rotulo,
+        });
+      if (metodo === "bisseccao" || metodo === "posicaofalsa") {
+        arr("a", "a");
+        arr("b", "b");
+      } else if (metodo === "secante") {
+        arr("x0", "x_0");
+        arr("x1", "x_1");
+      } else arr("x0", "x_0");
+
+      // ---------- painel ----------
+      function painel() {
+        const k = Math.min(K, maxK());
+        const intervalo = metodo === "bisseccao" || metodo === "posicaofalsa";
+        const fn = metodo === "pontofixo" ? "φ(x<sub>k</sub>)" : "f(x<sub>k</sub>)";
+        $("th").innerHTML = intervalo
+          ? "<tr><th>k</th><th>a<sub>k</sub></th><th>b<sub>k</sub></th><th>x<sub>k</sub></th><th>f(x<sub>k</sub>)</th></tr>"
+          : `<tr><th>k</th><th>x<sub>k</sub></th><th>${fn}</th></tr>`;
+        const ult = intervalo ? k : metodo === "secante" ? k + 2 : k + 1;
+        $("tb").innerHTML = it
+          .slice(0, Math.min(ult + 1, it.length))
+          .map((p, j) => {
+            const atual = intervalo ? j === k : metodo === "secante" ? j >= k + 1 : j === k;
+            const cel = intervalo ? [j, fmt(p.a, 6), fmt(p.b, 6), fmt(p.x, 6), fmt(p.fx, 3)] : [j, fmt(p.x, 8), fmt(p.fx, 3)];
+            return `<tr class="${atual ? "atual" : ""}">${cel.map((c) => `<td>${c}</td>`).join("")}</tr>`;
+          })
+          .join("");
+        $("prog").textContent = `iteração ${k} de ${maxK() - (intervalo ? 1 : 0)}`;
+        P.redesenha();
+      }
+      function atualiza() {
+        calcula();
+        K = Math.min(K, Math.max(0, maxK() - (metodo === "bisseccao" || metodo === "posicaofalsa" ? 1 : 0)));
+        painel();
+      }
+      const limite = () => Math.max(0, maxK() - (metodo === "bisseccao" || metodo === "posicaofalsa" ? 1 : 0));
+      let timer = null;
+      function para() {
+        clearInterval(timer);
+        timer = null;
+        $("bplay").textContent = "▶ Animar";
+      }
+      $("bp").onclick = () => (para(), (K = Math.min(limite(), K + 1)), painel());
+      $("bm").onclick = () => (para(), (K = Math.max(0, K - 1)), painel());
+      $("b0").onclick = () => (para(), (K = 0), painel());
+      $("bjan").onclick = () => P.resetaJanela();
+      $("bplay").onclick = () => {
+        if (timer) return para();
+        if (K >= limite()) K = 0;
+        $("bplay").textContent = "⏸ Pausar";
+        painel();
+        timer = setInterval(() => {
+          if (K >= limite()) return para();
+          K++;
+          painel();
+        }, 1100);
+      };
+      addEventListener("keydown", (e) => {
+        if (e.target.tagName === "SELECT") return;
+        if (e.key === "ArrowRight") $("bp").click();
+        if (e.key === "ArrowLeft") $("bm").click();
+      });
+      atualiza();
+    </script>
+  </body>
+</html>

@@ -294,7 +294,17 @@
 
     <script>
       "use strict";
-      const metodo = new URLSearchParams(location.search).get("metodo") === "rk4" ? "rk4" : "heun";
+      const metodo = (() => {
+        const m = new URLSearchParams(location.search).get("metodo");
+        return ["euler", "taylor2", "heun", "rk4"].includes(m) ? m : "heun";
+      })();
+      // derivada total y'' = f_t + f_y f, por diferenças centradas (usada no Taylor de ordem 2)
+      function d2(f, t, y) {
+        const e = 1e-5;
+        const ft = (f(t + e, y) - f(t - e, y)) / (2 * e);
+        const fy = (f(t, y + e) - f(t, y - e)) / (2 * e);
+        return ft + fy * f(t, y);
+      }
 
       // ---------- problemas ----------
       const PROBLEMAS = [
@@ -328,6 +338,15 @@
       // ---------- métodos ----------
       // cada etapa produz um "estágio": ponto onde a inclinação é avaliada e o valor K
       function estagios(f, t, y, h) {
+        if (metodo === "euler") {
+          const K1 = f(t, y);
+          return { K: [K1], pontos: [[t, y]], inc: K1 };
+        }
+        if (metodo === "taylor2") {
+          const K1 = f(t, y),
+            D2 = d2(f, t, y);
+          return { K: [K1, D2], pontos: [[t, y]], inc: K1 + (h / 2) * D2 };
+        }
         if (metodo === "heun") {
           const K1 = f(t, y);
           const K2 = f(t + h, y + h * K1);
@@ -355,10 +374,37 @@
           inc: (K1 + 2 * K2 + 2 * K3 + K4) / 6,
         };
       }
-      const NK = metodo === "heun" ? 2 : 4;
+      const NK = { euler: 1, taylor2: 2, heun: 2, rk4: 4 }[metodo];
       const NETAPAS = NK + 1; // K1..Kn e a combinação final
 
       const TXT = {
+        euler: {
+          titulo: "Método de Euler (Taylor de ordem 1)",
+          formula: "<i>y</i><sub><i>i</i>+1</sub> = <i>y<sub>i</sub></i> + <i>h</i> <i>f</i>(<i>t<sub>i</sub></i>, <i>y<sub>i</sub></i>)",
+          k: [["<i>f</i>(<i>t<sub>i</sub></i>, <i>y<sub>i</sub></i>)", "inclinação no início do passo"]],
+          explica: [
+            "Partimos do ponto (t<sub>i</sub>, y<sub>i</sub>). Avance uma etapa para ver a inclinação.",
+            "K<sub>1</sub> = f(t<sub>i</sub>, y<sub>i</sub>) é a inclinação da solução que passa por (t<sub>i</sub>, y<sub>i</sub>): a reta tangente.",
+            "Seguimos a reta tangente por um passo h e obtemos y<sub>i+1</sub>. O erro de cada passo é O(h²) e o erro global, O(h).",
+          ],
+          nomesK: ["K1"],
+        },
+        taylor2: {
+          titulo: "Método de Taylor de ordem 2",
+          formula:
+            "<i>y</i><sub><i>i</i>+1</sub> = <i>y<sub>i</sub></i> + <i>h</i> <i>y</i>′<sub><i>i</i></sub> + (<i>h</i>²/2) <i>y</i>″<sub><i>i</i></sub>,&nbsp; <i>y</i>″ = <i>f<sub>t</sub></i> + <i>f<sub>y</sub></i> <i>f</i>",
+          k: [
+            ["<i>f</i>(<i>t<sub>i</sub></i>, <i>y<sub>i</sub></i>)", "y′: inclinação no início do passo"],
+            ["<i>f<sub>t</sub></i> + <i>f<sub>y</sub></i> <i>f</i>", "y″: como a inclinação está mudando (curvatura)"],
+          ],
+          explica: [
+            "Partimos do ponto (t<sub>i</sub>, y<sub>i</sub>). Avance uma etapa para ver as derivadas.",
+            "y′ = f(t<sub>i</sub>, y<sub>i</sub>) dá a reta tangente, que é o passo de Euler (tracejado).",
+            "y″ = f<sub>t</sub> + f<sub>y</sub> f mede a curvatura. Com ela, trocamos a reta pela parábola de Taylor y<sub>i</sub> + (t − t<sub>i</sub>) y′ + (t − t<sub>i</sub>)² y″/2.",
+            "Seguimos a parábola por um passo h e obtemos y<sub>i+1</sub>. O erro global é O(h²).",
+          ],
+          nomesK: ["y′", "y″"],
+        },
         heun: {
           titulo: "Método de Heun (Runge-Kutta de 2ª ordem)",
           formula:
@@ -394,6 +440,7 @@
           ],
         },
       }[metodo];
+      if (!TXT.nomesK) TXT.nomesK = TXT.k.map((_, i) => "K" + (i + 1));
 
       const COR = {
         K: ["#e8b18b", "#a4bd9b", "#c9a5e0", "#e6d27a"],
@@ -425,6 +472,7 @@
       let alvo = null;
 
       $("titulo").textContent = TXT.titulo;
+      if (metodo === "euler") $("c-euler").parentElement.style.display = "none";
       document.title = TXT.titulo;
       PROBLEMAS.forEach((p, i) => {
         const o = document.createElement("option");
@@ -567,8 +615,9 @@
         ctx.textAlign = "left";
         ctx.textBaseline = "alphabetic";
         // escreve K1 com índice
-        const base = txt[0],
-          idx = txt.slice(1);
+        const temIdx = /^[A-Za-z]\d+$/.test(txt);
+        const base = temIdx ? txt[0] : txt,
+          idx = temIdx ? txt.slice(1) : "";
         ctx.fillText(base, x + dx, y + dy);
         const w = ctx.measureText(base).width;
         ctx.font = "600 11px Arial";
@@ -685,7 +734,7 @@
         ctx.restore();
 
         // legenda
-        const leg = [[COR.acc, metodo === "heun" ? "Heun" : "RK4", false]];
+        const leg = [[COR.acc, { euler: "Euler", taylor2: "Taylor 2", heun: "Heun", rk4: "RK4" }[metodo], false]];
         if ($("c-exata").checked) leg.push([COR.exata, P.exata ? "solução exata" : "solução de referência", true]);
         if ($("c-euler").checked) leg.push([COR.euler, "Euler", false]);
         ctx.font = "12px Arial";
@@ -721,7 +770,40 @@
 
         const prog = (k) => (k < etapa ? 1 : k === etapa ? u : 0); // progresso da etapa k (1-indexada)
 
-        if (metodo === "heun") {
+        if (metodo === "euler" || metodo === "taylor2") {
+          // etapa 1: reta tangente
+          if (etapa >= 1) {
+            const p = prog(1);
+            const tp = a.t + h * p;
+            tracoInclinacao(a.t, a.y, e.K[0], COR.K[0], 52, 3);
+            rotulo(metodo === "euler" ? "K1" : "y′", x0, y0, COR.K[0], -30, -12);
+            seta(x0, y0, X(tp), Y(a.y + (tp - a.t) * e.K[0]), COR.K[0], 1.8, true);
+          }
+          if (metodo === "taylor2" && etapa >= 2) {
+            const p = prog(2);
+            const tf = a.t + h * (etapa >= 3 ? 1 : p);
+            const q = (t) => a.y + (t - a.t) * e.K[0] + 0.5 * (t - a.t) ** 2 * e.K[1];
+            ctx.save();
+            ctx.strokeStyle = etapa >= 3 ? COR.acc : COR.K[1];
+            ctx.lineWidth = etapa >= 3 ? 3 : 2;
+            ctx.beginPath();
+            for (let i = 0; i <= 40; i++) {
+              const t = a.t + ((tf - a.t) * i) / 40;
+              i ? ctx.lineTo(X(t), Y(q(t))) : ctx.moveTo(X(t), Y(q(t)));
+            }
+            ctx.stroke();
+            ctx.restore();
+            const tm = a.t + 0.65 * h;
+            rotulo("y″", X(tm), Y(q(tm)), COR.K[1], 6, 18);
+          }
+          if (etapa >= NETAPAS) {
+            const p = prog(NETAPAS);
+            if (metodo === "euler") {
+              seta(x0, y0, X(a.t + h * p), Y(a.y + h * p * e.inc), COR.acc, 3);
+            }
+            if (p >= 1) ponto(X(b.t), Y(b.y), COR.acc, true, 5);
+          }
+        } else if (metodo === "heun") {
           // etapa 1: K1 em P e reta até o preditor
           if (etapa >= 1) {
             const p = prog(1);
@@ -796,7 +878,7 @@
           .map(
             ([expr, desc], k) => `
             <div class="k ${etapa > k || fim ? "on" : ""} ${etapa === k + 1 ? "now" : ""}">
-              <b style="color:${COR.K[k]}">K<sub>${k + 1}</sub></b>
+              <b style="color:${COR.K[k]}">${TXT.nomesK[k].replace(/^K(\d)$/, "K<sub>$1</sub>")}</b>
               <span class="formula" style="font-size:14px">= ${expr}</span>
               <span class="v">${e && etapa > k ? num(e.K[k]) : ""}</span>
               <span class="e">${desc}</span>
