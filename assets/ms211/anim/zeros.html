@@ -54,6 +54,7 @@
       const KMAX = 12;
       const S = { a: 1, b: 2, x0: 2.24, x1: 0.5 };
       let K = 0; // iterações exibidas
+      let aoAtualizar = null;
       const CONF = {
         bisseccao: {
           titulo: "Método da Bissecção",
@@ -223,7 +224,7 @@
             g.linha(p.x, 0, p.x, p.fx, COR.amarelo, 1.6, [4, 3]);
             g.pt(p.x, p.fx, COR.amarelo, true, 3.5);
             g.pt(p.x, 0, COR.amarelo, true, 4.5);
-            g.txt("x_" + k, p.x, 0, COR.amarelo, 6, -8);
+            g.txt("x_" + k, p.x, 0, COR.amarelo, 0, -10, "center");
           }
           for (let j = 0; j < k; j++) g.pt(it[j].x, 0, "rgba(230,210,122,0.45)", true, 3);
         } else if (metodo === "newton") {
@@ -291,8 +292,52 @@
           rotulo,
         });
       if (metodo === "bisseccao" || metodo === "posicaofalsa") {
-        arr("a", "a");
-        arr("b", "b");
+        // a e b acompanham o intervalo da iteração atual, deslizando até a nova posição
+        const pos = { a: S.a, b: S.b };
+        const alvo = (c) => {
+          const k = Math.min(K, it.length - 1);
+          return it.length ? it[k][c] : S[c];
+        };
+        let anima = null;
+        const passo = () => {
+          let mexeu = false;
+          ["a", "b"].forEach((c) => {
+            const t = alvo(c),
+              d = t - pos[c];
+            if (Math.abs(d) > 1e-6 * (P.view[1] - P.view[0])) {
+              pos[c] += d * 0.18;
+              mexeu = true;
+            } else pos[c] = t;
+          });
+          P.redesenha();
+          anima = mexeu ? requestAnimationFrame(passo) : null;
+        };
+        aoAtualizar = () => {
+          if (!anima) anima = requestAnimationFrame(passo);
+        };
+        ["a", "b"].forEach((c) =>
+          P.arrastavel({
+            get: () => [pos[c], 0],
+            set: (x) => {
+              // o intervalo exibido vira o novo intervalo inicial
+              if (K > 0) {
+                S.a = pos.a;
+                S.b = pos.b;
+                K = 0;
+              }
+              S[c] = x;
+              pos[c] = x;
+              calcula();
+              painel();
+            },
+            eixo: "x",
+            cor: COR.verde,
+            get rotulo() {
+              const k = Math.min(K, it.length - 1);
+              return k > 0 ? c + "_" + k : c;
+            },
+          }),
+        );
       } else if (metodo === "secante") {
         arr("x0", "x_0");
         arr("x1", "x_1");
@@ -300,6 +345,7 @@
 
       // ---------- painel ----------
       function painel() {
+        if (aoAtualizar) aoAtualizar();
         const k = Math.min(K, maxK());
         const intervalo = metodo === "bisseccao" || metodo === "posicaofalsa";
         const fn = metodo === "pontofixo" ? "φ(x<sub>k</sub>)" : "f(x<sub>k</sub>)";
