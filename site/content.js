@@ -210,8 +210,8 @@ window.SITE = {
       code: "UNESP",
       title: { pt: "Análise Matemática", en: "Mathematical Analysis" },
       text: {
-        pt: "Integração, sequências e séries de funções, convergência pontual e uniforme e gráficos no Desmos.",
-        en: "Integration, sequences and series of functions, pointwise and uniform convergence, and Desmos visualizations.",
+        pt: "Integração, sequências e séries de funções, convergência pontual e uniforme, com gráficos interativos.",
+        en: "Integration, sequences and series of functions, pointwise and uniform convergence, with interactive graphs.",
       },
     },
   ],

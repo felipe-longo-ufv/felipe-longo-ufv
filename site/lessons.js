@@ -2039,72 +2039,96 @@ title(<span class="string">'Runge-Kutta de ordem 4'</span>)
           <br />
           <br />
 
-          Gráficos Desmos<sup>®</sup>:
-
-          <a
-            href="https://www.desmos.com/calculator/9g5upfuhsi"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            \\[convergência\\;simples(pontual)\\]</a
-          >
-
-          <a
-            href="https://www.desmos.com/calculator/xo4cyci4sf"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            \\[F(f;\\varepsilon)\\;\\; convergência\\;uniforme\\]</a
-          >
-
-          <a
-            href="https://www.desmos.com/calculator/xqye9ikd6v"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            \\[f_n(x) = \\frac{x}{n}\\to f(x)=0\\]</a
-          >
-
-          <a
-            href="https://www.desmos.com/calculator/xo4cyci4sf"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            \\[f_n(x)=x^n \\]</a
-          >
-
-          <a
-            href="https://www.desmos.com/calculator/hfyw8pbdbi"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            \\[f_n(x)=x^n(1-x^n)\\]</a
-          >
-
-          <a
-            href="https://www.desmos.com/calculator/2xozfi2nko"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            \\[f_n(x)=\\frac{\\sin(nx)}{n}\\;\\;\\;e\\;\\;\\;f'_n(x)=\\cos(nx)\\]</a
-          >
-
-          <a
-            href="https://www.desmos.com/calculator/epgl9eweyj"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            \\[\\sum_{n=0}^\\infty \\frac{x^2}{(1+x^2)^n}\\]</a
-          >
-
-          <a
-            href="https://www.desmos.com/calculator/aqkajorv4v"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            \\[\\sum_{n=0}^\\infty \\frac{\\sin(nx)}{n^2} \\;\\;\\; (Teste\\;de\\;Weierstrass)\\]</a
-          >
+          Gráficos interativos (arraste os pontos, mude n e ε, use a roda do mouse para zoom):
         </p>
+
+        <p>\\[\\text{Convergência simples (pontual)}\\]</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ms211/anim/analise.html?ex=simples"
+            frameborder="0"
+            loading="lazy"
+            title="Gráfico interativo: convergência simples"
+          ></iframe>
+        </div>
+
+        <p>\\[F(f;\\varepsilon):\\;\\text{convergência uniforme}\\]</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ms211/anim/analise.html?ex=uniforme"
+            frameborder="0"
+            loading="lazy"
+            title="Gráfico interativo: faixa da convergência uniforme"
+          ></iframe>
+        </div>
+
+        <p>\\[f_n(x) = \\frac{x}{n}\\to f(x)=0\\]</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ms211/anim/analise.html?ex=xn_sobre_n"
+            frameborder="0"
+            loading="lazy"
+            title="Gráfico interativo: f_n(x) = x/n"
+          ></iframe>
+        </div>
+
+        <p>\\[f_n(x)=x^n\\]</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ms211/anim/analise.html?ex=xn"
+            frameborder="0"
+            loading="lazy"
+            title="Gráfico interativo: f_n(x) = x^n"
+          ></iframe>
+        </div>
+
+        <p>\\[f_n(x)=x^n(1-x^n)\\]</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ms211/anim/analise.html?ex=xn1mxn"
+            frameborder="0"
+            loading="lazy"
+            title="Gráfico interativo: f_n(x) = x^n(1 - x^n)"
+          ></iframe>
+        </div>
+
+        <p>\\[f_n(x)=\\frac{\\sin(nx)}{n}\\quad\\text{e}\\quad f'_n(x)=\\cos(nx)\\]</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ms211/anim/analise.html?ex=senonx"
+            frameborder="0"
+            loading="lazy"
+            title="Gráfico interativo: sen(nx)/n e cos(nx)"
+          ></iframe>
+        </div>
+
+        <p>\\[\\sum_{n=0}^\\infty \\frac{x^2}{(1+x^2)^n}\\]</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ms211/anim/analise.html?ex=serie"
+            frameborder="0"
+            loading="lazy"
+            title="Gráfico interativo: série de x^2/(1+x^2)^n"
+          ></iframe>
+        </div>
+
+        <p>\\[\\sum_{n=1}^\\infty \\frac{\\sin(nx)}{n^2}\\quad(\\text{Teste M de Weierstrass})\\]</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ms211/anim/analise.html?ex=weierstrass"
+            frameborder="0"
+            loading="lazy"
+            title="Gráfico interativo: teste M de Weierstrass"
+          ></iframe>
+        </div>
       </div>
     </section>
   `,
