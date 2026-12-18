@@ -1980,52 +1980,50 @@ title(<span class="string">'Runge-Kutta de ordem 4'</span>)
         <br />
 
         <h4>Arquivos</h4>
-        <table>
-          <tbody>
-            <tr>
-              <td><a href="assets/ms211/MPF.m">MPF.m</a></td>
-            </tr>
-            <tr>
-              <td><a href="assets/ms211/RK4presapredador.png">RK4presapredador.png</a></td>
-            </tr>
-            <tr>
-              <td><a href="assets/ms211/bisseccao.m">bisseccao.m</a></td>
-            </tr>
-            <tr>
-              <td><a href="assets/ms211/comparacao.eps">comparacao.eps</a></td>
-            </tr>
-            <tr>
-              <td><a href="assets/ms211/comparacao.m">comparacao.m</a></td>
-            </tr>
-            <tr>
-              <td><a href="assets/ms211/comparacao.png">comparacao.png</a></td>
-            </tr>
-            <tr>
-              <td><a href="assets/ms211/comparacao.tif">comparacao.tif</a></td>
-            </tr>
-            <tr>
-              <td><a href="assets/ms211/euler.jpg">euler.jpg</a></td>
-            </tr>
-            <tr>
-              <td><a href="assets/ms211/heunpresapredador.png">heunpresapredador.png</a></td>
-            </tr>
-            <tr>
-              <td><a href="assets/ms211/newton.m">newton.m</a></td>
-            </tr>
-            <tr>
-              <td><a href="assets/ms211/posicaofalsa.m">posicaofalsa.m</a></td>
-            </tr>
-            <tr>
-              <td><a href="assets/ms211/secante.m">secante.m</a></td>
-            </tr>
-            <tr>
-              <td><a href="assets/ms211/spline.png">spline.png</a></td>
-            </tr>
-            <tr>
-              <td><a href="assets/ms211/taylor2.jpg">taylor2.jpg</a></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="file-list auto-files" data-dir="assets/ms211">
+          <a class="resource-row" href="assets/ms211/MPF.m" target="_blank" rel="noopener noreferrer"
+            ><span>MPF</span><span class="tag">M ↗</span></a
+          >
+          <a class="resource-row" href="assets/ms211/RK4presapredador.png" target="_blank" rel="noopener noreferrer"
+            ><span>RK4presapredador</span><span class="tag">PNG ↗</span></a
+          >
+          <a class="resource-row" href="assets/ms211/bisseccao.m" target="_blank" rel="noopener noreferrer"
+            ><span>bisseccao</span><span class="tag">M ↗</span></a
+          >
+          <a class="resource-row" href="assets/ms211/comparacao.eps" target="_blank" rel="noopener noreferrer"
+            ><span>comparacao</span><span class="tag">EPS ↗</span></a
+          >
+          <a class="resource-row" href="assets/ms211/comparacao.m" target="_blank" rel="noopener noreferrer"
+            ><span>comparacao</span><span class="tag">M ↗</span></a
+          >
+          <a class="resource-row" href="assets/ms211/comparacao.png" target="_blank" rel="noopener noreferrer"
+            ><span>comparacao</span><span class="tag">PNG ↗</span></a
+          >
+          <a class="resource-row" href="assets/ms211/comparacao.tif" target="_blank" rel="noopener noreferrer"
+            ><span>comparacao</span><span class="tag">TIF ↗</span></a
+          >
+          <a class="resource-row" href="assets/ms211/euler.jpg" target="_blank" rel="noopener noreferrer"
+            ><span>euler</span><span class="tag">JPG ↗</span></a
+          >
+          <a class="resource-row" href="assets/ms211/heunpresapredador.png" target="_blank" rel="noopener noreferrer"
+            ><span>heunpresapredador</span><span class="tag">PNG ↗</span></a
+          >
+          <a class="resource-row" href="assets/ms211/newton.m" target="_blank" rel="noopener noreferrer"
+            ><span>newton</span><span class="tag">M ↗</span></a
+          >
+          <a class="resource-row" href="assets/ms211/posicaofalsa.m" target="_blank" rel="noopener noreferrer"
+            ><span>posicaofalsa</span><span class="tag">M ↗</span></a
+          >
+          <a class="resource-row" href="assets/ms211/secante.m" target="_blank" rel="noopener noreferrer"
+            ><span>secante</span><span class="tag">M ↗</span></a
+          >
+          <a class="resource-row" href="assets/ms211/spline.png" target="_blank" rel="noopener noreferrer"
+            ><span>spline</span><span class="tag">PNG ↗</span></a
+          >
+          <a class="resource-row" href="assets/ms211/taylor2.jpg" target="_blank" rel="noopener noreferrer"
+            ><span>taylor2</span><span class="tag">JPG ↗</span></a
+          >
+        </div>
       </div>
     </section>
   `,
@@ -2255,31 +2253,115 @@ grid</pre>
 
   // ===== geometrianalitica.html =====
   "geometrianalitica.html": `
-    <div class="file-list">
-      <a class="resource-row" href="assets/ga/Lista de exercicios P1.pdf"
-        ><span>Lista de exercicios P1</span><span class="tag">PDF ↗</span></a
-      ><a class="resource-row" href="assets/ga/Livro-Matrizes-Vetores-Geometria-Analitica.pdf"
-        ><span>Livro &#x27;&#x27;Matrizes, Vetores e Geometria Analбtica&#x27;&#x27;</span
-        ><span class="tag">PDF ↗</span></a
-      ><a class="resource-row" href="assets/ga/P1_simulado.pdf"
-        ><span>P1_simulado</span><span class="tag">PDF ↗</span></a
-      ><a class="resource-row" href="assets/ga/Plano de Desenvolvimento GA 2025.pdf"
-        ><span>Plano de Desenvolvimento GA 2025</span><span class="tag">PDF ↗</span></a
-      ><a class="resource-row" href="assets/ga/p1GA2024.pdf"
-        ><span>p1GA2024</span><span class="tag">PDF ↗</span></a
-      ><a class="resource-row" href="assets/ga/paralelepбpedo.ggb"
-        ><span>paralelepбpedo</span><span class="tag">GGB ↗</span></a
-      ><a class="resource-row" href="assets/ga/produto-vetorial.ggb"
-        ><span>produto-vetorial</span><span class="tag">GGB ↗</span></a
-      ><a class="resource-row" href="assets/ga/surf_cilind.ggb"
-        ><span>surf_cilind</span><span class="tag">GGB ↗</span></a
-      ><a class="resource-row" href="assets/ga/surf_conica.ggb"
-        ><span>surf_conica</span><span class="tag">GGB ↗</span></a
-      ><a class="resource-row" href="assets/ga/surf_revol.ggb"
-        ><span>surf_revol</span><span class="tag">GGB ↗</span></a
-      >
-    </div>
+    <section class="lesson-section" id="topic-0">
+      <div class="container">
+        <p>
+          Gráficos interativos em 3D: arraste para girar, use a roda do mouse (ou dois dedos) para zoom
+          e os controles ao lado para mudar vetores, curvas e vértices.
+        </p>
+
+        <h4>Vetores no espaço</h4>
+
+        <h5>Produto vetorial</h5>
+        <p>\\[u\\times v=\\begin{vmatrix} \\mathbf i & \\mathbf j & \\mathbf k\\\\ u_1 & u_2 & u_3\\\\ v_1 & v_2 & v_3\\end{vmatrix}=(u_2v_3-u_3v_2,\\;u_3v_1-u_1v_3,\\;u_1v_2-u_2v_1)\\]</p>
+        <p>\\[u\\times v\\perp u,\\qquad u\\times v\\perp v,\\qquad \\|u\\times v\\|=\\|u\\|\\,\\|v\\|\\,\\operatorname{sen}\\theta=\\text{área do paralelogramo},\\qquad v\\times u=-(u\\times v)\\]</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ga/anim/geo3d.html?ex=produtovetorial"
+            frameborder="0"
+            loading="lazy"
+            title="Gráfico interativo: produto vetorial"
+          ></iframe>
+        </div>
+
+        <h5>Produto misto e volume do paralelepípedo</h5>
+        <p>\\[[u,v,w]=(u\\times v)\\cdot w=\\begin{vmatrix} u_1 & u_2 & u_3\\\\ v_1 & v_2 & v_3\\\\ w_1 & w_2 & w_3\\end{vmatrix},\\qquad V=\\big|[u,v,w]\\big|=\\underbrace{\\|u\\times v\\|}_{\\text{área da base}}\\cdot\\underbrace{h}_{\\text{altura}}\\]</p>
+        <p>\\[[u,v,w]=0\\iff u,\\,v,\\,w\\ \\text{são coplanares}\\]</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ga/anim/geo3d.html?ex=paralelepipedo"
+            frameborder="0"
+            loading="lazy"
+            title="Gráfico interativo: paralelepípedo e produto misto"
+          ></iframe>
+        </div>
+
+        <h4>Superfícies</h4>
+
+        <h5>Superfícies cilíndricas</h5>
+        <p>
+          Formadas pelas retas (geratrizes) paralelas a um vetor \\(v=(v_1,v_2,v_3)\\) que passam pelos
+          pontos de uma curva (diretriz). Com a diretriz \\(f(x,z)=0\\) no plano \\(y=0\\) e
+          \\(v_2\\neq 0\\):
+        </p>
+        <p>\\[(x,y,z)=(x_0,0,z_0)+\\lambda v\\;\\Longrightarrow\\;\\lambda=\\frac{y}{v_2},\\quad x_0=x-\\frac{v_1}{v_2}\\,y,\\quad z_0=z-\\frac{v_3}{v_2}\\,y\\;\\Longrightarrow\\; f\\Big(x-\\frac{v_1}{v_2}\\,y,\\;z-\\frac{v_3}{v_2}\\,y\\Big)=0\\]</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ga/anim/geo3d.html?ex=cilindrica"
+            frameborder="0"
+            loading="lazy"
+            title="Gráfico interativo: superfície cilíndrica"
+          ></iframe>
+        </div>
+
+        <h5>Superfícies cônicas</h5>
+        <p>
+          Formadas pelas retas que passam por um ponto fixo \\(V=(a,b,c)\\) (vértice) e pelos pontos de
+          uma curva (diretriz). Com a diretriz \\(f(x,y)=0\\) no plano \\(z=0\\) e \\(c\\neq 0\\):
+        </p>
+        <p>\\[f\\Big(\\frac{c\\,x-a\\,z}{c-z},\\;\\frac{c\\,y-b\\,z}{c-z}\\Big)=0\\]</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ga/anim/geo3d.html?ex=conica"
+            frameborder="0"
+            loading="lazy"
+            title="Gráfico interativo: superfície cônica"
+          ></iframe>
+        </div>
+
+        <h5>Superfícies de revolução</h5>
+        <p>
+          Obtidas girando uma curva em torno de uma reta (eixo). Girando \\(y=g(x)\\), do plano
+          \\(xy\\), em torno do eixo \\(x\\), cada ponto descreve uma circunferência de raio
+          \\(|g(x)|\\):
+        </p>
+        <p>\\[(x,\\;g(x)\\cos\\varphi,\\;g(x)\\operatorname{sen}\\varphi),\\quad \\varphi\\in[0,2\\pi]\\qquad\\Longrightarrow\\qquad y^2+z^2=g(x)^2\\]</p>
+        <div>
+          <iframe
+            class="cn-frame"
+            src="assets/ga/anim/geo3d.html?ex=revolucao"
+            frameborder="0"
+            loading="lazy"
+            title="Gráfico interativo: superfície de revolução"
+          ></iframe>
+        </div>
+
+        <h4>Arquivos</h4>
+        <div class="file-list auto-files" data-dir="assets/ga">
+          <a class="resource-row" href="assets/ga/Lista de exercicios P1.pdf" target="_blank" rel="noopener noreferrer"
+            ><span>Lista de exercícios P1</span><span class="tag">PDF ↗</span></a
+          >
+          <a class="resource-row" href="assets/ga/Livro-Matrizes-Vetores-Geometria-Analitica.pdf" target="_blank" rel="noopener noreferrer"
+            ><span>Livro “Matrizes, Vetores e Geometria Analítica”</span><span class="tag">PDF ↗</span></a
+          >
+          <a class="resource-row" href="assets/ga/P1_simulado.pdf" target="_blank" rel="noopener noreferrer"
+            ><span>P1 simulado</span><span class="tag">PDF ↗</span></a
+          >
+          <a class="resource-row" href="assets/ga/Plano de Desenvolvimento GA 2025.pdf" target="_blank" rel="noopener noreferrer"
+            ><span>Plano de Desenvolvimento GA 2025</span><span class="tag">PDF ↗</span></a
+          >
+          <a class="resource-row" href="assets/ga/p1GA2024.pdf" target="_blank" rel="noopener noreferrer"
+            ><span>P1 GA 2024</span><span class="tag">PDF ↗</span></a
+          >
+        </div>
+      </div>
+    </section>
   `,
+
 
   // ===== cdp132.html =====
   "cdp132.html": `

@@ -1,0 +1,746 @@
+<!doctype html>
+<!-- Geometria Analítica em 3D: produto vetorial, paralelepípedo (produto misto) e superfícies
+     cilíndricas, cônicas e de revolução.
+     Uso: geo3d.html?ex=produtovetorial | paralelepipedo | cilindrica | conica | revolucao
+     Arraste para girar, roda do mouse para zoom, duplo clique para voltar à vista inicial. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Geometria Analítica 3D</title>
+    <link rel="stylesheet" href="../../ms211/anim/cn.css" />
+    <style>
+      .sl {
+        display: grid;
+        grid-template-columns: 22px 1fr 46px;
+        gap: 2px 6px;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .sl input[type="range"] {
+        width: 100%;
+      }
+      .sl span:last-child {
+        text-align: right;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12.5px;
+      }
+      .grupo {
+        margin: 8px 0 2px;
+        font-weight: 600;
+      }
+      canvas {
+        cursor: grab;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1 id="titulo"></h1>
+        <span id="topo" style="display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center"></span>
+      </header>
+      <div class="plot">
+        <canvas id="cv"></canvas>
+        <div class="dica">Arraste para girar · roda do mouse: zoom · duplo clique: vista inicial</div>
+      </div>
+      <aside>
+        <div id="ctrl"></div>
+        <h2>Cálculo</h2>
+        <div class="formula" id="calc"></div>
+        <p class="muted" id="explica" style="margin: 8px 0 0"></p>
+      </aside>
+      <footer>
+        <div class="btns">
+          <button id="bgira" title="Girar a vista automaticamente">⟳ Girar</button>
+          <button id="breset" class="prim">Resetar</button>
+        </div>
+        <div class="chk" id="chk"></div>
+        <span class="progress" id="prog"></span>
+      </footer>
+    </div>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const COR = {
+        fundo: "#121519",
+        claro: "#f1f3f6",
+        txt: "#b1b6be",
+        azul: "#a0bce4",
+        laranja: "#e8b18b",
+        verde: "#a4bd9b",
+        lilas: "#c9a5e0",
+        amarelo: "#e6d27a",
+        vermelho: "#e07a6f",
+      };
+      const fmt = (v, d = 3) => (Math.abs(v) < 1e-10 ? "0" : (+v.toFixed(d)).toString().replace("-", "−"));
+
+      // ---------- álgebra ----------
+      const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+      const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const norm = (a) => Math.hypot(...a);
+      const vet = (v) => `(${v.map((c) => fmt(c, 2)).join(", ")})`;
+      // matriz (ou determinante) em HTML
+      const mat = (linhas, barras = true) =>
+        `<span style="display:inline-table;vertical-align:middle;border-left:1.5px solid #b1b6be;border-right:1.5px solid #b1b6be;padding:0 4px;margin:0 3px;${barras ? "" : "border-radius:6px"}">${linhas
+          .map((l) => `<span style="display:table-row">${l.map((c) => `<span style="display:table-cell;padding:0 5px;text-align:right">${c}</span>`).join("")}</span>`)
+          .join("")}</span>`;
+
+      // ---------- câmera e desenho ----------
+      const cv = $("cv"),
+        ctx = cv.getContext("2d");
+      let W = 0,
+        H = 0,
+        DPR = 1;
+      const cam = { az: 0.85, el: 0.42, zoom: 1, R: 8 };
+      let camIni = null;
+      function ajusta() {
+        DPR = window.devicePixelRatio || 1;
+        W = cv.clientWidth;
+        H = cv.clientHeight;
+        cv.width = Math.round(W * DPR);
+        cv.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        pede();
+      }
+      // projeção com perspectiva leve; z para cima
+      function proj(p) {
+        const ca = Math.cos(cam.az),
+          sa = Math.sin(cam.az),
+          ce = Math.cos(cam.el),
+          se = Math.sin(cam.el);
+        const h = ca * p[0] + sa * p[1];
+        const X = -sa * p[0] + ca * p[1];
+        const D = ce * h + se * p[2];
+        const Y = -se * h + ce * p[2];
+        const dist = cam.R * 4.5;
+        const k = dist / (dist - D);
+        const esc = (cam.zoom * Math.min(W, H)) / (2.2 * cam.R);
+        return [W / 2 + X * k * esc, H / 2 - Y * k * esc, D];
+      }
+      const luz = (() => {
+        const l = [0.4, 0.3, 0.86];
+        const n = norm(l);
+        return l.map((c) => c / n);
+      })();
+      function hexRgb(h) {
+        const n = parseInt(h.slice(1), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      // lista de primitivas desenhadas em ordem de profundidade (algoritmo do pintor)
+      let prims = [];
+      const P = {
+        linha(a, b, cor, larg = 1.5, tr = null, prof = 0) {
+          prims.push({ t: "l", pts: [a, b], cor, larg, tr, prof });
+        },
+        poli(pts, cor, larg = 2, tr = null) {
+          for (let i = 0; i + 1 < pts.length; i++) prims.push({ t: "l", pts: [pts[i], pts[i + 1]], cor, larg, tr, prof: 0 });
+        },
+        seta(o, v, cor, larg = 2.6, rot = null) {
+          const f = add(o, v);
+          prims.push({ t: "seta", pts: [o, f], cor, larg, rot, prof: 0.02 });
+        },
+        face(pts, cor, alfa = 0.55, borda = null) {
+          // sombreamento pelo ângulo entre a normal e a luz
+          const n = cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]));
+          const nn = norm(n) || 1;
+          const s = 0.55 + 0.45 * Math.abs(dot(n, luz) / nn);
+          const [r, g, b] = hexRgb(cor);
+          prims.push({ t: "f", pts, fill: `rgba(${(r * s) | 0},${(g * s) | 0},${(b * s) | 0},${alfa})`, borda, prof: 0 });
+        },
+        ponto(p, cor, r = 4, rot = null) {
+          prims.push({ t: "p", pts: [p], cor, r, rot, prof: 0.05 });
+        },
+        texto(p, s, cor) {
+          prims.push({ t: "txt", pts: [p], s, cor, prof: 0.06 });
+        },
+        // superfície paramétrica (u, v) -> ponto
+        superficie(F, u0, u1, v0, v1, nu, nv, cor, alfa = 0.78, malha = true) {
+          const G = [];
+          for (let i = 0; i <= nu; i++) {
+            G.push([]);
+            for (let j = 0; j <= nv; j++) G[i].push(F(u0 + ((u1 - u0) * i) / nu, v0 + ((v1 - v0) * j) / nv));
+          }
+          for (let i = 0; i < nu; i++)
+            for (let j = 0; j < nv; j++) {
+              const q = [G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1]];
+              if (q.some((p) => !p || p.some((c) => !isFinite(c)))) continue;
+              P.face(q, cor, alfa, malha ? "rgba(18,21,25,0.35)" : null);
+            }
+        },
+      };
+      function render() {
+        ctx.fillStyle = COR.fundo;
+        ctx.fillRect(0, 0, W, H);
+        prims = [];
+        eixos();
+        EX.desenha(P);
+        const proj2 = prims.map((q) => {
+          const ps = q.pts.map(proj);
+          const D = ps.reduce((s, p) => s + p[2], 0) / ps.length + q.prof;
+          return { q, ps, D };
+        });
+        proj2.sort((a, b) => a.D - b.D);
+        for (const { q, ps } of proj2) {
+          if (q.t === "f") {
+            ctx.beginPath();
+            ps.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+            ctx.closePath();
+            ctx.fillStyle = q.fill;
+            ctx.fill();
+            if (q.borda) {
+              ctx.strokeStyle = q.borda;
+              ctx.lineWidth = 0.7;
+              ctx.stroke();
+            }
+          } else if (q.t === "l" || q.t === "seta") {
+            ctx.save();
+            ctx.strokeStyle = q.cor;
+            ctx.lineWidth = q.larg;
+            ctx.lineCap = "round";
+            if (q.tr) ctx.setLineDash(q.tr);
+            let [a, b] = ps;
+            if (q.t === "seta") {
+              const dx = b[0] - a[0],
+                dy = b[1] - a[1],
+                L = Math.hypot(dx, dy);
+              const cab = Math.min(14, L * 0.4);
+              const ux = dx / (L || 1),
+                uy = dy / (L || 1);
+              const bx = b[0] - ux * cab,
+                by = b[1] - uy * cab;
+              ctx.beginPath();
+              ctx.moveTo(a[0], a[1]);
+              ctx.lineTo(bx, by);
+              ctx.stroke();
+              ctx.fillStyle = q.cor;
+              ctx.beginPath();
+              ctx.moveTo(b[0], b[1]);
+              ctx.lineTo(bx - uy * cab * 0.45, by + ux * cab * 0.45);
+              ctx.lineTo(bx + uy * cab * 0.45, by - ux * cab * 0.45);
+              ctx.closePath();
+              ctx.fill();
+              if (q.rot) rotulo(q.rot, b[0] + ux * 8, b[1] + uy * 8, q.cor);
+            } else {
+              ctx.beginPath();
+              ctx.moveTo(a[0], a[1]);
+              ctx.lineTo(b[0], b[1]);
+              ctx.stroke();
+            }
+            ctx.restore();
+          } else if (q.t === "p") {
+            const [p] = ps;
+            ctx.beginPath();
+            ctx.arc(p[0], p[1], q.r, 0, 2 * Math.PI);
+            ctx.fillStyle = q.cor;
+            ctx.fill();
+            if (q.rot) rotulo(q.rot, p[0] + 7, p[1] - 7, q.cor);
+          } else if (q.t === "txt") rotulo(q.s, ps[0][0], ps[0][1], q.cor);
+        }
+      }
+      function rotulo(s, x, y, cor) {
+        ctx.save();
+        ctx.font = "italic 600 14px 'Cambria Math','Times New Roman',serif";
+        ctx.fillStyle = cor;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(s, x, y);
+        ctx.restore();
+      }
+      function eixos() {
+        const L = cam.R * 0.95;
+        // grade no plano xy
+        const g = Math.ceil(L);
+        for (let i = -g; i <= g; i += 1) {
+          if (i === 0) continue;
+          P.linha([i, -g, 0], [i, g, 0], "rgba(177,182,190,0.10)", 1, null, -0.2);
+          P.linha([-g, i, 0], [g, i, 0], "rgba(177,182,190,0.10)", 1, null, -0.2);
+        }
+        const cE = "rgba(177,182,190,0.75)";
+        P.seta([-L, 0, 0], [2 * L, 0, 0], cE, 1.3, "x");
+        P.seta([0, -L, 0], [0, 2 * L, 0], cE, 1.3, "y");
+        P.seta([0, 0, -L * 0.6], [0, 0, 1.6 * L], cE, 1.3, "z");
+      }
+      let agendado = false;
+      function pede() {
+        if (agendado) return;
+        agendado = true;
+        requestAnimationFrame(() => {
+          agendado = false;
+          if (W) render();
+        });
+      }
+
+      // rotação com o mouse / toque e zoom
+      let arr = null;
+      const toques = new Map();
+      cv.addEventListener("pointerdown", (e) => {
+        cv.setPointerCapture(e.pointerId);
+        toques.set(e.pointerId, [e.clientX, e.clientY]);
+        arr = { x: e.clientX, y: e.clientY, az: cam.az, el: cam.el, z: cam.zoom, d: null };
+        if (toques.size === 2) {
+          const [a, b] = [...toques.values()];
+          arr.d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        }
+        para();
+        cv.style.cursor = "grabbing";
+      });
+      cv.addEventListener("pointermove", (e) => {
+        if (!arr) return;
+        toques.set(e.pointerId, [e.clientX, e.clientY]);
+        if (toques.size === 2 && arr.d) {
+          const [a, b] = [...toques.values()];
+          cam.zoom = Math.max(0.3, Math.min(6, (arr.z * Math.hypot(a[0] - b[0], a[1] - b[1])) / arr.d));
+        } else {
+          cam.az = arr.az - (e.clientX - arr.x) * 0.008;
+          cam.el = Math.max(-1.45, Math.min(1.45, arr.el + (e.clientY - arr.y) * 0.008));
+        }
+        pede();
+      });
+      const solta = (e) => {
+        toques.delete(e.pointerId);
+        if (!toques.size) arr = null;
+        cv.style.cursor = "grab";
+      };
+      cv.addEventListener("pointerup", solta);
+      cv.addEventListener("pointercancel", solta);
+      cv.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          cam.zoom = Math.max(0.3, Math.min(6, cam.zoom * Math.exp(-e.deltaY * 0.0012)));
+          pede();
+        },
+        { passive: false },
+      );
+      cv.addEventListener("dblclick", () => (Object.assign(cam, camIni), pede()));
+      cv.style.touchAction = "none";
+
+      let giro = null;
+      function para() {
+        cancelAnimationFrame(giro);
+        giro = null;
+        $("bgira").classList.remove("on");
+      }
+      $("bgira").onclick = () => {
+        if (giro) return para();
+        $("bgira").classList.add("on");
+        let t0 = performance.now();
+        const f = (t) => {
+          cam.az += (t - t0) * 0.0004;
+          t0 = t;
+          pede();
+          giro = requestAnimationFrame(f);
+        };
+        giro = requestAnimationFrame(f);
+      };
+
+      // ---------- controles ----------
+      const S = {}; // valores dos controles deslizantes
+      const mostra = {};
+      function controles(grupos) {
+        $("ctrl").innerHTML = grupos
+          .map(
+            (gr) =>
+              `<h2>${gr.titulo}</h2>` +
+              (gr.html || "") +
+              (gr.sl || [])
+                .map(
+                  ([id, nome, min, max, passo, val]) =>
+                    `<div class="sl"><span class="formula"><i>${nome}</i></span><input type="range" id="s-${id}" min="${min}" max="${max}" step="${passo}" value="${val}"><span id="v-${id}"></span></div>`,
+                )
+                .join(""),
+          )
+          .join("");
+        grupos.forEach((gr) =>
+          (gr.sl || []).forEach(([id, , , , , val]) => {
+            S[id] = val;
+            const el = $("s-" + id);
+            el.oninput = () => {
+              S[id] = +el.value;
+              atualiza();
+            };
+          }),
+        );
+      }
+      function caixas(lista) {
+        $("chk").innerHTML = lista.map(([id, txt, v]) => `<label><input type="checkbox" id="c-${id}" ${v ? "checked" : ""}> ${txt}</label>`).join("");
+        lista.forEach(([id, , v]) => {
+          mostra[id] = v;
+          $("c-" + id).onchange = () => ((mostra[id] = $("c-" + id).checked), atualiza());
+        });
+      }
+      const V = (p) => [S[p + "x"], S[p + "y"], S[p + "z"]];
+      const slVet = (p, nome, v, lim = 6) => [
+        [p + "x", nome + "<sub>1</sub>", -lim, lim, 0.1, v[0]],
+        [p + "y", nome + "<sub>2</sub>", -lim, lim, 0.1, v[1]],
+        [p + "z", nome + "<sub>3</sub>", -lim, lim, 0.1, v[2]],
+      ];
+
+      // ---------- exemplos ----------
+      const ex = new URLSearchParams(location.search).get("ex") || "produtovetorial";
+      const EXS = {
+        produtovetorial: {
+          titulo: "Produto vetorial",
+          cam: { az: 0.9, el: 0.45, zoom: 1, R: 7 },
+          ini() {
+            controles([
+              { titulo: "Vetor u", sl: slVet("u", "u", [3, -1, 0]) },
+              { titulo: "Vetor v", sl: slVet("v", "v", [1, 2, 1]) },
+            ]);
+            caixas([
+              ["par", "paralelogramo", true],
+              ["uxv", "u × v", true],
+              ["vxu", "v × u", false],
+            ]);
+            $("explica").innerHTML =
+              "u × v é perpendicular a u e a v, com sentido dado pela regra da mão direita, e seu módulo é a área do paralelogramo determinado por u e v. Trocar a ordem inverte o sentido: v × u = −(u × v).";
+          },
+          desenha(P) {
+            const u = V("u"),
+              v = V("v"),
+              w = cross(u, v);
+            const O = [0, 0, 0];
+            if (mostra.par) {
+              P.face([O, u, add(u, v), v], "#a0bce4", 0.32, "rgba(160,188,228,0.6)");
+            }
+            P.seta(O, u, COR.laranja, 3, "u");
+            P.seta(O, v, COR.verde, 3, "v");
+            if (mostra.uxv) P.seta(O, w, COR.lilas, 3, "u×v");
+            if (mostra.vxu) P.seta(O, mul(w, -1), COR.amarelo, 2.4, "v×u");
+            // ângulo θ entre u e v
+            const nu = norm(u),
+              nv = norm(v);
+            if (nu > 1e-6 && nv > 1e-6) {
+              const a = mul(u, 1 / nu);
+              let b = sub(mul(v, 1 / nv), mul(a, dot(a, v) / nv));
+              const nb = norm(b);
+              if (nb > 1e-6) {
+                b = mul(b, 1 / nb);
+                const th = Math.acos(Math.max(-1, Math.min(1, dot(u, v) / (nu * nv))));
+                const r = Math.min(nu, nv) * 0.3;
+                const arco = [];
+                for (let i = 0; i <= 24; i++) {
+                  const t = (th * i) / 24;
+                  arco.push(add(mul(a, r * Math.cos(t)), mul(b, r * Math.sin(t))));
+                }
+                P.poli(arco, COR.claro, 1.4);
+                P.texto(add(mul(a, r * 1.35 * Math.cos(th / 2)), mul(b, r * 1.35 * Math.sin(th / 2))), "θ", COR.claro);
+              }
+            }
+          },
+          calc() {
+            const u = V("u"),
+              v = V("v"),
+              w = cross(u, v);
+            const nu = norm(u),
+              nv = norm(v);
+            const th = nu && nv ? Math.acos(Math.max(-1, Math.min(1, dot(u, v) / (nu * nv)))) : 0;
+            return `<i>u</i> × <i>v</i> = ${mat([["<b>i</b>", "<b>j</b>", "<b>k</b>"], u.map((c) => fmt(c, 1)), v.map((c) => fmt(c, 1))])}<br>
+              = (<i>u</i><sub>2</sub><i>v</i><sub>3</sub> − <i>u</i><sub>3</sub><i>v</i><sub>2</sub>, <i>u</i><sub>3</sub><i>v</i><sub>1</sub> − <i>u</i><sub>1</sub><i>v</i><sub>3</sub>, <i>u</i><sub>1</sub><i>v</i><sub>2</sub> − <i>u</i><sub>2</sub><i>v</i><sub>1</sub>)<br>
+              = <b style="color:${COR.lilas}">${vet(w)}</b><br>
+              |<i>u</i> × <i>v</i>| = |<i>u</i>| |<i>v</i>| sen θ = ${fmt(nu, 3)} · ${fmt(nv, 3)} · sen(${fmt((th * 180) / Math.PI, 1)}°) = <b>${fmt(norm(w), 3)}</b> (área)<br>
+              (<i>u</i> × <i>v</i>) · <i>u</i> = ${fmt(dot(w, u), 6)}, &nbsp;(<i>u</i> × <i>v</i>) · <i>v</i> = ${fmt(dot(w, v), 6)}`;
+          },
+        },
+        paralelepipedo: {
+          titulo: "Paralelepípedo e produto misto",
+          cam: { az: 0.75, el: 0.4, zoom: 1, R: 8 },
+          ini() {
+            controles([
+              { titulo: "Vetor u", sl: slVet("u", "u", [4, 3, 0]) },
+              { titulo: "Vetor v", sl: slVet("v", "v", [-4, 4, 0]) },
+              { titulo: "Vetor w", sl: slVet("w", "w", [0, 2, 3]) },
+            ]);
+            caixas([
+              ["faces", "faces", true],
+              ["uxv", "u × v (normal à base)", true],
+              ["altura", "altura", true],
+            ]);
+            $("explica").innerHTML =
+              "O volume do paralelepípedo determinado por u, v e w é |[u, v, w]| = |(u × v) · w|: área da base |u × v| vezes a altura, que é a projeção de w na direção de u × v. Se o produto misto é zero, os três vetores são coplanares.";
+          },
+          desenha(P) {
+            const u = V("u"),
+              v = V("v"),
+              w = V("w");
+            const O = [0, 0, 0];
+            const vs = [O, u, add(u, v), v].map((p) => [p, add(p, w)]);
+            const b = vs.map((x) => x[0]),
+              t = vs.map((x) => x[1]);
+            if (mostra.faces) {
+              P.face(b, "#a0bce4", 0.35);
+              P.face(t, "#a0bce4", 0.28);
+              for (let i = 0; i < 4; i++) P.face([b[i], b[(i + 1) % 4], t[(i + 1) % 4], t[i]], "#a0bce4", 0.22);
+            }
+            for (let i = 0; i < 4; i++) {
+              P.linha(b[i], b[(i + 1) % 4], "rgba(160,188,228,0.85)", 1.4);
+              P.linha(t[i], t[(i + 1) % 4], "rgba(160,188,228,0.85)", 1.4);
+              P.linha(b[i], t[i], "rgba(160,188,228,0.85)", 1.4);
+            }
+            P.seta(O, u, COR.laranja, 3, "u");
+            P.seta(O, v, COR.verde, 3, "v");
+            P.seta(O, w, COR.amarelo, 3, "w");
+            const n = cross(u, v),
+              nn = norm(n);
+            if (mostra.uxv && nn > 1e-9) P.seta(O, mul(n, 2.5 / nn), COR.lilas, 2.4, "u×v");
+            if (mostra.altura && nn > 1e-9) {
+              const hgt = mul(n, dot(w, n) / (nn * nn));
+              const pe = sub(w, hgt);
+              P.linha(w, pe, COR.claro, 1.6, [5, 4]);
+              P.ponto(pe, COR.claro, 3);
+              P.texto(add(pe, mul(hgt, 0.5)), "h", COR.claro);
+            }
+          },
+          calc() {
+            const u = V("u"),
+              v = V("v"),
+              w = V("w");
+            const n = cross(u, v),
+              m = dot(n, w);
+            const det = mat([u, v, w].map((r) => r.map((c) => fmt(c, 1))));
+            return `[<i>u</i>, <i>v</i>, <i>w</i>] = (<i>u</i> × <i>v</i>) · <i>w</i> = ${det}<br>
+              <i>u</i> × <i>v</i> = ${vet(n)}<br>
+              [<i>u</i>, <i>v</i>, <i>w</i>] = <b>${fmt(m, 3)}</b><br>
+              Volume = |[<i>u</i>, <i>v</i>, <i>w</i>]| = <b style="color:${COR.azul}">${fmt(Math.abs(m), 3)}</b><br>
+              base |<i>u</i> × <i>v</i>| = ${fmt(norm(n), 3)}, &nbsp;altura <i>h</i> = ${fmt(norm(n) ? Math.abs(m) / norm(n) : 0, 3)}` + (Math.abs(m) < 1e-6 ? `<br><span style="color:${COR.vermelho}">u, v e w são coplanares.</span>` : "");
+          },
+        },
+        cilindrica: {
+          titulo: "Superfície cilíndrica",
+          cam: { az: 0.6, el: 0.38, zoom: 1, R: 7 },
+          ini() {
+            controles([
+              {
+                titulo: "Diretriz (no plano y = 0)",
+                html: `<select id="dir" style="margin-bottom:6px"><option value="elipse">elipse x²/4 + z²/9 = 1</option><option value="parabola">parábola z = x²/2 − 2</option><option value="hiperbole">hipérbole x²/4 − z²/4 = 1</option><option value="seno">senoide z = 2 sen x</option></select>`,
+              },
+              { titulo: "Direção das geratrizes v", sl: slVet("v", "v", [-1.4, -5.6, 4.5], 6) },
+            ]);
+            $("dir").onchange = atualiza;
+            caixas([
+              ["sup", "superfície", true],
+              ["ger", "geratrizes", true],
+            ]);
+            $("explica").innerHTML =
+              "Uma superfície cilíndrica é formada pelas retas (geratrizes) paralelas a um vetor v que passam pelos pontos de uma curva (diretriz). Com a diretriz no plano y = 0, o ponto (x, y, z) está na superfície quando (x − (v₁/v₂) y, 0, z − (v₃/v₂) y) está na diretriz.";
+          },
+          diretriz() {
+            const d = $("dir").value;
+            if (d === "elipse") return { c: (t) => [2 * Math.sin(t), 0, -3 * Math.cos(t)], t0: 0, t1: 2 * Math.PI, eq: (X, Z) => `${X}²/4 + ${Z}²/9 = 1` };
+            if (d === "parabola") return { c: (t) => [t, 0, (t * t) / 2 - 2], t0: -3, t1: 3, eq: (X, Z) => `${Z} = ${X}²/2 − 2` };
+            if (d === "hiperbole")
+              return { c: (t) => [2 * Math.cosh(t) * (t < 0 ? 1 : 1), 0, 2 * Math.sinh(t)], t0: -1.4, t1: 1.4, eq: (X, Z) => `${X}²/4 − ${Z}²/4 = 1 &nbsp;(ramo x &gt; 0)` };
+            return { c: (t) => [t, 0, 2 * Math.sin(t)], t0: -2 * Math.PI, t1: 2 * Math.PI, eq: (X, Z) => `${Z} = 2 sen(${X})` };
+          },
+          desenha(P) {
+            const D = this.diretriz();
+            const v = V("v"),
+              nv = norm(v) || 1;
+            const vu = mul(v, 1 / nv);
+            const L = 5;
+            if (mostra.sup) P.superficie((t, s) => add(D.c(t), mul(vu, s)), D.t0, D.t1, -L, L, 48, 14, "#a0bce4", 0.6);
+            const curva = [];
+            for (let i = 0; i <= 120; i++) curva.push(D.c(D.t0 + ((D.t1 - D.t0) * i) / 120));
+            P.poli(curva, COR.laranja, 3);
+            if (mostra.ger)
+              for (let i = 0; i < 8; i++) {
+                const p = D.c(D.t0 + ((D.t1 - D.t0) * (i + 0.5)) / 8);
+                P.linha(add(p, mul(vu, -L)), add(p, mul(vu, L)), "rgba(230,210,122,0.85)", 1.4);
+              }
+            P.seta([0, 0, 0], mul(vu, 2.5), COR.lilas, 2.6, "v");
+          },
+          calc() {
+            const v = V("v");
+            const D = this.diretriz();
+            if (Math.abs(v[1]) < 1e-6) return `Com v<sub>2</sub> = 0 as geratrizes ficam paralelas ao plano y = 0 e a superfície não é descrita por essa equação.`;
+            const a = v[0] / v[1],
+              c = v[2] / v[1];
+            const X = `(<i>x</i> ${a >= 0 ? "−" : "+"} ${fmt(Math.abs(a), 3)}<i>y</i>)`,
+              Z = `(<i>z</i> ${c >= 0 ? "−" : "+"} ${fmt(Math.abs(c), 3)}<i>y</i>)`;
+            return `Geratriz por (<i>x</i><sub>0</sub>, 0, <i>z</i><sub>0</sub>): &nbsp;(<i>x</i>, <i>y</i>, <i>z</i>) = (<i>x</i><sub>0</sub>, 0, <i>z</i><sub>0</sub>) + λ<i>v</i><br>
+              λ = <i>y</i>/<i>v</i><sub>2</sub>, &nbsp;<i>x</i><sub>0</sub> = <i>x</i> − (<i>v</i><sub>1</sub>/<i>v</i><sub>2</sub>)<i>y</i>, &nbsp;<i>z</i><sub>0</sub> = <i>z</i> − (<i>v</i><sub>3</sub>/<i>v</i><sub>2</sub>)<i>y</i><br>
+              Equação: &nbsp;<b>${D.eq(X, Z)}</b>`;
+          },
+        },
+        conica: {
+          titulo: "Superfície cônica",
+          cam: { az: 0.7, el: 0.35, zoom: 1, R: 7 },
+          ini() {
+            controles([
+              {
+                titulo: "Diretriz (no plano z = 0)",
+                html: `<select id="dir" style="margin-bottom:6px"><option value="elipse">elipse x²/4 + y²/9 = 1</option><option value="circ">circunferência x² + y² = 4</option><option value="parabola">parábola y = x²/2 − 2</option></select>`,
+              },
+              {
+                titulo: "Vértice V",
+                sl: [
+                  ["Vx", "V<sub>1</sub>", -4, 4, 0.1, -0.9],
+                  ["Vy", "V<sub>2</sub>", -4, 4, 0.1, 0.2],
+                  ["Vz", "V<sub>3</sub>", 0.5, 6, 0.1, 4.5],
+                ],
+              },
+            ]);
+            $("dir").onchange = atualiza;
+            caixas([
+              ["sup", "superfície", true],
+              ["ger", "geratrizes", true],
+              ["folha", "as duas folhas", true],
+            ]);
+            $("explica").innerHTML =
+              "Uma superfície cônica é formada pelas retas que passam por um ponto fixo V (vértice) e pelos pontos de uma curva (diretriz). A reta por V e por um ponto da diretriz atravessa V, por isso a superfície tem duas folhas.";
+          },
+          diretriz() {
+            const d = $("dir").value;
+            if (d === "elipse") return { c: (t) => [2 * Math.cos(t), 3 * Math.sin(t), 0], t0: 0, t1: 2 * Math.PI, eq: (X, Y) => `${X}²/4 + ${Y}²/9 = 1` };
+            if (d === "circ") return { c: (t) => [2 * Math.cos(t), 2 * Math.sin(t), 0], t0: 0, t1: 2 * Math.PI, eq: (X, Y) => `${X}² + ${Y}² = 4` };
+            return { c: (t) => [t, (t * t) / 2 - 2, 0], t0: -3, t1: 3, eq: (X, Y) => `${Y} = ${X}²/2 − 2` };
+          },
+          desenha(P) {
+            const D = this.diretriz();
+            const Vt = [S.Vx, S.Vy, S.Vz];
+            const s0 = mostra.folha ? -0.75 : 0;
+            if (mostra.sup) P.superficie((t, s) => add(mul(D.c(t), 1 - s), mul(Vt, s)), D.t0, D.t1, s0, 1.75, 48, 16, "#a0bce4", 0.6);
+            const curva = [];
+            for (let i = 0; i <= 120; i++) curva.push(D.c(D.t0 + ((D.t1 - D.t0) * i) / 120));
+            P.poli(curva, COR.laranja, 3);
+            if (mostra.ger)
+              for (let i = 0; i < 8; i++) {
+                const p = D.c(D.t0 + ((D.t1 - D.t0) * (i + 0.5)) / 8);
+                P.linha(add(mul(p, 1 - s0), mul(Vt, s0)), add(mul(p, -0.75), mul(Vt, 1.75)), "rgba(230,210,122,0.85)", 1.3);
+              }
+            P.ponto(Vt, COR.lilas, 5, "V");
+          },
+          calc() {
+            const D = this.diretriz();
+            const [a, b, c] = [S.Vx, S.Vy, S.Vz];
+            const X = `(<i>c</i><i>x</i> − <i>a</i><i>z</i>)/(<i>c</i> − <i>z</i>)`,
+              Y = `(<i>c</i><i>y</i> − <i>b</i><i>z</i>)/(<i>c</i> − <i>z</i>)`;
+            return `<i>V</i> = (<i>a</i>, <i>b</i>, <i>c</i>) = ${vet([a, b, c])}<br>
+              A reta por <i>V</i> e (<i>x</i>, <i>y</i>, <i>z</i>) corta o plano <i>z</i> = 0 em<br>
+              ( ${X}, ${Y}, 0 )<br>
+              Equação: &nbsp;<b>${D.eq("(" + X + ")", "(" + Y + ")")}</b>`;
+          },
+        },
+        revolucao: {
+          titulo: "Superfície de revolução",
+          cam: { az: 0.55, el: 0.42, zoom: 1, R: 8 },
+          ini() {
+            controles([
+              {
+                titulo: "Geratriz no plano xy, girando em torno do eixo x",
+                html: `<select id="dir" style="margin-bottom:6px"><option value="seno">y = 3 sen(x/2) + 4</option><option value="reta">y = x/2 + 3 (cone)</option><option value="const">y = 3 (cilindro)</option><option value="circ">y = √(16 − x²) (esfera)</option><option value="raiz">y = √(2(x + 6)) (paraboloide)</option></select>`,
+                sl: [["ang", "φ", 0, 360, 1, 260]],
+              },
+            ]);
+            $("dir").onchange = atualiza;
+            caixas([
+              ["sup", "superfície", true],
+              ["par", "paralelos", true],
+            ]);
+            $("explica").innerHTML =
+              "Girando a curva y = g(x) do plano xy em torno do eixo x, cada ponto descreve uma circunferência (paralelo) de raio |g(x)| no plano perpendicular ao eixo. Aumente φ (ou use Animar giro) para ver a superfície se formar.";
+          },
+          ger() {
+            const d = $("dir").value;
+            if (d === "seno") return { g: (x) => 3 * Math.sin(x / 2) + 4, x0: -7, x1: 7, eq: "(3 sen(x/2) + 4)²" };
+            if (d === "reta") return { g: (x) => x / 2 + 3, x0: -6, x1: 6, eq: "(x/2 + 3)²" };
+            if (d === "const") return { g: () => 3, x0: -6, x1: 6, eq: "9" };
+            if (d === "circ") return { g: (x) => Math.sqrt(Math.max(0, 16 - x * x)), x0: -4, x1: 4, eq: "16 − x²" };
+            return { g: (x) => Math.sqrt(Math.max(0, 2 * (x + 6))), x0: -6, x1: 6, eq: "2(x + 6)" };
+          },
+          desenha(P) {
+            const G = this.ger();
+            const phi = (S.ang * Math.PI) / 180;
+            const pto = (x, a) => [x, G.g(x) * Math.cos(a), G.g(x) * Math.sin(a)];
+            if (mostra.sup && phi > 0.01) P.superficie((x, a) => pto(x, a), G.x0, G.x1, 0, phi, 36, Math.max(2, Math.round(phi * 8)), "#a0bce4", 0.62);
+            const curva = [],
+              cur2 = [];
+            for (let i = 0; i <= 120; i++) {
+              const x = G.x0 + ((G.x1 - G.x0) * i) / 120;
+              curva.push(pto(x, 0));
+              cur2.push(pto(x, phi));
+            }
+            P.poli(curva, COR.laranja, 3);
+            if (phi > 0.01) P.poli(cur2, "rgba(232,177,139,0.6)", 1.6);
+            if (mostra.par)
+              for (let i = 0; i <= 6; i++) {
+                const x = G.x0 + ((G.x1 - G.x0) * i) / 6;
+                const arco = [];
+                for (let k = 0; k <= 60; k++) arco.push(pto(x, (2 * Math.PI * k) / 60));
+                P.poli(arco, "rgba(230,210,122,0.75)", 1.2, [4, 4]);
+              }
+            P.linha([-cam.R, 0, 0], [cam.R, 0, 0], COR.lilas, 2.2);
+          },
+          calc() {
+            const G = this.ger();
+            return `Ponto da geratriz: (<i>x</i>, <i>g</i>(<i>x</i>), 0) &nbsp;→ &nbsp;paralelo: (<i>x</i>, <i>g</i>(<i>x</i>) cos φ, <i>g</i>(<i>x</i>) sen φ)<br>
+              Distância ao eixo x: √(<i>y</i>² + <i>z</i>²) = |<i>g</i>(<i>x</i>)|<br>
+              Equação: &nbsp;<b><i>y</i>² + <i>z</i>² = ${G.eq.replace(/x/g, "<i>x</i>")}</b>`;
+          },
+        },
+      };
+      const EX = EXS[ex] || EXS.produtovetorial;
+      $("titulo").textContent = EX.titulo;
+      document.title = EX.titulo;
+      Object.assign(cam, EX.cam);
+      camIni = Object.assign({}, EX.cam);
+
+      function atualiza() {
+        if (ex === "produtovetorial" || ex === "paralelepipedo") {
+          const vs = ex === "produtovetorial" ? [V("u"), V("v"), cross(V("u"), V("v"))] : [V("u"), V("v"), V("w"), add(add(V("u"), V("v")), V("w"))];
+          cam.R = Math.max(4, Math.min(30, 1.05 * Math.max(...vs.map(norm))));
+        }
+        Object.keys(S).forEach((k) => {
+          const el = $("v-" + k);
+          if (el) el.textContent = fmt(S[k], k === "ang" ? 0 : 1) + (k === "ang" ? "°" : "");
+        });
+        $("calc").innerHTML = EX.calc();
+        pede();
+      }
+      $("breset").onclick = () => {
+        para();
+        EX.ini();
+        Object.assign(cam, camIni);
+        atualiza();
+      };
+      // animação do ângulo na superfície de revolução
+      if (ex === "revolucao") {
+        const b = document.createElement("button");
+        b.textContent = "▶ Animar giro";
+        $("bgira").after(b);
+        let an = null;
+        b.onclick = () => {
+          if (an) {
+            cancelAnimationFrame(an);
+            an = null;
+            b.textContent = "▶ Animar giro";
+            return;
+          }
+          b.textContent = "⏸ Pausar";
+          S.ang = 0;
+          let t0 = performance.now();
+          const f = (t) => {
+            S.ang = Math.min(360, S.ang + (t - t0) * 0.09);
+            t0 = t;
+            $("s-ang").value = S.ang;
+            atualiza();
+            if (S.ang < 360) an = requestAnimationFrame(f);
+            else {
+              an = null;
+              b.textContent = "▶ Animar giro";
+            }
+          };
+          an = requestAnimationFrame(f);
+        };
+      }
+      EX.ini();
+      new ResizeObserver(ajusta).observe(cv);
+      atualiza();
+    </script>
+  </body>
+</html>

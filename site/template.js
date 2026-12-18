@@ -562,6 +562,7 @@
         document.getElementById("lesson-toc").hidden = true;
         document.querySelector(".lesson-layout").classList.add("no-toc");
       }
+      listaArquivos();
       if (window.MathJax?.typesetPromise) {
         MathJax.typesetPromise().catch(() => {});
       } else if (
@@ -595,3 +596,49 @@
   }
   render();
 })();
+
+// Lista automática dos arquivos de uma pasta da disciplina.
+// <div class="file-list auto-files" data-dir="assets/ga" data-ignore="a.pdf,b.png">…lista de reserva…</div>
+// No GitHub Pages, consulta a API do GitHub e mostra todos os arquivos da pasta (sem subpastas);
+// basta colocar um arquivo na pasta e publicar para ele aparecer. Se a consulta falhar
+// (sem internet, limite da API ou site rodando localmente), fica a lista de reserva escrita na página.
+function listaArquivos() {
+  const host = location.hostname;
+  if (!host.endsWith(".github.io")) return;
+  const repo = `${host.split(".")[0]}/${host}`;
+  const escapa = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  document.querySelectorAll(".auto-files[data-dir]").forEach(async (box) => {
+    const dir = box.dataset.dir.replace(/\/+$/, "");
+    const ignora = (box.dataset.ignore || "").split(",").map((x) => x.trim()).filter(Boolean);
+    const chave = "arquivos:" + dir;
+    let itens = null;
+    try {
+      const cache = JSON.parse(sessionStorage.getItem(chave) || "null");
+      if (cache && Date.now() - cache.t < 10 * 60 * 1000) itens = cache.itens;
+    } catch {}
+    if (!itens) {
+      try {
+        const r = await fetch(`https://api.github.com/repos/${repo}/contents/${dir.split("/").map(encodeURIComponent).join("/")}`, {
+          headers: { Accept: "application/vnd.github+json" },
+        });
+        if (!r.ok) return;
+        itens = (await r.json()).filter((f) => f.type === "file").map((f) => f.name);
+        try {
+          sessionStorage.setItem(chave, JSON.stringify({ t: Date.now(), itens }));
+        } catch {}
+      } catch {
+        return;
+      }
+    }
+    itens = itens.filter((n) => !n.startsWith(".") && !ignora.includes(n)).sort((a, b) => a.localeCompare(b, "pt", { numeric: true, sensitivity: "base" }));
+    if (!itens.length) return;
+    box.innerHTML = itens
+      .map((n) => {
+        const ext = (n.match(/\.([^.]+)$/) || ["", ""])[1].toUpperCase();
+        const nome = n.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+        const href = dir + "/" + encodeURIComponent(n);
+        return `<a class="resource-row" href="${href}" target="_blank" rel="noopener noreferrer"><span>${escapa(nome)}</span><span class="tag">${escapa(ext || "ARQ")} ↗</span></a>`;
+      })
+      .join("");
+  });
+}

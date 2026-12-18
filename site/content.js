@@ -201,8 +201,8 @@ window.SITE = {
       code: "MA141 • UNICAMP",
       title: { pt: "Geometria Analítica", en: "Analytic Geometry" },
       text: {
-        pt: "Listas de exercícios, simulado, plano de desenvolvimento da disciplina e bibliografia.",
-        en: "Exercise sheets, practice exam, course plan and reading materials.",
+        pt: "Vetores e superfícies em gráficos 3D interativos, listas de exercícios, simulado, plano de desenvolvimento da disciplina e bibliografia.",
+        en: "Vectors and surfaces in interactive 3D graphs, exercise sheets, practice exam, course plan and reading materials.",
       },
     },
     {
