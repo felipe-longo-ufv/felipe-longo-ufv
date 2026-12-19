@@ -47,7 +47,8 @@
         -webkit-font-smoothing: antialiased;
       }
       #stage {
-        position: absolute;
+        /* fixed: o palco de 1024 px não alarga a página no celular */
+        position: fixed;
         left: 50%;
         top: 50%;
         width: 1024px;
@@ -2456,6 +2457,110 @@ h2{margin:0 0 6px;color:#00F5FD;font-size:30px}.m{color:#8A8F98;font-size:18px;m
       else status("", "● Python: carrega ao executar");
       const h0 = parseInt((location.hash || "").slice(1), 10);
       ir(isNaN(h0) ? 0 : h0 - 1);
+    </script>
+    <!-- Navegação por toque e botões na tela (celular e tablet) -->
+    <style>
+      /* o palco 4:3 é escalado com transform; sem isto a página "sobra" para os lados
+         no celular, o navegador rola na horizontal e cancela o gesto de deslizar */
+      html,
+      body {
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      #navtoque {
+        position: fixed;
+        right: 10px;
+        bottom: 10px;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        opacity: 0.55;
+        transition: opacity 0.2s;
+        font: 13px Arial, sans-serif;
+      }
+      #navtoque:hover {
+        opacity: 1;
+      }
+      #navtoque button {
+        width: 40px;
+        height: 36px;
+        border-radius: 8px;
+        border: 1px solid rgba(160, 188, 228, 0.5);
+        background: rgba(25, 28, 33, 0.85);
+        color: #f1f3f6;
+        font-size: 16px;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      #navtoque span {
+        color: #b1b6be;
+        background: rgba(25, 28, 33, 0.85);
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (pointer: coarse) {
+        #navtoque {
+          opacity: 0.85;
+        }
+        #navtoque button {
+          width: 46px;
+          height: 42px;
+        }
+      }
+    </style>
+    <div id="navtoque">
+      <button type="button" aria-label="Slide anterior" id="nt-ant">◀</button>
+      <span id="nt-num"></span>
+      <button type="button" aria-label="Próximo slide" id="nt-prox">▶</button>
+    </div>
+    <script>
+      (function () {
+        const num = document.getElementById("nt-num");
+        const total = document.querySelectorAll(".slide").length;
+        const mostra = () => (num.textContent = cur + 1 + " / " + total);
+        const vai = (f) => (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          f();
+          mostra();
+        };
+        document.getElementById("nt-ant").addEventListener("click", vai(anterior));
+        document.getElementById("nt-prox").addEventListener("click", vai(proximo));
+        addEventListener("keydown", () => setTimeout(mostra));
+        addEventListener("hashchange", () => setTimeout(mostra));
+        mostra();
+        // deslizar o dedo para a esquerda/direita troca de slide
+        // (exceto sobre o código, que pode ter rolagem horizontal, e sobre campos de texto)
+        let ini = null;
+        const ignora = (el) => el && el.closest && el.closest("textarea, input, button, select, pre, .cell, .out, #navtoque");
+        addEventListener(
+          "touchstart",
+          (e) => {
+            if (e.touches.length !== 1 || ignora(e.target)) return (ini = null);
+            const t = e.touches[0];
+            ini = { x: t.clientX, y: t.clientY, t: Date.now() };
+          },
+          { passive: true },
+        );
+        addEventListener(
+          "touchend",
+          (e) => {
+            if (!ini) return;
+            const t = e.changedTouches[0];
+            const dx = t.clientX - ini.x,
+              dy = t.clientY - ini.y;
+            const rapido = Date.now() - ini.t < 900;
+            ini = null;
+            if (rapido && Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+              dx < 0 ? proximo() : anterior();
+              mostra();
+            }
+          },
+          { passive: true },
+        );
+      })();
     </script>
   </body>
 </html>
